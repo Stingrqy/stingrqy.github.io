@@ -9,6 +9,8 @@ github: https://github.com/annegautham/IEEE_TechnicalProgram_2026/tree/main/Teen
 
 This was part of the IEEE Technical Program, where I worked with a 6 people team to make a maskless lithography machine. We used digital light projector chips and tried to make a pcb from scratch, and I was tasked with controlling the projector with an FPGA.
 
+[Github to our project](https://github.com/annegautham/IEEE_TechnicalProgram_2026/tree/main/Teensy_FPGA_DLPC_Pipline)
+
 # File structure
 
 This folder consists of various python files and two folders, holding a PlatformIO project and Vivado project.
