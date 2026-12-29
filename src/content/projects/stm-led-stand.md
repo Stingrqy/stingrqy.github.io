@@ -2,7 +2,6 @@
 title: "STM LED Stand"
 description: "First custom PCB project using Altium! Also learning about DRAM, PWM, LED drivers, and STM32CubeIDE"
 tech: ["STM32", "Embedded C", "Altium", "PCB Design", "PWM"]
-github: "https://github.com/..."
 featured: true
 importance: 2
 ---

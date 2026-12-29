@@ -1,8 +1,7 @@
 ---
 title: "Ground Station Radio – LoRa Telemetry Link (Raspberry Pi 5 + SX1276)"
-description: "LoRa radio for transmitting data between payload rocket and ground station 10,000 feet apart"
+description: "LoRa telemetry link between the payload and ground station for a 10,000 ft competition rocket"
 tech: ["RF", "Embedded C", "Python", "LoRa", "SPI"]
-github: "https://github.com/..."
 featured: true
 importance: 1
 ---
@@ -175,6 +174,8 @@ Many of these were just the default values that are recommended.
 
 ### Telemetry Frame Structure
 
+The final telemetry carries 16 flight metrics. The format and code on this page are from an earlier version (February 2026) that used 12.
+
 Telemetry frames consist of 12 signed 16-bit integers (`int16_t`).
 
 Python packing:
@@ -190,7 +191,7 @@ Example dummy frame:
 [1000, 360, 130, -100, 7500, 14000, 0, 0, 0, 0, 100, 0]
 ```
 
-This produces a 24-byte binary payload, the same as what I discussed in my [ground station data visualization project](/ground-station-data-vis)
+This produces a 24-byte binary payload, the same as what I discussed in my [ground station data visualization project](/projects/ground-station-data-vis)
 
 ---
 
@@ -198,7 +199,7 @@ This produces a 24-byte binary payload, the same as what I discussed in my [grou
 
 I used the recommended example transmission file already included in the library, and adjusted it to fit my needs (added configuration function and made it send dummy data for testing)
 
-Like I said in my [ground station data visualization project](/ground-station-data-vis), as of 2/15/2026, we plan to have our first test launch on the 28th of February, so I'll have to wait a bit more before actually seeing how it fails once we use it on a real system. So here's my transmission code sending dummy data for now:
+Here's the transmission code I used for testing, which sends dummy data:
 
 After initialization, this is what happens in the main loop:
 
@@ -220,6 +221,12 @@ This allowed me to:
 - Confirm STM32 unpacking
 - Test visualization stability
 - Measure RSSI and SNR consistency
+
+---
+
+## Flight Results
+
+On one of our test flights, we had a link at the start and end of the flight but lost it in between. We suspect interference: another rocket from the same competition flew at a similar time and was likely using LoRa as well. We haven't confirmed this, and we haven't fully tested the link's range.
 
 ---
 

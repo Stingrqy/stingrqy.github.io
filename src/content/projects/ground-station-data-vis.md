@@ -2,7 +2,6 @@
 title: "Rocket Telemetry Visualization"
 description: "Python-based ground station for live visualization and logging of rocket flight telemetry data."
 tech: ["Python", "STM32", "UART", "Matplotlib", "Embedded C"]
-github: "https://github.com/..."
 featured: true
 importance: 3
 ---
@@ -43,6 +42,8 @@ The Python application:
 ---
 
 ## Telemetry Frame Structure
+
+The final dashboard decodes 16 flight metrics. The frame format and code on this page are from an earlier version (February 2026) that used 12.
 
 Each telemetry frame consists of:
 
@@ -167,7 +168,7 @@ This ensured the PC received raw binary data exactly matching the `expected stru
 
 ## End Result
 
-As of 2/15/2026, we plan to have our first test launch on the 28th of February, so I'll have to wait a bit more before actually seeing how it fails once we use it on a real system. However, here's what my data vis looks like with the dummy data:
+Here's what the dashboard looks like with the dummy data. For how the link did in flight, see the [ground station radio](/projects/ground-station-radio) page.
 
 <img src="/images/datavis/BatteryGreenDataVis.png" alt="Green battery data vis"> <img src="/images/datavis/BatteryRedDataVis.png" alt="Green battery data vis">
 

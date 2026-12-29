@@ -6,20 +6,87 @@ import Layout from "../components/Layout.astro";
   <h1>About Me</h1>
 
   <p>
-    I am an Electrical Engineering student focused on FPGA systems,
-    embedded development, and hardware-software integration.
+    I am an Electrical Engineering student at Northwestern University, focused
+    on PCB design, embedded systems, and FPGAs. I lead the electrical team at
+    NUSTARS Rocketry, co-founded Kinetic Robotics, and will be an avionics
+    intern on Starship at SpaceX in Summer 2027.
   </p>
 
-  <h2>Technical Interests</h2>
+  <h2>Education</h2>
+  <p>
+    <strong>Northwestern University</strong>, Evanston, IL<br />
+    B.S. in Electrical Engineering, expected June 2028<br />
+    GPA: 3.86
+  </p>
+
+  <h2>Experience</h2>
+
+  <h3>Incoming Avionics Intern, Starship</h3>
+  <p>SpaceX, Summer 2027</p>
+
+  <h3>Electrical Lead</h3>
+  <p>NUSTARS Rocketry Team, June 2026 – Present (member since Sep. 2025)</p>
   <ul>
-    <li>Digital design (Verilog)</li>
-    <li>Embedded systems</li>
-    <li>High-speed interfaces</li>
-    <li>Signal processing</li>
+    <li>
+      STM32H7 flight computer: owned the board from schematic and layout through
+      bring-up and sensor firmware, leading to a successful flight test in
+      November 2026
+    </li>
+    <li>
+      Rover payload: architected as 5 modular 4-layer PCBs networked over CAN FD;
+      set requirements, vetted members' designs, and finalized layouts
+    </li>
+    <li>Trained 8 members through a self-designed 4-week program on requirements,
+      part selection, justifying design choices, and EDA fundamentals</li>
+    <li>
+      Previously wrote the <a href="/projects/ground-station-radio">LoRa telemetry software</a>
+      and a <a href="/projects/ground-station-data-vis">live flight data dashboard</a>
+    </li>
+  </ul>
+
+  <h3>Co-founder</h3>
+  <p>Kinetic Robotics, Jan. 2026 – Present</p>
+  <ul>
+    <li>
+      Developed a 4-layer STM32G4 BLDC motor driver (24 V, 20 A peak) for a
+      quasi-direct-drive actuator, through three board revisions
+    </li>
+    <li>
+      Wrote embedded C firmware for the CAN driver, UART commands, and position,
+      velocity, and torque modes on top of ST's field-oriented control SDK
+    </li>
+    <li>
+      Won $10,000 from The Garage's Jumpstart program and landed a first paying
+      customer
+    </li>
+  </ul>
+
+  <h3>FPGA and Embedded Systems Engineer</h3>
+  <p>Northwestern IEEE Student Branch, Jan. 2026 – June 2026</p>
+  <ul>
+    <li>
+      Wrote SystemVerilog and C++ firmware for a
+      <a href="/projects/maskless-litho-stepper">maskless lithography system</a>
+    </li>
+    <li>Won Best Overall among 10+ teams at the annual IEEE design showcase</li>
+  </ul>
+
+  <h2>Skills</h2>
+  <ul>
+    <li><strong>Hardware:</strong> Altium Designer, KiCad, LTspice, PCB layout and bring-up, oscilloscopes, soldering, Onshape</li>
+    <li><strong>Embedded:</strong> STM32 (CubeIDE/MX), Artix-7 FPGA (Vivado), Raspberry Pi, CAN FD, SPI, I2C, UART, LoRa</li>
+    <li><strong>Programming:</strong> C, C++, Python, SystemVerilog, MATLAB, Git/GitHub</li>
+    <li><strong>Certification:</strong> Level 1 High-Power Rocketry</li>
   </ul>
 
   <h2>Relevant Coursework</h2>
   <ul>
+    <li>Fundamentals of Circuits</li>
+    <li>Fundamentals of Electronics</li>
     <li>Signals and Systems</li>
+    <li>Communications Systems</li>
+    <li>Probabilistic Systems</li>
+    <li>Intro to Computer Engineering</li>
+    <li>Intro to Computer Systems</li>
   </ul>
 </Layout>
