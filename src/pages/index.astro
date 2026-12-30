@@ -1,12 +1,14 @@
 ---
 import Layout from "../components/Layout.astro";
 import Board from "../components/Board.astro";
+import { profile } from "../structuredData";
 ---
 
 <Layout
-  title="Nathan Wu"
-  description="Electrical Engineering student at Northwestern University. PCB design, embedded systems, and FPGAs, shown on one big circuit board."
+  title="Nathan Wu | Northwestern EE"
+  description="Electrical Engineering student at Northwestern University, class of 2028. PCB design, embedded systems, and FPGAs, shown on one big circuit board."
   wide
+  data={profile}
 >
   <Board />
 </Layout>

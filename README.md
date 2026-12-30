@@ -1,6 +1,6 @@
 # Portfolio
 
-My portfolio at [stingrqy.github.io](https://stingrqy.github.io), built with [Astro](https://astro.build). Pushing to `main` deploys it.
+My portfolio at [stingrqy.github.io](https://stingrqy.github.io), built with [Astro](https://astro.build). Pushing to `main` deploys it. Search engines are asked not to list it; to change that, remove the `robots` tag in `src/components/Layout.astro` and the resume rule in `public/robots.txt`.
 
 ```bash
 npm install
@@ -14,6 +14,7 @@ npm run dev
 - `src/components/WiredBoard.astro`: the boards behind Projects, About and Contact
 - `src/components/Sheet.astro`: the schematic sheet behind each project
 - `src/scripts/followCable.ts`: the slide along a cable between pages
+- `src/structuredData.ts`: facts about me for tools that open a page; update it with the resume
 - `public/images/`: photos, one folder per project
 
 ## Adding a project

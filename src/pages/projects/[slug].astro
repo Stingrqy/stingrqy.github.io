@@ -5,6 +5,7 @@ import AltiumViewer from "../../components/AltiumViewer.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
+import { projectData } from "../../structuredData";
 
 type ProjectEntry = CollectionEntry<"projects">;
 
@@ -47,6 +48,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
   title={`${title} | Nathan Wu`}
   description={description}
   preview={image && `/previews/${project.slug}.jpg`}
+  data={projectData(project)}
 >
   <Sheet>
     <a class="port port-back" href="/">Back to board</a>

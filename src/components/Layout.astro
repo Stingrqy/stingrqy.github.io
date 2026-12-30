@@ -9,8 +9,9 @@ interface Props {
   description: string;
   preview?: string;
   wide?: boolean;
+  data?: object; // from structuredData.ts
 }
-const { title, description, preview = "/images/preview.jpg", wide = false } = Astro.props;
+const { title, description, preview = "/images/preview.jpg", wide = false, data } = Astro.props;
 ---
 
 <!DOCTYPE html>
@@ -20,6 +21,8 @@ const { title, description, preview = "/images/preview.jpg", wide = false } = As
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <!-- Keeps the site out of search results. Links and their previews still work -->
+    <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:type" content="website" />
@@ -31,6 +34,7 @@ const { title, description, preview = "/images/preview.jpg", wide = false } = As
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
