@@ -1,0 +1,300 @@
+---
+/*
+  The home page circuit board. Everything is placed on a 1200 x 1300 grid.
+
+  To add a project: give it an entry in `parts` with a position and a `net`,
+  the route its traces take from the main chip. Projects without an entry
+  still show up on the Projects page.
+*/
+import { getCollection } from "astro:content";
+
+type Point = [number, number];
+
+interface Part {
+  label: string;
+  note: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  art: "photo" | "radio" | "screen" | "die" | "bell" | "leds";
+  image?: string;
+  net: { route: Point[]; lines: number };
+}
+
+const parts: Record<string, Part> = {
+  "flight-computer": {
+    label: "Flight computer",
+    note: "Flown November 2026",
+    x: 60, y: 60, w: 270, h: 265,
+    art: "photo", image: "/images/board/flightComputer.webp",
+    net: { route: [[400, 230], [375, 230], [345, 200], [300, 200]], lines: 6 },
+  },
+  "motor-controller": {
+    label: "Motor controller",
+    note: "Third revision, 24 V",
+    x: 866, y: 64, w: 276, h: 215,
+    art: "photo", image: "/images/board/motorController.webp",
+    net: { route: [[800, 220], [825, 220], [855, 190], [900, 190]], lines: 6 },
+  },
+  "ground-station-radio": {
+    label: "Ground station radio",
+    note: "LoRa telemetry link",
+    x: 60, y: 450, w: 240, h: 160,
+    art: "radio",
+    net: { route: [[400, 420], [370, 420], [345, 445], [345, 500], [315, 530], [280, 530]], lines: 4 },
+  },
+  "ground-station-data-vis": {
+    label: "Telemetry dashboard",
+    note: "16 live flight metrics",
+    x: 880, y: 400, w: 262, h: 164,
+    art: "screen", image: "/images/datavis/dashboardFinal.png",
+    net: { route: [[800, 420], [825, 420], [850, 445], [850, 460], [870, 480], [900, 480]], lines: 4 },
+  },
+  "rover-electronics": {
+    label: "Rover electronics",
+    note: "Five boards on CAN FD",
+    x: 415, y: 590, w: 370, h: 230,
+    art: "photo", image: "/images/board/rover.webp",
+    net: { route: [[600, 480], [600, 660]], lines: 8 },
+  },
+  "maskless-litho-stepper": {
+    label: "Lithography stepper",
+    note: "Best Overall, IEEE showcase",
+    x: 896, y: 700, w: 228, h: 228,
+    art: "die", image: "/images/litho/testMask.webp",
+    net: { route: [[770, 480], [770, 500], [850, 580], [850, 780], [880, 810], [920, 810]], lines: 4 },
+  },
+  "treestump-mailbox": {
+    label: "Tree stump mailbox",
+    note: "Rings when a letter drops in",
+    x: 75, y: 790, w: 210, h: 210,
+    art: "bell", image: "/images/mailbox/bellServo.jpg",
+    net: { route: [[455, 480], [455, 500], [345, 610], [345, 850], [310, 885], [270, 885]], lines: 3 },
+  },
+  "stm-led-stand": {
+    label: "LED stand",
+    note: "My first board",
+    x: 432, y: 940, w: 336, h: 218,
+    art: "leds", image: "/images/ledStand/LEDStandHero.webp",
+    net: { route: [[500, 480], [500, 515], [382, 633], [382, 890], [452, 960]], lines: 2 },
+  },
+};
+
+const projects = (await getCollection("projects"))
+  .filter(({ slug }) => slug in parts)
+  .sort((a, b) => a.data.importance - b.data.importance);
+
+/* Offsets a route sideways, so one route becomes a set of parallel traces */
+function trace(route: Point[], offset: number) {
+  const unit = (a: Point, b: Point): Point => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  };
+
+  const points = route.map((point, i) => {
+    const before = i > 0 ? unit(route[i - 1], point) : unit(point, route[i + 1]);
+    const after = i < route.length - 1 ? unit(point, route[i + 1]) : before;
+    const normal: Point = [-(before[1] + after[1]), before[0] + after[0]];
+    const scale = offset / (1 + before[0] * after[0] + before[1] * after[1]);
+    return [point[0] + normal[0] * scale, point[1] + normal[1] * scale].map((n) => +n.toFixed(1));
+  });
+
+  return `M${points.map((p) => p.join(" ")).join("L")}`;
+}
+
+const PITCH = 10;
+const bus = (route: Point[], lines: number) =>
+  Array.from({ length: lines }, (_, i) => trace(route, (i - (lines - 1) / 2) * PITCH));
+
+const resumeNet = bus([[730, 480], [730, 520], [815, 605], [815, 1100], [850, 1135], [850, 1230]], 2);
+
+/* Main chip pins, on the same pitch as the traces */
+const pins = [
+  ...Array.from({ length: 39 }, (_, i) => 410 + i * PITCH).flatMap((x) => [
+    { x: x - 2.5 - 5, y: 106, w: 5, h: 16 },
+    { x: x - 2.5 - 5, y: 478, w: 5, h: 16 },
+  ]),
+  ...Array.from({ length: 35 }, (_, i) => 130 + i * PITCH).flatMap((y) => [
+    { x: 386, y: y - 2.5 - 5, w: 16, h: 5 },
+    { x: 798, y: y - 2.5 - 5, w: 16, h: 5 },
+  ]),
+];
+
+/* Small parts for texture: x, y, and whether they stand upright */
+const passives: [number, number, boolean?][] = [
+  [352, 84], [352, 104], [352, 124], [848, 84], [848, 104], [848, 124],
+  [352, 300], [352, 320], [352, 340], [848, 280], [848, 300], [848, 320],
+  [660, 520, true], [680, 520, true], [540, 545, true], [520, 545, true],
+  [80, 720], [80, 740], [120, 720], [120, 740], [1090, 660], [1050, 660], [1010, 660],
+  [330, 1050], [330, 1070], [330, 1090], [370, 1050], [370, 1070],
+  [930, 1080, true], [950, 1080, true], [970, 1080, true], [990, 1080, true],
+  [1090, 1060], [1090, 1080], [1090, 1100], [360, 960, true], [340, 960, true],
+];
+
+const vias: Point[] = [
+  [330, 410], [355, 385], [690, 550], [710, 550], [505, 560], [485, 575], [325, 700], [310, 715],
+  [830, 660], [830, 680], [800, 900], [790, 915], [400, 910], [870, 640], [885, 650],
+  [820, 1180], [900, 1170], [1040, 1130], [1060, 1140], [700, 1200], [715, 1215], [380, 1120],
+  [60, 400], [1140, 370], [60, 1100], [80, 1110], [1140, 1010], [1120, 1020],
+];
+---
+
+<section class="board" id="board" aria-label="Projects, shown as parts on a circuit board">
+  <svg class="copper" viewBox="0 0 1200 1300" aria-hidden="true">
+    <defs>
+      <pattern id="stitching" width="40" height="40" patternUnits="userSpaceOnUse">
+        <circle cx="20" cy="20" r="2" class="stitch" />
+      </pattern>
+    </defs>
+    <rect width="1200" height="1300" fill="url(#stitching)" />
+
+    {[[34, 34], [1166, 34], [34, 1266], [1166, 1266]].map(([x, y]) => (
+      <g><circle cx={x} cy={y} r="19" class="pad" /><circle cx={x} cy={y} r="11" class="hole" /></g>
+    ))}
+
+    {passives.map(([x, y, upright]) => (
+      <g transform={`translate(${x} ${y})${upright ? " rotate(90)" : ""}`}>
+        <rect x="-10" y="-5" width="7" height="10" rx="1" class="pad" />
+        <rect x="3" y="-5" width="7" height="10" rx="1" class="pad" />
+        <rect x="-6" y="-4" width="12" height="8" rx="1" class="passive" />
+      </g>
+    ))}
+
+    {vias.map(([x, y]) => (
+      <g><circle cx={x} cy={y} r="5" class="pad" /><circle cx={x} cy={y} r="2.2" class="hole" /></g>
+    ))}
+
+    <g class="net" data-net="resume">
+      {resumeNet.map((d) => <path d={d} pathLength="1" class="trace" />)}
+      {resumeNet.map((d) => <path d={d} pathLength="1" class="pulse" />)}
+    </g>
+
+    {projects.map(({ slug }) => {
+      const { route, lines } = parts[slug].net;
+      const paths = bus(route, lines);
+      return (
+        <g class="net" data-net={slug}>
+          {paths.map((d) => <path d={d} pathLength="1" class="trace" />)}
+          {paths.map((d, i) => <path d={d} pathLength="1" class="pulse" style={`animation-delay:${i * 70}ms`} />)}
+        </g>
+      );
+    })}
+
+    {pins.map(({ x, y, w, h }) => <rect x={x} y={y} width={w} height={h} class="pin" />)}
+  </svg>
+
+  <p class="silk board-hint">Each part on this board is a project. Pick one to open its schematic sheet.</p>
+
+  <div class="chip">
+    <h1>Nathan Wu</h1>
+    <p class="chip-lead">Electrical Engineering student at Northwestern University</p>
+    <p>PCB design, embedded systems, and FPGAs</p>
+    <p>
+      Electrical Lead at NUSTARS Rocketry, <span class="nowrap">co-founder</span> of Kinetic Robotics, and incoming
+      Starship avionics intern at SpaceX.
+    </p>
+  </div>
+
+  {projects.map(({ slug }) => {
+    const { label, note, x, y, w, h, art, image } = parts[slug];
+    return (
+      <a
+        href={`/projects/${slug}`}
+        class={`part part-${art}`}
+        data-part={slug}
+        style={`--x:${x};--y:${y};--w:${w};--h:${h}`}
+      >
+        <span class="art">
+          {art === "photo" && <img src={image} alt="" />}
+
+          {art === "leds" && (
+            <>
+              <img src={image} alt="" />
+              {[14, 26.2, 38.4, 50.7, 63.1, 75.3, 87.6].map((left, i) => (
+                <i class="led" style={`left:${left}%;--i:${i}`} />
+              ))}
+            </>
+          )}
+
+          {art === "screen" && <span class="glass"><img src={image} alt="" /></span>}
+
+          {art === "die" && <span class="die"><img src={image} alt="" /></span>}
+
+          {art === "bell" && <img src={image} alt="" />}
+
+          {art === "radio" && (
+            <svg viewBox="0 0 240 160" aria-hidden="true">
+              <path class="antenna" d="M96 34H76V14H60V54H44V14H28V54H12V14" />
+              <rect x="96" y="6" width="138" height="148" rx="6" class="can" />
+              <rect x="104" y="14" width="122" height="132" rx="3" class="can-lip" />
+              {[120, 142, 164, 186, 208].flatMap((cx) => [28, 132].map((cy) => <circle cx={cx} cy={cy} r="3" class="can-hole" />))}
+              <text x="165" y="78" class="etched">SX1276</text>
+              <text x="165" y="98" class="etched small">LoRa</text>
+              {[78, 96, 114, 132].map((cy) => <rect x="80" y={cy - 4} width="18" height="8" class="pad" />)}
+              <path class="wave" d="M52 82a26 26 0 0 1-36 0M58 96a38 38 0 0 1-48 0" />
+            </svg>
+          )}
+        </span>
+        <span class="silk part-label"><strong>{label}</strong><span>{note}</span></span>
+      </a>
+    );
+  })}
+
+  <nav class="header-pins" aria-label="More pages">
+    <a href="/projects">Parts list</a>
+    <a href="/about">About me</a>
+    <a href="/contact">Contact</a>
+  </nav>
+
+  <a class="usb" href="/Nathan_Wu_Resume.pdf" target="_blank" data-part="resume">
+    <span class="usb-shell" aria-hidden="true"></span>
+    <span class="silk">Resume</span>
+  </a>
+</section>
+
+{/* Lights up a part's traces when it is hovered or focused */}
+<style is:inline set:html={["resume", ...projects.map(({ slug }) => slug)].map((name) => {
+  const on = `.board:has([data-part="${name}"]:is(:hover,:focus-visible)) [data-net="${name}"]`;
+  return `${on} .trace{stroke:var(--trace-on)}${on} .pulse{opacity:1;animation-name:pulse}`;
+}).join("")}></style>
+
+<script>
+  const board = document.getElementById("board")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Draw the traces in, once per visit
+  if (!calm.matches && !sessionStorage.getItem("powered")) {
+    board.classList.add("power-on");
+    sessionStorage.setItem("powered", "1");
+  }
+
+  // Zoom into a part, then open its page
+  board.addEventListener("click", (event) => {
+    const part = (event.target as Element).closest<HTMLAnchorElement>("a.part");
+    if (!part || calm.matches || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    const outer = board.getBoundingClientRect();
+    const inner = part.querySelector(".art")!.getBoundingClientRect();
+    const x = inner.left + inner.width / 2;
+    const y = inner.top + inner.height / 2;
+    board.style.transformOrigin = `${x - outer.left}px ${y - outer.top}px`;
+    board.style.setProperty("--pan-x", `${innerWidth / 2 - x}px`);
+    board.style.setProperty("--pan-y", `${innerHeight / 2 - y}px`);
+    document.documentElement.classList.add("zooming");
+    setTimeout(() => location.assign(part.href), 430);
+  });
+
+  // Coming back with the browser's back button zooms out again
+  addEventListener("pageshow", () => document.documentElement.classList.remove("zooming"));
+
+  // Start loading a page as soon as its part is pointed at
+  board.querySelectorAll<HTMLAnchorElement>("a.part").forEach((part) => {
+    part.addEventListener("pointerenter", () => {
+      const link = Object.assign(document.createElement("link"), { rel: "prefetch", href: part.href });
+      document.head.append(link);
+    }, { once: true });
+  });
+</script>

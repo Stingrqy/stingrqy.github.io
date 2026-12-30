@@ -1,5 +1,6 @@
 ---
 import Layout from "../../components/Layout.astro";
+import Sheet from "../../components/Sheet.astro";
 import AltiumViewer from "../../components/AltiumViewer.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
@@ -7,19 +8,31 @@ import type { CollectionEntry } from "astro:content";
 type ProjectEntry = CollectionEntry<"projects">;
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects");
+  const projects = (await getCollection("projects")).sort(
+    (a, b) => a.data.importance - b.data.importance
+  );
 
-  return projects.map((project) => ({
+  return projects.map((project, i) => ({
     params: { slug: project.slug },
-    props: { project },
+    props: {
+      project,
+      sheet: i + 1,
+      total: projects.length,
+      previous: projects[i - 1],
+      next: projects[i + 1],
+    },
   }));
 }
 
 interface Props {
   project: ProjectEntry;
+  sheet: number;
+  total: number;
+  previous?: ProjectEntry;
+  next?: ProjectEntry;
 }
 
-const { project } = Astro.props as Props;
+const { project, sheet, total, previous, next } = Astro.props as Props;
 
 const { title, description, tech, role, status, altium } = project.data;
 
@@ -28,7 +41,9 @@ const sections = headings.filter(({ depth }) => depth === 2);
 ---
 
 <Layout title={`${title} | Nathan Wu`}>
+  <Sheet>
   <header class="project-header">
+    <a class="port port-back" href="/">Back to the board</a>
     <h1>{title}</h1>
     <p class="project-lede">{description}</p>
   </header>
@@ -63,4 +78,35 @@ const sections = headings.filter(({ depth }) => depth === 2);
       </nav>
     )}
   </div>
+
+  <footer class="sheet-end">
+    <nav aria-label="Other projects">
+      {previous && <a class="port port-back" href={`/projects/${previous.slug}`}>{previous.data.title}</a>}
+      {next && <a class="port" href={`/projects/${next.slug}`}>{next.data.title}</a>}
+    </nav>
+    <dl class="title-block">
+      <div><dt>Title</dt><dd>{title}</dd></div>
+      <div><dt>Portfolio</dt><dd>Nathan Wu</dd></div>
+      <div><dt>Sheet</dt><dd>{sheet} of {total}</dd></div>
+    </dl>
+  </footer>
+  </Sheet>
+
+  <script>
+    // Highlight the current section's pin
+    const pins = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+    const headings = pins.map((pin) => document.getElementById(pin.hash.slice(1))!);
+    const update = () => {
+      let current = 0;
+      headings.forEach((heading, i) => {
+        if (heading.getBoundingClientRect().top < 160) current = i;
+      });
+      if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = headings.length - 1;
+      pins.forEach((pin, i) => pin.classList.toggle("active", i === current));
+    };
+    if (pins.length) {
+      addEventListener("scroll", update, { passive: true });
+      update();
+    }
+  </script>
 </Layout>

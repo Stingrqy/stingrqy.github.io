@@ -1,20 +1,22 @@
 ---
+/* One row of the parts list on the Projects page */
 interface Props {
   title: string;
   description: string;
+  status: string;
   tech?: string[];
   image?: string;
   slug: string;
 }
 
-const { title, description, tech = [], image, slug } = Astro.props;
+const { title, description, status, tech = [], image, slug } = Astro.props;
 ---
 
-<a href={`/projects/${slug}`} class:list={["project-card", { "has-image": image }]}>
-  <div class="project-card-body">
-    <h3>{title}</h3>
-    <p>{description}</p>
-    <div class="tech-list">{tech.join(", ")}</div>
-  </div>
-  {image && <img src={image} alt="" loading="lazy" />}
-</a>
+<li>
+  <a href={`/projects/${slug}`} class="parts-row">
+    <span class="parts-image">{image && <img src={image} alt="" loading="lazy" />}</span>
+    <span class="parts-name"><strong>{title}</strong><span>{description}</span></span>
+    <span class="parts-tools">{tech.join(", ")}</span>
+    <span class="parts-status">{status}</span>
+  </a>
+</li>
