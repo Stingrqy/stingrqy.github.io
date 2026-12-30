@@ -1,6 +1,9 @@
 <script is:inline>
   document.getElementById("theme-toggle").addEventListener("click", () => {
-    const dark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("theme", dark ? "dark" : "light");
+    const dark = !document.documentElement.classList.contains("dark");
+    // Picking the device's own theme goes back to following the device
+    if (dark === deviceDark.matches) localStorage.removeItem("theme");
+    else localStorage.setItem("theme", dark ? "dark" : "light");
+    setTheme();
   });
 </script>

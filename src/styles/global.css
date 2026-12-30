@@ -8,8 +8,6 @@
   --muted: #3a3733;
   --line: rgba(31, 29, 25, 0.18);
   --accent: #5c3812;
-  --button-bg: #1f1d19;
-  --button-text: #f4f2ee;
   --code-bg: #1f1d19;
   --code-text: #ece8e1;
 
@@ -43,8 +41,6 @@
   --muted: #bbb6ae;
   --line: rgba(244, 242, 238, 0.12);
   --accent: #dd9c55;
-  --button-bg: #f4f2ee;
-  --button-text: #1f1d19;
   --code-bg: #131210;
 
   --mask: #12110f;
@@ -1273,6 +1269,16 @@ img {
   grid-template-columns: repeat(3, 1fr);
 }
 
+.project-content figure.compact img {
+  max-height: 320px;
+}
+
+.gallery.compact img {
+  width: auto;
+  height: auto;
+  max-height: 200px;
+}
+
 /* Signal chain, read left to right (top to bottom on phones) */
 .project-content .chain {
   display: flex;
@@ -1378,6 +1384,11 @@ img {
   font-family: var(--mono);
 }
 
+/* Lighter code comments than the highlighter's own gray, so they're readable */
+.project-content pre span[style*="#6A737D"] {
+  color: #a3acb5 !important;
+}
+
 .project-content :is(p, li, td) code {
   padding: 2px 4px;
   border-radius: 4px;
@@ -1406,26 +1417,8 @@ img {
   margin: 0;
 }
 
-.about h3:not(:first-child) {
-  margin-top: 32px;
-}
-
-.about h3 + p {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.about ul {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.about p + ul {
-  margin-top: 12px;
-}
-
-.about li + li {
-  margin-top: 8px;
+.about section p + p {
+  margin-top: 16px;
 }
 
 /* Contact, drawn as a three-pin connector */

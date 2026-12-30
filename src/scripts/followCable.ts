@@ -69,13 +69,7 @@ function cableBetween(from: string, to: string) {
 
 /* Puts the next page in this one's place, all before the browser draws again */
 function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean) {
-  const nextNav = layer.querySelector(".nav")!;
-  document.querySelectorAll("body > .nav a").forEach((link) => {
-    const twin = nextNav.querySelector(`a[href="${link.getAttribute("href")}"]:not(.nav-brand)`);
-    if (link.matches(".nav-brand")) return;
-    link.toggleAttribute("aria-current", false);
-    if (twin?.hasAttribute("aria-current")) link.setAttribute("aria-current", "page");
-  });
+  document.querySelector("body > .nav .nav-links")!.replaceWith(layer.querySelector(".nav-links")!);
   for (const part of ["main", "footer"]) {
     document.querySelector(`body > ${part}`)!.replaceWith(layer.querySelector(`:scope > ${part}`)!);
   }
@@ -141,7 +135,8 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
 
   await arriving.finished;
   if (push) {
-    // The slide decides where each page rests, so the browser shouldn't also scroll
+    // The slide decides where each page rests, so the browser shouldn't also scroll.
+    // Set twice, because each history entry keeps its own setting.
     history.scrollRestoration = "manual";
     history.pushState(null, "", url);
     history.scrollRestoration = "manual";

@@ -6,9 +6,10 @@ const projects = defineCollection({
     description: z.string(),
     tech: z.array(z.string()),
     image: z.string().optional(),
+    // Shown when the link is shared, if not `image`
+    preview: z.string().optional(),
     role: z.string(),
     status: z.string(),
-    github: z.string().optional(),
     // The src link from an Altium 365 viewer embed code
     altium: z
       .string()
@@ -18,8 +19,8 @@ const projects = defineCollection({
         return protocol === "https:" && hostname.endsWith(".altium.com");
       }, "Use the https src link from the Altium embed code")
       .optional(),
-    featured: z.boolean().default(false), 
-    importance: z.number().default(999),  
+    // Lower numbers come first
+    importance: z.number().default(999),
   }),
 });
 

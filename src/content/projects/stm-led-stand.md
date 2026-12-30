@@ -5,7 +5,6 @@ image: "/images/ledStand/LEDStandPCB.png"
 role: "Personal learning project"
 status: "Layout finished, not assembled yet"
 tech: ["STM32", "Embedded C", "Altium", "PCB Design", "PWM"]
-featured: true
 importance: 7
 ---
 

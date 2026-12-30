@@ -1,10 +1,16 @@
 ---
 import Navbar from "./Navbar.astro";
 import Footer from "./Footer.astro";
-import ThemeToggle from '../components/ThemeToggle.astro';
+import ThemeToggle from "./ThemeToggle.astro";
 import "../styles/global.css";
 
-const { title = "Nathan Wu | Portfolio", wide = false } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  preview?: string;
+  wide?: boolean;
+}
+const { title, description, preview = "/images/preview.jpg", wide = false } = Astro.props;
 ---
 
 <!DOCTYPE html>
@@ -13,6 +19,18 @@ const { title = "Nathan Wu | Portfolio", wide = false } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nathan Wu" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(preview, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -20,10 +38,15 @@ const { title = "Nathan Wu | Portfolio", wide = false } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..600&display=swap"
     />
     <script is:inline>
-      // Set the saved theme before the page draws, so it doesn't flash
-      if (localStorage.getItem("theme") === "dark") {
-        document.documentElement.classList.add("dark");
-      }
+      // Match the device's theme unless the visitor picked the other one.
+      // Runs before the page draws, so it doesn't flash
+      const deviceDark = matchMedia("(prefers-color-scheme: dark)");
+      const setTheme = () => {
+        const saved = localStorage.getItem("theme");
+        document.documentElement.classList.toggle("dark", saved ? saved === "dark" : deviceDark.matches);
+      };
+      setTheme();
+      deviceDark.addEventListener("change", setTheme);
     </script>
   </head>
   <body>

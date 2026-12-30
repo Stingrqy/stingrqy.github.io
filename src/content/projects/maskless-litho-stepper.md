@@ -5,8 +5,6 @@ image: "/images/litho/testMask.webp"
 role: "FPGA and embedded engineer, six-person IEEE team"
 status: "Computer to FPGA link tested on hardware. Projector stage not built"
 tech: ["SystemVerilog", "FPGA", "C++", "SPI", "I2C"]
-github: https://github.com/annegautham/IEEE_TechnicalProgram_2026/tree/main/Teensy_FPGA_DLPC_Pipline
-featured: true
 importance: 4
 ---
 
@@ -16,7 +14,7 @@ Our team set out to build a lithography machine that prints chip patterns with a
 
 <figure>
 <a href="/images/litho/testMask.webp"><img src="/images/litho/testMask.webp" alt="Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"></a>
-<figcaption>The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print.</figcaption>
+<figcaption>The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print</figcaption>
 </figure>
 
 <ol class="chain">

@@ -5,7 +5,6 @@ image: "/images/flightComputer/firstBoard.webp"
 role: "Electrical Lead and board owner, NUSTARS Rocketry"
 status: "First board flown November 2026. Second board ordered"
 tech: ["Altium Designer", "STM32H7", "Embedded C", "SPI", "UART", "CAN FD"]
-featured: true
 importance: 1
 ---
 

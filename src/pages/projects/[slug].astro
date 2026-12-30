@@ -34,62 +34,66 @@ interface Props {
 
 const { project, sheet, total, previous, next } = Astro.props as Props;
 
-const { title, description, tech, role, status, altium } = project.data;
+const { title, description, tech, role, status, image, altium } = project.data;
 
 const { Content, headings } = await project.render();
 const sections = headings.filter(({ depth }) => depth === 2);
 ---
 
-<Layout title={`${title} | Nathan Wu`}>
+<Layout
+  title={`${title} | Nathan Wu`}
+  description={description}
+  preview={image && `/previews/${project.slug}.jpg`}
+>
   <Sheet>
-  <header class="project-header">
-    <a class="port port-back" href="/">Back to the board</a>
-    <h1>{title}</h1>
-    <p class="project-lede">{description}</p>
-  </header>
+    <header class="project-header">
+      <a class="port port-back" href="/">Back to the board</a>
+      <h1>{title}</h1>
+      <p class="project-lede">{description}</p>
+    </header>
 
-  <dl class="project-facts">
-    <div><dt>Role</dt><dd>{role}</dd></div>
-    <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
-    <div><dt>Status</dt><dd>{status}</dd></div>
-  </dl>
-
-  {altium && (
-    <section class="project-files">
-      <h2>Design files</h2>
-      <AltiumViewer src={altium} title={title} />
-      <p><a href={`/designs/${project.slug}`}>Open full-size viewer</a></p>
-    </section>
-  )}
-
-  <div class="project-body">
-    <article class="project-content">
-      <Content />
-    </article>
-
-    {sections.length > 1 && (
-      <nav class="toc" aria-label="On this page">
-        <p>On this page</p>
-        <ul>
-          {sections.map(({ slug, text }) => (
-            <li><a href={`#${slug}`}>{text}</a></li>
-          ))}
-        </ul>
-      </nav>
-    )}
-  </div>
-
-  <footer class="sheet-end">
-    <nav aria-label="Other projects">
-      {previous && <a class="port port-back" href={`/projects/${previous.slug}`}>{previous.data.title}</a>}
-      {next && <a class="port" href={`/projects/${next.slug}`}>{next.data.title}</a>}
-    </nav>
-    <dl class="title-block">
-      <div><dt>Title</dt><dd>{title}</dd></div>
-      <div><dt>Portfolio</dt><dd>Nathan Wu</dd></div>
-      <div><dt>Sheet</dt><dd>{sheet} of {total}</dd></div>
+    <dl class="project-facts">
+      <div><dt>Role</dt><dd>{role}</dd></div>
+      <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
+      <div><dt>Status</dt><dd>{status}</dd></div>
     </dl>
-  </footer>
+
+    {altium && (
+      <section class="project-files">
+        <h2>Design files</h2>
+        <AltiumViewer src={altium} title={title} />
+        <p><a href={`/designs/${project.slug}`}>Open full-size viewer</a></p>
+      </section>
+    )}
+
+    <div class="project-body">
+      <article class="project-content">
+        <Content />
+      </article>
+
+      {sections.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            {sections.map(({ slug, text }) => (
+              <li><a href={`#${slug}`}>{text}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+
+    <footer class="sheet-end">
+      <nav aria-label="Other projects">
+        {previous && <a class="port port-back" href={`/projects/${previous.slug}`}>{previous.data.title}</a>}
+        {next && <a class="port" href={`/projects/${next.slug}`}>{next.data.title}</a>}
+      </nav>
+      <dl class="title-block">
+        <div><dt>Title</dt><dd>{title}</dd></div>
+        <div><dt>Portfolio</dt><dd>Nathan Wu</dd></div>
+        <div><dt>Sheet</dt><dd>{sheet} of {total}</dd></div>
+      </dl>
+    </footer>
   </Sheet>
 
   <script>

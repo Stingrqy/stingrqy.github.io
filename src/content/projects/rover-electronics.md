@@ -5,7 +5,6 @@ image: "/images/rover/boardStack.webp"
 role: "Electrical Lead, NUSTARS Rocketry"
 status: "Layouts finalized. Not flown yet"
 tech: ["Altium Designer", "STM32", "CAN FD", "LoRa", "PCB Layout"]
-featured: true
 importance: 3
 ---
 
@@ -22,8 +21,14 @@ I set the requirements for each board, reviewed the part choices and schematics,
 
 <figure>
 <a href="/images/rover/motorBoard.webp"><img src="/images/rover/motorBoard.webp" alt="3D render of a green motor driver board with a cutout on the left side"></a>
-<figcaption>The motor board. Sophia Bian chose the parts and drew the schematic. I reviewed it and did the layout.</figcaption>
+<figcaption>The motor board. Sophia Bian chose the parts and drew the schematic. I reviewed it and did the layout</figcaption>
 </figure>
+
+## Why five boards
+
+- **Room for everyone:** we had a lot of new members, and splitting the design was easier than having 10 people work in the same PCB document. It also gave them more ownership of their boards.
+- **Easier debugging:** a problem on one board is easier to find, and a failed part is less likely to take everything else down with it.
+- **Fitting the space:** the payload has to fit a 4U CubeSat form factor, so the boards stack vertically.
 
 ## Boards
 

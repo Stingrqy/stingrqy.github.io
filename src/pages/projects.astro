@@ -3,26 +3,27 @@ import Layout from "../components/Layout.astro";
 import WiredBoard from "../components/WiredBoard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
 
-const projects: CollectionEntry<"projects">[] =
-  (await getCollection("projects")).sort(
-    (a, b) => (a.data.importance ?? 999) - (b.data.importance ?? 999)
-  );
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.importance - b.data.importance
+);
 ---
 
-<Layout title="Projects | Nathan Wu">
+<Layout
+  title="Projects | Nathan Wu"
+  description="A rocket flight computer, a motor controller, rover electronics, and more, with specs and what went wrong."
+>
   <WiredBoard wire="projects">
-  <h1>Projects</h1>
-  <p class="project-lede">Everything on the main board, in one list.</p>
+    <h1>Projects</h1>
+    <p class="project-lede">Everything on the main board, in one list.</p>
 
-  <div class="parts-head" aria-hidden="true">
-    <span>Project</span><span></span><span>Tools</span><span>Status</span>
-  </div>
-  <ul class="parts-list">
-    {projects.map((project) => (
-      <ProjectCard {...project.data} slug={project.slug} />
-    ))}
-  </ul>
+    <div class="parts-head" aria-hidden="true">
+      <span>Project</span><span></span><span>Tools</span><span>Status</span>
+    </div>
+    <ul class="parts-list">
+      {projects.map((project) => (
+        <ProjectCard {...project.data} slug={project.slug} />
+      ))}
+    </ul>
   </WiredBoard>
 </Layout>

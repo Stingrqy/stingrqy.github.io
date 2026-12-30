@@ -16,7 +16,11 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 ---
 
-<Layout title={`${project.data.title} Design Files | Nathan Wu`}>
+<Layout
+  title={`${project.data.title} Design Files | Nathan Wu`}
+  description={project.data.description}
+  preview={project.data.image && `/previews/${project.slug}.jpg`}
+>
   <p><a href={`/projects/${project.slug}`}>← Back to project</a></p>
   <h1>{project.data.title}</h1>
   <AltiumViewer src={project.data.altium!} title={project.data.title} full />

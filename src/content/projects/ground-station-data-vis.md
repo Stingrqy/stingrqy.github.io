@@ -5,7 +5,6 @@ image: "/images/datavis/dashboardFinal.png"
 role: "Dashboard software, NUSTARS Rocketry"
 status: "Working, with updates in progress"
 tech: ["Python", "STM32", "UART", "Matplotlib", "Embedded C"]
-featured: true
 importance: 6
 ---
 

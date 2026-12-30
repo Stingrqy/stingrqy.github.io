@@ -10,11 +10,13 @@ interface Props {
 }
 
 const { title, description, status, tech = [], image, slug } = Astro.props;
+// SVGs are already small and sharp at any size
+const thumb = image?.endsWith(".svg") ? image : `/thumbs/${slug}.webp`;
 ---
 
 <li>
   <a href={`/projects/${slug}`} class="parts-row">
-    <span class="parts-image">{image && <img src={image} alt="" loading="lazy" />}</span>
+    <span class="parts-image">{image && <img src={thumb} alt="" loading="lazy" />}</span>
     <span class="parts-name"><strong>{title}</strong><span>{description}</span></span>
     <span class="parts-tools">{tech.join(", ")}</span>
     <span class="parts-status">{status}</span>

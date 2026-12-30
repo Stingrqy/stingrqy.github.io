@@ -5,7 +5,6 @@ image: "/images/motorController/rev3.webp"
 role: "Co-founder, Kinetic Robotics"
 status: "Third revision. Test units shipping to a first customer"
 tech: ["Altium Designer", "STM32G4", "Embedded C", "CAN", "LTspice"]
-featured: true
 importance: 2
 ---
 
@@ -13,12 +12,12 @@ importance: 2
 
 This board drives the brushless motor in Kinetic Robotics' quasi-direct-drive actuator, which peaks at 20 N·m. I designed the schematic and layout through three revisions. I also wrote the CAN driver, the UART command interface, and the position, velocity, and torque modes. ST's motor control SDK runs the inner field-oriented control (FOC) loop.
 
-<figure>
+<figure class="compact">
 <a href="/images/motorController/rev3.webp"><img src="/images/motorController/rev3.webp" alt="Compact green circuit board with a USB-C port and one white connector"></a>
 <figcaption>Revision 3, with USB-C and a single connector for the harness</figcaption>
 </figure>
 
-<div class="gallery">
+<div class="gallery compact">
 <figure>
 <a href="/images/motorController/rev1.webp"><img src="/images/motorController/rev1.webp" alt="Large rectangular circuit board with three tall capacitors and a separate small encoder board"></a>
 <figcaption>Revision 1, a development board with a separate encoder board</figcaption>
@@ -29,7 +28,7 @@ This board drives the brushless motor in Kinetic Robotics' quasi-direct-drive ac
 </figure>
 </div>
 
-<div class="gallery natural">
+<div class="gallery compact">
 <figure>
 <a href="/images/motorController/inActuator.webp"><img src="/images/motorController/inActuator.webp" alt="CAD view of the board inside the actuator, with four capacitors, a power connector, and a switch"></a>
 <figcaption>The board inside the actuator. The switch turns CAN termination on or off</figcaption>

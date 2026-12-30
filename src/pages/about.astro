@@ -3,111 +3,58 @@ import Layout from "../components/Layout.astro";
 import WiredBoard from "../components/WiredBoard.astro";
 ---
 
-<Layout title="About | Nathan Wu">
+<Layout
+  title="About | Nathan Wu"
+  description="I like building my own contraptions, and turning an idea into something real is why I chose engineering."
+>
   <WiredBoard wire="about">
-  <div class="about">
-  <h1>About me</h1>
+    <div class="about">
+      <h1>About me</h1>
 
-  <p class="intro">
-    I am an Electrical Engineering student at Northwestern University, focused
-    on PCB design, embedded systems, and FPGAs. I lead the electrical team at
-    NUSTARS Rocketry, co-founded Kinetic Robotics, and will be an avionics
-    intern on Starship at SpaceX in Summer 2027.
-  </p>
+      <p class="intro">
+        I really like building my own contraptions. Having an idea and being able
+        to bring it into reality is very important to me, and it's why I chose
+        engineering.
+      </p>
 
-  <section>
-    <h2>Education</h2>
-    <div>
-  <p>
-    <strong>Northwestern University</strong>, Evanston, IL<br />
-    B.S. in Electrical Engineering, expected June 2028<br />
-    GPA: 3.86
-  </p>
+      <section>
+        <h2>Why electronics</h2>
+        <p>
+          I already knew a bit of CAD and 3D printing, enough for hobby projects.
+          Electronics felt a lot cooler, and a lot scarier because I didn't know
+          enough about it. So I went with electrical engineering.
+        </p>
+      </section>
+
+      <section>
+        <h2>A night I still think about</h2>
+        <p>
+          The night before our rocket competition, I pulled an all-nighter
+          debugging, soldering our antenna's coaxial cable, and testing to give us
+          the best shot at a successful flight. At the competition, I was still
+          doing last-minute soldering.
+        </p>
+      </section>
+
+      <section>
+        <h2>Outside of engineering</h2>
+        <p>I really like playing volleyball, exploring buildings, and reading manhwa.</p>
+      </section>
+
+      <section>
+        <h2>What I'm up to now</h2>
+        <div>
+          <p>
+            I'm studying Electrical Engineering at Northwestern University. I lead
+            the electrical team at NUSTARS Rocketry, where I designed our
+            <a href="/projects/flight-computer">flight computer</a>, and I co-founded
+            Kinetic Robotics, where I work on the
+            <a href="/projects/motor-controller">motor controller</a>. In Summer 2027,
+            I'll be an avionics intern on Starship at SpaceX.
+          </p>
+          <p>My experience, skills, and coursework are on <a href="/Nathan_Wu_Resume.pdf">my resume</a>.</p>
+        </div>
+      </section>
     </div>
-  </section>
-
-  <section>
-    <h2>Experience</h2>
-    <div>
-
-  <h3>Incoming Avionics Intern, Starship</h3>
-  <p>SpaceX, Summer 2027</p>
-
-  <h3>Electrical Lead</h3>
-  <p>NUSTARS Rocketry Team, June 2026 – Present (member since Sep. 2025)</p>
-  <ul>
-    <li>
-      <a href="/projects/flight-computer">STM32H7 flight computer</a>: owned the board from schematic and layout through
-      bring-up and sensor firmware, leading to a successful flight test in
-      November 2026
-    </li>
-    <li>
-      <a href="/projects/rover-electronics">Rover payload</a>: architected as 5 modular 4-layer PCBs networked over CAN FD;
-      set requirements, vetted members' designs, and finalized layouts
-    </li>
-    <li>Trained 8 members through a self-designed 4-week program on requirements,
-      part selection, justifying design choices, and EDA fundamentals</li>
-    <li>
-      Previously wrote the <a href="/projects/ground-station-radio">LoRa telemetry software</a>
-      and a <a href="/projects/ground-station-data-vis">live flight data dashboard</a>
-    </li>
-  </ul>
-
-  <h3>Co-founder</h3>
-  <p>Kinetic Robotics, Jan. 2026 – Present</p>
-  <ul>
-    <li>
-      Developed a 4-layer STM32G4 <a href="/projects/motor-controller">BLDC motor driver</a> (24 V, 20 A peak) for a
-      quasi-direct-drive actuator, through three board revisions
-    </li>
-    <li>
-      Wrote embedded C firmware for the CAN driver, UART commands, and position,
-      velocity, and torque modes on top of ST's field-oriented control SDK
-    </li>
-    <li>
-      Won $10,000 from The Garage's Jumpstart program and landed a first paying
-      customer
-    </li>
-  </ul>
-
-  <h3>FPGA and Embedded Systems Engineer</h3>
-  <p>Northwestern IEEE Student Branch, Jan. 2026 – June 2026</p>
-  <ul>
-    <li>
-      Wrote SystemVerilog and C++ firmware for a
-      <a href="/projects/maskless-litho-stepper">maskless lithography system</a>
-    </li>
-    <li>Won Best Overall among 10+ teams at the annual IEEE design showcase</li>
-  </ul>
-    </div>
-  </section>
-
-  <section>
-    <h2>Skills</h2>
-    <div>
-  <ul>
-    <li><strong>Hardware:</strong> Altium Designer, KiCad, LTspice, PCB layout and bring-up, oscilloscopes, soldering, Onshape</li>
-    <li><strong>Embedded:</strong> STM32 (CubeIDE/MX), Artix-7 FPGA (Vivado), Raspberry Pi, CAN FD, SPI, I2C, UART, LoRa</li>
-    <li><strong>Programming:</strong> C, C++, Python, SystemVerilog, MATLAB, Git/GitHub</li>
-    <li><strong>Certification:</strong> Level 1 High-Power Rocketry</li>
-  </ul>
-    </div>
-  </section>
-
-  <section>
-    <h2>Relevant coursework</h2>
-    <div>
-  <ul>
-    <li>Fundamentals of Circuits</li>
-    <li>Fundamentals of Electronics</li>
-    <li>Signals and Systems</li>
-    <li>Communications Systems</li>
-    <li>Probabilistic Systems</li>
-    <li>Intro to Computer Engineering</li>
-    <li>Intro to Computer Systems</li>
-  </ul>
-    </div>
-  </section>
-  </div>
   </WiredBoard>
 </Layout>
