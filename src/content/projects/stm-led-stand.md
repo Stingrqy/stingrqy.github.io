@@ -1,6 +1,7 @@
 ---
 title: "STM LED Stand"
-description: "First custom PCB project using Altium! Also learning about DRAM, PWM, LED drivers, and STM32CubeIDE"
+description: "My first custom PCB, an STM32 board designed to drive seven NeoPixel LEDs over PWM, laid out in Altium"
+image: "/images/ledStand/LEDStandPCB.png"
 tech: ["STM32", "Embedded C", "Altium", "PCB Design", "PWM"]
 featured: true
 importance: 2
@@ -8,77 +9,62 @@ importance: 2
 
 ## Overview
 
-This project involved designing and building a custom LED stand using an STM32 microcontroller. The goals were to learn about:
+This project involved designing a custom LED stand using an STM32 microcontroller. The goals were to learn about:
 
 - DRAM interfacing
-- Pulse Width Modulation (PWM) for Neopixel RGB LEDs
+- Pulse Width Modulation (PWM) for NeoPixel RGB LEDs
 - LED driver integration
 - STM32CubeIDE workflow
 - PCB design using Altium
 
-This was mostly just a learning project using Phil's Lab's <a href="https://www.youtube.com/watch?v=gFmm91c_mr8&list=PL3aaAq2OJU5HcbClqrOhqBDozF7HmxV-s" target="_blank" rel="noopener noreferrer"> Microcontroller-Based Hardware Design With Altium Designer Tutorial Playlist</a>, but I customized it to a project that I wanted to practice part selection and routing on my own.
+This was a learning project based on Phil's Lab's <a href="https://www.youtube.com/watch?v=gFmm91c_mr8&list=PL3aaAq2OJU5HcbClqrOhqBDozF7HmxV-s" target="_blank" rel="noopener noreferrer">Microcontroller-Based Hardware Design With Altium Designer Tutorial Playlist</a>, customized so I could practice part selection and routing on my own.
 
 ---
 
-## Design & Hardware
+## Design and hardware
 
-### Project Outline:
+### Project outline
 
-I used hierarchical schematic sheets for easy organization of each component, such as for power, LEDs, and the microcontroller itself. Other than the logic shifter, and LEDs, all components were picked following the tutorial.
+I used hierarchical schematic sheets for easy organization of each component, such as for power, LEDs, and the microcontroller itself. I chose the logic shifter and LEDs myself, and the other components follow the tutorial.
 
 ### Schematic
 
 <img src="/images/ledStand/LEDStandMain.png" alt="Main Schematic">
 <img src="/images/ledStand/LEDStandPowerSch.png" alt="Power Schematic">
 <img src="/images/ledStand/LEDStandMCU.png" alt="MCU Schematic">
-<img src="/images/ledStand/LEDStandLEDSch.png" alt="Neopixel Schematic">
+<img src="/images/ledStand/LEDStandLEDSch.png" alt="NeoPixel schematic">
 
-#### Considerations & Things I Learned
-- Most parts have lots of calculations done out for you, and also example schematics
-- It would be better to include calculations of important component values, I didn't include them since I was just following the tutorial and the only new thing was decoupling caps for the LEDs
-- Hierarchical sheets are great
+#### What I learned
+- Most datasheets include worked calculations and example schematics
+- Next time I would document the calculations for important component values. The only values I added beyond the tutorial were the decoupling capacitors for the LEDs
+- Hierarchical sheets keep a design easy to follow
 
-### PCB Layout
+### PCB layout
 
 <img src="/images/ledStand/LEDStandPCB.png" alt="PCB">
 
-#### Considerations & Things I Learned
-- Buck converter layout and routing is very strict, and their datasheet usually provides the best layout
-- Differential pair routing & how they work
-- EMI for crystal oscillators and keeping them away from high speed signals
+#### What I learned
+- Buck converters need careful layout and routing, and the datasheet usually shows the best arrangement
+- How differential pairs work and how to route them
+- Keeping crystal oscillators away from high-speed signals to limit EMI
 - JTAG and SWD programming
 
 ### Components
 - STM32 microcontroller 
 - LEDs
-- Logic Shifter
-- Buck Converter
-- Crystal Oscillator
-- USB C Adapter
+- Logic shifter
+- Buck converter
+- Crystal oscillator
+- USB-C connector
 
 ---
 
-## Software & Firmware
+## Firmware
 
-I used this tutorial to learn how to use PWM to drive the Neopixel LEDs
-
----
-
-## Final Product
-
-To be continued! Winter quarter is really busy, and I haven't had the time to solder and debug the real thing.
+I followed a tutorial to learn how to drive the NeoPixel LEDs with PWM.
 
 ---
 
-## Future Improvements
+## Status
 
-Need to add
-
----
-
-## Code
-
-### My STM Code
-
-### Modified Library
-
+The schematic and layout are finished. I have not soldered or debugged the board yet.

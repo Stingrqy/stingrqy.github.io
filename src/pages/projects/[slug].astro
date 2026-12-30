@@ -1,5 +1,6 @@
 ---
 import Layout from "../../components/Layout.astro";
+import AltiumViewer from "../../components/AltiumViewer.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
@@ -20,22 +21,41 @@ interface Props {
 
 const { project } = Astro.props as Props;
 
-// THIS LINE IS CRUCIAL
-const { Content } = await project.render();
+const { title, description, tech, altium } = project.data;
+
+const { Content, headings } = await project.render();
+const sections = headings.filter(({ depth }) => depth === 2);
 ---
 
-<Layout title={`${project.data.title} | Nathan Wu`}>
-  <h1>{project.data.title}</h1>
-  <p>{project.data.description}</p>
+<Layout title={`${title} | Nathan Wu`}>
+  <header class="project-header">
+    <h1>{title}</h1>
+    <p class="project-lede">{description}</p>
+    <div class="tech-list">{tech.join(", ")}</div>
+  </header>
 
-  <div class="tech-list">
-    {project.data.tech.map((item) => (
-      <span class="tech">{item}</span>
-    ))}
+  {altium && (
+    <section class="project-files">
+      <h2>Design files</h2>
+      <AltiumViewer src={altium} title={title} />
+      <p><a href={`/designs/${project.slug}`}>Open full-size viewer</a></p>
+    </section>
+  )}
+
+  <div class="project-body">
+    <article class="project-content">
+      <Content />
+    </article>
+
+    {sections.length > 1 && (
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+          {sections.map(({ slug, text }) => (
+            <li><a href={`#${slug}`}>{text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </div>
-
-  <!-- THIS IS WHAT RENDERS THE MARKDOWN BODY -->
-  <article class="project-content">
-    <Content />
-  </article>
 </Layout>

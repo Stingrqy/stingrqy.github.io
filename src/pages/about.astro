@@ -3,23 +3,30 @@ import Layout from "../components/Layout.astro";
 ---
 
 <Layout title="About | Nathan Wu">
-  <h1>About Me</h1>
+  <div class="about">
+  <h1>About me</h1>
 
-  <p>
+  <p class="intro">
     I am an Electrical Engineering student at Northwestern University, focused
     on PCB design, embedded systems, and FPGAs. I lead the electrical team at
     NUSTARS Rocketry, co-founded Kinetic Robotics, and will be an avionics
     intern on Starship at SpaceX in Summer 2027.
   </p>
 
-  <h2>Education</h2>
+  <section>
+    <h2>Education</h2>
+    <div>
   <p>
     <strong>Northwestern University</strong>, Evanston, IL<br />
     B.S. in Electrical Engineering, expected June 2028<br />
     GPA: 3.86
   </p>
+    </div>
+  </section>
 
-  <h2>Experience</h2>
+  <section>
+    <h2>Experience</h2>
+    <div>
 
   <h3>Incoming Avionics Intern, Starship</h3>
   <p>SpaceX, Summer 2027</p>
@@ -70,16 +77,24 @@ import Layout from "../components/Layout.astro";
     </li>
     <li>Won Best Overall among 10+ teams at the annual IEEE design showcase</li>
   </ul>
+    </div>
+  </section>
 
-  <h2>Skills</h2>
+  <section>
+    <h2>Skills</h2>
+    <div>
   <ul>
     <li><strong>Hardware:</strong> Altium Designer, KiCad, LTspice, PCB layout and bring-up, oscilloscopes, soldering, Onshape</li>
     <li><strong>Embedded:</strong> STM32 (CubeIDE/MX), Artix-7 FPGA (Vivado), Raspberry Pi, CAN FD, SPI, I2C, UART, LoRa</li>
     <li><strong>Programming:</strong> C, C++, Python, SystemVerilog, MATLAB, Git/GitHub</li>
     <li><strong>Certification:</strong> Level 1 High-Power Rocketry</li>
   </ul>
+    </div>
+  </section>
 
-  <h2>Relevant Coursework</h2>
+  <section>
+    <h2>Relevant coursework</h2>
+    <div>
   <ul>
     <li>Fundamentals of Circuits</li>
     <li>Fundamentals of Electronics</li>
@@ -89,4 +104,7 @@ import Layout from "../components/Layout.astro";
     <li>Intro to Computer Engineering</li>
     <li>Intro to Computer Systems</li>
   </ul>
+    </div>
+  </section>
+  </div>
 </Layout>

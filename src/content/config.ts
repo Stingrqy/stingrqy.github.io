@@ -7,6 +7,15 @@ const projects = defineCollection({
     tech: z.array(z.string()),
     image: z.string().optional(),
     github: z.string().optional(),
+    // The src link from an Altium 365 viewer embed code
+    altium: z
+      .string()
+      .url()
+      .refine((link) => {
+        const { protocol, hostname } = new URL(link);
+        return protocol === "https:" && hostname.endsWith(".altium.com");
+      }, "Use the https src link from the Altium embed code")
+      .optional(),
     featured: z.boolean().default(false), 
     importance: z.number().default(999),  
   }),

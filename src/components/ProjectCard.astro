@@ -4,24 +4,17 @@ interface Props {
   description: string;
   tech?: string[];
   image?: string;
-  github?: string;
   slug: string;
 }
 
-const { title, description, tech = [], image, github, slug } = Astro.props;
+const { title, description, tech = [], image, slug } = Astro.props;
 ---
 
-<a href={`/projects/${slug}`} class="project-card">
-  {image && <img src={image} alt={title} />}
-
-  <h3>{title}</h3>
-  <p>{description}</p>
-
-  <div class="tech-list">
-    {tech.map((item: string) => (
-      <span class="tech">{item}</span>
-    ))}
+<a href={`/projects/${slug}`} class:list={["project-card", { "has-image": image }]}>
+  <div class="project-card-body">
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <div class="tech-list">{tech.join(", ")}</div>
   </div>
+  {image && <img src={image} alt="" loading="lazy" />}
 </a>
-
-

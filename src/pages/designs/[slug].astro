@@ -1,0 +1,23 @@
+---
+import Layout from "../../components/Layout.astro";
+import AltiumViewer from "../../components/AltiumViewer.astro";
+import { getCollection } from "astro:content";
+
+// Only projects with an `altium` link get a design page.
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", ({ data }) => Boolean(data.altium));
+
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<Layout title={`${project.data.title} Design Files | Nathan Wu`}>
+  <p><a href={`/projects/${project.slug}`}>← Back to project</a></p>
+  <h1>{project.data.title}</h1>
+  <AltiumViewer src={project.data.altium!} title={project.data.title} full />
+</Layout>

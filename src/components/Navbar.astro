@@ -1,14 +1,28 @@
-<nav class="nav">
+---
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) =>
+  href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+---
+
+<nav class="nav" aria-label="Main">
   <div class="nav-container">
+    <a href="/" class="nav-brand">Nathan Wu</a>
     <ul class="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/projects">Projects</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/contact">Contact</a></li>
+      {links.map(({ href, label }) => (
+        <li><a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a></li>
+      ))}
     </ul>
 
-    <button id="theme-toggle">
-      <span>Dark Mode</span> 🌙
+    <button id="theme-toggle" type="button">
+      <span class="to-dark">Dark mode</span>
+      <span class="to-light">Light mode</span>
     </button>
   </div>
 </nav>

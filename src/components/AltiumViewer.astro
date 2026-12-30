@@ -1,0 +1,16 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  full?: boolean;
+}
+
+const { src, title, full = false } = Astro.props;
+---
+
+<iframe
+  class:list={["altium-viewer", { "altium-viewer-full": full }]}
+  src={src}
+  title={`${title} design files in the Altium 365 viewer`}
+  loading="lazy"
+  allowfullscreen></iframe>
