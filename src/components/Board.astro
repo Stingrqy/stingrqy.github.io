@@ -36,7 +36,7 @@ const parts: Record<string, Part> = {
   },
   "motor-controller": {
     label: "Motor controller",
-    note: "Third revision, 24 V",
+    note: "Third revision, designed for a QDD actuator",
     x: 866, y: 64, w: 276, h: 215,
     art: "photo", image: "/images/board/motorController.webp",
     net: { route: [[800, 220], [825, 220], [855, 190], [900, 190]], lines: 6 },
@@ -122,7 +122,6 @@ const resumeNet = bus(resumeRoute, 2);
 interface Lead {
   name: "projects" | "about" | "contact";
   label: string;
-  note: string;
   x: number;
   stubs: { d: string; via: Point }[];
   buried: Point[];
@@ -130,17 +129,17 @@ interface Lead {
 
 const leads: Lead[] = [
   {
-    name: "projects", label: "Projects", note: "CAN", x: 150,
+    name: "projects", label: "Projects", x: 150,
     stubs: [445, 465].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [[455, 506], [455, 895], [282, 1068], [160, 1068], [150, 1078], [150, 1088]],
   },
   {
-    name: "about", label: "About me", note: "UART", x: 340,
+    name: "about", label: "About me", x: 340,
     stubs: [485, 505].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [[495, 506], [495, 958], [323, 1130]],
   },
   {
-    name: "contact", label: "Contact", note: "I2C", x: 1000,
+    name: "contact", label: "Contact", x: 1000,
     stubs: [[455, 455], [465, 472]].map(([pin, y]) => ({ d: `M814 ${pin}L826 ${y}`, via: [826, y] })),
     buried: [[826, 463], [850, 463], [880, 493], [880, 1027], [983, 1130]],
   },
@@ -249,7 +248,7 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
     {pins.map(({ x, y, w, h }) => <rect x={x} y={y} width={w} height={h} class="pin" />)}
   </svg>
 
-  <p class="silk board-hint">Each part on this board is a project. Pick one to open its schematic sheet.</p>
+  <p class="silk board-hint">Each part on this board is a project! Click any one to see it in more detail.</p>
 
   <div class="chip">
     <h1>Nathan Wu</h1>
@@ -307,10 +306,10 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
   })}
 
   <nav class="leads" aria-label="More pages">
-    {leads.map(({ name, label, note, x }) => (
+    {leads.map(({ name, label, x }) => (
       <a class="lead" href={`/${name}/`} data-part={name} data-follow style={`--x:${x}`}>
-        <span class="silk lead-label"><strong>{label}</strong><span>{note}</span></span>
-        <svg viewBox="-80 0 160 530" aria-hidden="true">
+        <span class="silk lead-label"><strong>{label}</strong></span>
+        <svg viewBox="-80 0 160 1030" aria-hidden="true">
           {name === "projects" && (
             <>
               {/* Transceiver, then the 120 ohm termination across the pair */}
@@ -341,7 +340,7 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
               <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
             </>
           )}
-          <Cable kind={name} cx={0} y={165} to={530} />
+          <Cable kind={name} cx={0} y={165} to={1030} />
         </svg>
       </a>
     ))}
@@ -382,43 +381,3 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
   const on = `.board:has([data-part="${name}"]:is(:hover,:focus-visible)) [data-net="${name}"]`;
   return `${on} .trace{stroke:var(--trace-on)}${on} .pulse{opacity:1;animation-name:pulse}${on} .buried{opacity:1}`;
 }).join("")}></style>
-
-<script>
-  const board = document.getElementById("board")!;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-
-  // Draw the traces in, once per visit
-  if (!calm.matches && !sessionStorage.getItem("powered")) {
-    board.classList.add("power-on");
-    sessionStorage.setItem("powered", "1");
-  }
-
-  // Zoom into a part, then open its page
-  board.addEventListener("click", (event) => {
-    const part = (event.target as Element).closest<HTMLAnchorElement>("a.part");
-    if (!part || calm.matches || event.defaultPrevented) return;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    event.preventDefault();
-    const outer = board.getBoundingClientRect();
-    const inner = part.querySelector(".art")!.getBoundingClientRect();
-    const x = inner.left + inner.width / 2;
-    const y = inner.top + inner.height / 2;
-    board.style.transformOrigin = `${x - outer.left}px ${y - outer.top}px`;
-    board.style.setProperty("--pan-x", `${innerWidth / 2 - x}px`);
-    board.style.setProperty("--pan-y", `${innerHeight / 2 - y}px`);
-    document.documentElement.classList.add("zooming");
-    setTimeout(() => location.assign(part.href), 430);
-  });
-
-  // Coming back with the browser's back button zooms out again
-  addEventListener("pageshow", () => document.documentElement.classList.remove("zooming"));
-
-  // Start loading a page as soon as its part is pointed at
-  board.querySelectorAll<HTMLAnchorElement>("a.part, a.lead").forEach((part) => {
-    part.addEventListener("pointerenter", () => {
-      const link = Object.assign(document.createElement("link"), { rel: "prefetch", href: part.href });
-      document.head.append(link);
-    }, { once: true });
-  });
-</script>

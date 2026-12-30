@@ -157,7 +157,6 @@ img {
   position: sticky;
   top: 0;
   z-index: 10;
-  view-transition-name: nav;
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
@@ -455,6 +454,7 @@ img {
   margin-top: calc(var(--u) * 10);
   line-height: 1.35;
   text-align: center;
+  text-wrap: balance;
 }
 
 .part-label strong {
@@ -667,7 +667,7 @@ img {
 
 .lead-label {
   position: absolute;
-  top: calc(var(--u) * 146);
+  top: calc(var(--u) * 152);
   left: calc(100% - var(--u) * 20);
   white-space: nowrap;
 }
@@ -681,10 +681,6 @@ img {
   font-size: max(14px, calc(var(--u) * 19));
 }
 
-.lead-label span {
-  font-size: max(12px, calc(var(--u) * 14));
-}
-
 .lead:hover strong {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -694,6 +690,28 @@ img {
 /* Home runs to the bottom of the window, so its cables do too */
 .wide {
   padding-bottom: 0;
+  overflow-y: clip;
+}
+
+/* While one cable is followed, the others fade out before the page ends */
+@property --fade {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 66%;
+}
+
+.leads > a svg {
+  --fade: 66%;
+  mask-image: linear-gradient(#000 calc(var(--fade) - 14%), transparent var(--fade));
+  transition: --fade 400ms ease-in-out;
+}
+
+.leads > .fade-end svg {
+  --fade: 48%;
+}
+
+.leads > .usb svg {
+  mask-image: none;
 }
 
 .wide + .footer {
@@ -705,26 +723,35 @@ img {
   pointer-events: none;
 }
 
-/* Following a cable from page to page. The script is in Layout.astro. */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition {
+/* The next page, laid out while a cable is followed (scripts/followCable.ts) */
+.next-page {
+  position: fixed;
+  top: 100vh;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  min-height: 100vh;
   background: var(--bg);
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.next-page .nav {
+  visibility: hidden;
 }
 
-::view-transition-group(root) {
-  animation: none;
+.next-nav {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  left: 0;
 }
 
-.following .daughter {
+.moving {
+  overflow: clip;
+}
+
+:is(.next-page, .followed) .daughter {
   animation: none;
 }
 
@@ -807,7 +834,9 @@ img {
   text-decoration: none;
 }
 
+/* Drawn at the same size as on the home board, so the two halves match up */
 .wire-back svg {
+  width: calc((min(1400px, 100vw) - 48px) * 110 / 1200);
   overflow: visible;
 }
 
@@ -1559,6 +1588,27 @@ img {
     width: 68px;
   }
 
+  .wire-back svg {
+    width: calc(110px * 77 / 160);
+  }
+
+  .leads > .usb svg {
+    --fade: 126%;
+    mask-image: linear-gradient(#000 calc(var(--fade) - 25%), transparent var(--fade));
+  }
+
+  .leads > a svg {
+    --fade: 49%;
+  }
+
+  .leads > .fade-end svg {
+    --fade: 33%;
+  }
+
+  .leads > .usb.fade-end svg {
+    --fade: 78%;
+  }
+
   .lead svg {
     width: 77px;
     margin-left: -4.5px;
@@ -1640,7 +1690,6 @@ img {
 
   .nav {
     position: relative;
-    view-transition-name: none;
   }
 
   .nav-container {
@@ -1701,7 +1750,11 @@ img {
   }
 
   .wire-back {
-    margin-left: 28px;
+    margin-left: 32px;
+  }
+
+  .wire-back span {
+    padding-bottom: 0;
   }
 
   .sheet {

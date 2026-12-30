@@ -1,0 +1,198 @@
+/*
+  Moving between the home board and a page follows the cable that joins them.
+  The next page is laid out beyond the edge of this one, both slide together so
+  the cable stays in one piece, and then the next page takes this one's place
+  without a reload, which would show as a blink.
+*/
+const root = document.documentElement;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+const FADE = 400; // matches the --fade transition in global.css
+
+// The CAN pair repeats every 64 units after its first 58 (Cable.astro)
+const TWIST_START = 58;
+const TWIST_LENGTH = 64;
+
+const pages = new Map<string, Promise<string>>();
+
+function load(url: string) {
+  if (!pages.has(url)) {
+    pages.set(url, fetch(url).then((response) => {
+      if (!response.ok) throw new Error(response.statusText);
+      return response.text();
+    }));
+  }
+  return pages.get(url)!;
+}
+
+/* Where a cable is soldered, in window coordinates, and the size it is drawn at */
+function findCable(scope: ParentNode, name: string) {
+  const { left, top, width } = scope.querySelector(`[data-cable="${name}"]`)!.getBoundingClientRect();
+  return { x: left + width / 2, y: top + width / 2, scale: width / 2 };
+}
+
+/* Fades the ends of the other cables, so only the one being followed carries on */
+function followOnly(scope: ParentNode, name: string | null) {
+  scope.querySelectorAll<HTMLElement>(".leads > a").forEach((lead) => {
+    lead.classList.toggle("fade-end", name !== null && lead.dataset.part !== name);
+  });
+}
+
+/* Lays out the next page in a layer over this one */
+async function layOut(url: string) {
+  const next = new DOMParser().parseFromString(await load(url), "text/html");
+  const layer = document.createElement("div");
+  layer.className = "next-page";
+  layer.inert = true;
+  layer.style.width = `${root.clientWidth}px`;
+  layer.append(...next.body.children);
+  document.body.append(layer);
+  const images = [...layer.querySelectorAll("img")].map((image) => image.decode().catch(() => {}));
+  await Promise.race([Promise.all(images), wait(500)]);
+  return { layer, title: next.title };
+}
+
+let moving = false;
+let animations: Animation[] = [];
+
+const pathOf = (url: string) => new URL(url).pathname.replace(/\/$/, "");
+let current = pathOf(location.href);
+
+/* The cable that joins two pages: one is home, the other names the cable */
+function cableBetween(from: string, to: string) {
+  const name = from === "" ? to.slice(1) : to === "" ? from.slice(1) : "";
+  return name && document.querySelector(`[data-cable="${name}"]`) ? name : null;
+}
+
+/* Puts the next page in this one's place, all before the browser draws again */
+function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean) {
+  const nextNav = layer.querySelector(".nav")!;
+  document.querySelectorAll("body > .nav a").forEach((link) => {
+    const twin = nextNav.querySelector(`a[href="${link.getAttribute("href")}"]:not(.nav-brand)`);
+    if (link.matches(".nav-brand")) return;
+    link.toggleAttribute("aria-current", false);
+    if (twin?.hasAttribute("aria-current")) link.setAttribute("aria-current", "page");
+  });
+  for (const part of ["main", "footer"]) {
+    document.querySelector(`body > ${part}`)!.replaceWith(layer.querySelector(`:scope > ${part}`)!);
+  }
+
+  root.classList.add("followed");
+  root.classList.remove("moving");
+  layer.remove();
+  document.querySelector(".next-nav")?.remove();
+  animations.forEach((animation) => animation.cancel());
+  animations = [];
+
+  document.title = title;
+  current = pathOf(url);
+  scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
+  prepare();
+  moving = false;
+}
+
+async function follow(url: string, name: string, { push }: { push: boolean }) {
+  const goingHome = pathOf(url) === "";
+  const { layer, title } = await layOut(url);
+  if (goingHome) followOnly(layer, name);
+
+  // Rest the layer where the next page will open: at its top, or for home at its bottom
+  const rest = goingHome ? innerHeight - layer.offsetHeight : 0;
+  layer.style.top = `${rest}px`;
+  const here = findCable(document, name);
+
+  // Whatever is left to scroll before the edge of this page becomes part of the slide
+  const unscrolled = goingHome ? scrollY : root.scrollHeight - innerHeight - scrollY;
+  here.y += goingHome ? unscrolled : -unscrolled;
+  const there = findCable(layer, name);
+
+  // Leave just enough cable between the pages for the twist to carry straight on
+  const [above, below] = goingHome ? [there, here] : [here, there];
+  const drawn = (innerHeight - above.y + below.y) / there.scale - 2 * TWIST_START;
+  const gap = ((TWIST_LENGTH - (drawn % TWIST_LENGTH)) % TWIST_LENGTH) * there.scale;
+  const x = here.x - there.x;
+  const y = (innerHeight + gap + unscrolled) * (goingHome ? -1 : 1);
+  if (!goingHome) layer.style.clipPath = `inset(${-gap}px 0 0)`;
+
+  const slide: KeyframeAnimationOptions = {
+    duration: 1200 + Math.min(600, unscrolled * 0.6),
+    easing: "cubic-bezier(0.6, 0, 0.3, 1)",
+    fill: "both",
+  };
+  const nav = document.querySelector<HTMLElement>("body > .nav")!;
+  const leaving = [...document.querySelectorAll<HTMLElement>("body > :is(main, footer)")];
+
+  // On narrow screens the menu is part of the page, so the next one fades in instead
+  if (getComputedStyle(nav).position !== "sticky") {
+    if (goingHome) {
+      animations.push(nav.animate({ opacity: [1, 0] }, slide));
+    } else {
+      leaving.push(nav);
+      const menu = layer.querySelector(".nav")!.cloneNode(true) as HTMLElement;
+      menu.classList.add("next-nav");
+      document.body.append(menu);
+      animations.push(menu.animate({ opacity: [0, 0, 1] }, slide));
+    }
+  }
+
+  root.classList.add("moving");
+  layer.style.visibility = "visible";
+  leaving.forEach((part) => {
+    animations.push(part.animate({ transform: ["none", `translate(${-x}px, ${-y}px)`] }, slide));
+  });
+  const arriving = layer.animate({ transform: [`translate(${x}px, ${y}px)`, "none"] }, slide);
+  animations.push(arriving);
+
+  // The other cables fade while the page is moving, not before or after
+  if (goingHome) {
+    setTimeout(() => followOnly(layer, null), Number(slide.duration) - FADE);
+  } else {
+    followOnly(document, name);
+  }
+
+  await arriving.finished;
+  if (push) {
+    // The slide decides where each page rests, so the browser shouldn't also scroll
+    history.scrollRestoration = "manual";
+    history.pushState(null, "", url);
+    history.scrollRestoration = "manual";
+  }
+  swap(layer, title, url, goingHome);
+}
+
+/* Fetches the pages this one's cables lead to, so a slide can start right away */
+function prepare() {
+  document.querySelectorAll<HTMLAnchorElement>("body > main a[data-follow]").forEach((link) => {
+    load(link.href).catch(() => pages.delete(link.href));
+  });
+}
+
+addEventListener("load", () => setTimeout(prepare, 500));
+
+document.addEventListener("click", (event) => {
+  const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-follow]");
+  if (!link || calm.matches || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const name = cableBetween(current, pathOf(link.href));
+  if (!name) return;
+  event.preventDefault();
+  if (moving) return;
+  moving = true;
+  follow(link.href, name, { push: true }).catch(() => location.assign(link.href));
+});
+
+// The browser's back and forward buttons follow the cable too
+addEventListener("popstate", () => {
+  const to = pathOf(location.href);
+  if (to === current) return;
+  const name = cableBetween(current, to);
+  if (!name || moving || calm.matches) return location.reload();
+  moving = true;
+  follow(location.href, name, { push: false }).catch(() => location.reload());
+});
+
+// Leaving for another page: let the browser remember the scroll position as usual
+addEventListener("pagehide", () => {
+  history.scrollRestoration = "auto";
+});

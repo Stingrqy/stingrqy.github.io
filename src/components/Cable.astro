@@ -40,7 +40,8 @@ const pieces = twisted
           const from = Math.sign(x) * TWIST * swap;
           return { color, d: `M${from} ${top}C${from} ${top + HALF / 2} ${-from} ${top + HALF / 2} ${-from} ${top + HALF + 0.5}` };
         });
-        return i % 2 ? pair.reverse() : pair;
+        // The upward cable is drawn mirrored, so swap the order to keep the same twist
+        return (i % 2 === 1) !== (to < y) ? pair.reverse() : pair;
       }).flat(),
     ]
   : pads.map(({ color, x }) => ({ color, d: `M${x} 8C${x} 48 ${x * 0.3} 36 ${x * 0.3} 84V${length}` }));
