@@ -1,6 +1,6 @@
 ---
 import Layout from "../components/Layout.astro";
-import Sheet from "../components/Sheet.astro";
+import WiredBoard from "../components/WiredBoard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
@@ -12,17 +12,17 @@ const projects: CollectionEntry<"projects">[] =
 ---
 
 <Layout title="Projects | Nathan Wu">
-  <Sheet>
+  <WiredBoard wire="projects">
   <h1>Projects</h1>
-  <p class="project-lede">Every project on the board, as a parts list.</p>
+  <p class="project-lede">Everything on the main board, in one list.</p>
 
   <div class="parts-head" aria-hidden="true">
-    <span>Part</span><span></span><span>Tools</span><span>Status</span>
+    <span>Project</span><span></span><span>Tools</span><span>Status</span>
   </div>
   <ul class="parts-list">
     {projects.map((project) => (
       <ProjectCard {...project.data} slug={project.slug} />
     ))}
   </ul>
-  </Sheet>
+  </WiredBoard>
 </Layout>

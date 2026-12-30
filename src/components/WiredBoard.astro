@@ -1,0 +1,19 @@
+---
+/* The board behind Projects, About and Contact. Its cable comes from the home page board. */
+import Cable from "./Cable.astro";
+
+interface Props {
+  wire: "projects" | "about" | "contact";
+}
+const { wire } = Astro.props;
+---
+
+<div class="daughter">
+  <a class="wire-back" href="/" data-follow>
+    <svg viewBox="0 0 110 110" width="110" height="110" aria-hidden="true">
+      <Cable kind={wire} cx={55} y={88} to={-240} />
+    </svg>
+    <span>Back to the main board</span>
+  </a>
+  <slot />
+</div>

@@ -20,7 +20,7 @@
   --pad: #c3a468;
   --hole: #b7b4af;
   --silk: #26231e;
-  --stitch: rgba(38, 35, 30, 0.06);
+  --stitch: rgba(38, 35, 30, 0.12);
 
   /* Schematic sheet, in the colors of an Altium schematic */
   --sheet: #fffdf7;
@@ -53,7 +53,7 @@
   --pad: #a98548;
   --hole: #1b1a18;
   --silk: #f4f2ee;
-  --stitch: rgba(244, 242, 238, 0.05);
+  --stitch: rgba(244, 242, 238, 0.1);
 
   --sheet: #211f1c;
   --grid: rgba(244, 242, 238, 0.04);
@@ -69,6 +69,7 @@
 }
 
 body {
+  position: relative;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -156,6 +157,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 10;
+  view-transition-name: nav;
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
@@ -254,7 +256,7 @@ img {
   display: inline;
 }
 
-/* Circuit board (Board.astro). --u is one unit of its 1200 x 1300 grid. */
+/* Circuit board (Board.astro). --u is one unit of its 1200-wide grid. */
 .wide {
   max-width: 1400px;
   padding-block: 24px 48px;
@@ -263,16 +265,22 @@ img {
 .board {
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 1200 / 1300;
-  border-radius: 24px;
-  background: var(--mask);
+  aspect-ratio: 1200 / 1600;
   color: var(--silk);
-  box-shadow: 0 1px 0 var(--pad), 0 16px 40px -16px rgba(0, 0, 0, 0.4);
   transition: transform 430ms cubic-bezier(0.6, 0, 0.3, 1), opacity 200ms 230ms ease-in;
 }
 
 .board > * {
   --u: calc(100cqw / 1200);
+}
+
+.pcb {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--u) * 1300);
+  border-radius: 24px;
+  background: var(--mask);
+  box-shadow: 0 1px 0 var(--pad), 0 16px 40px -16px rgba(0, 0, 0, 0.4);
 }
 
 .zooming {
@@ -295,6 +303,7 @@ img {
 .pad { fill: var(--pad); }
 .hole { fill: var(--hole); }
 .passive { fill: #4b443a; }
+.dark .passive { fill: #7d7263; }
 .pin { fill: #a9a59c; }
 
 .trace,
@@ -350,7 +359,7 @@ img {
 
 .board-hint {
   position: absolute;
-  top: calc(var(--u) * 48);
+  top: calc(var(--u) * 22);
   left: calc(var(--u) * 390);
   width: calc(var(--u) * 420);
   margin: 0;
@@ -599,62 +608,216 @@ img {
   opacity: 1;
 }
 
-/* Connectors along the bottom edge */
-.header-pins {
-  position: absolute;
-  bottom: calc(var(--u) * 36);
-  left: calc(var(--u) * 84);
-  display: flex;
-  gap: calc(var(--u) * 12);
+/* Cables soldered to the board (Cable.astro) */
+.wire-yellow { --lead: #e3b32c; --lead-dark: #8f6a0c; }
+.wire-green { --lead: #3f9a55; --lead-dark: #1d5a2e; }
+.wire-orange { --lead: #dd7a2b; --lead-dark: #8a420c; }
+.wire-white { --lead: #f3f1ec; --lead-dark: #8f8b84; }
+.wire-black { --lead: #3b3835; --lead-dark: #131210; }
+.wire-blue { --lead: #3a6fb5; --lead-dark: #1f4274; }
+.wire-violet { --lead: #8a5bb0; --lead-dark: #50306c; }
+.dark .wire-black { --lead: #55514c; --lead-dark: #2e2b28; }
+
+.wire path { fill: none; }
+.wire .wire-edge { stroke: var(--lead-dark); stroke-width: 10; }
+.wire .wire-body { stroke: var(--lead); stroke-width: 7.5; }
+.wire .wire-shine { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
+.strand { stroke: #c9c5bd; stroke-width: 6; stroke-linecap: round; }
+.solder { fill: #b4b1ab; stroke: #7f7c76; }
+.solder-shine { fill: #f1efeb; }
+
+.ic { fill: #2b2926; stroke: #46423c; stroke-width: 0.75; }
+.ic-dot { fill: #6b665e; }
+
+.marking {
+  fill: #cfcac1;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-anchor: middle;
 }
 
-.header-pins a {
-  padding: calc(var(--u) * 30) calc(var(--u) * 14) calc(var(--u) * 8);
-  border: 1.5px solid var(--silk);
-  border-radius: 3px;
-  background: radial-gradient(circle, var(--hole) 3px, var(--pad) 3.5px 7px, transparent 7.5px) 50% calc(var(--u) * 9) / 20px 16px repeat-x;
+/* The stretch of a trace that runs on an inner layer */
+.buried {
+  fill: none;
+  opacity: 0;
+  stroke: var(--trace-on);
+  stroke-dasharray: 5 7;
+  stroke-width: 2.5;
+  transition: opacity 200ms var(--ease);
+}
+
+.lead {
+  position: absolute;
+  top: calc(var(--u) * 1070);
+  left: calc(var(--u) * (var(--x) - 80));
+  width: calc(var(--u) * 160);
   color: var(--silk);
-  font-size: max(13px, calc(var(--u) * 15));
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.lead svg {
+  display: block;
+  width: 100%;
+}
+
+.lead:is(:hover, :focus-visible) .trace {
+  stroke: var(--trace-on);
+}
+
+.lead-label {
+  position: absolute;
+  top: calc(var(--u) * 146);
+  left: calc(100% - var(--u) * 20);
+  white-space: nowrap;
+}
+
+.lead[data-part="projects"] .lead-label {
+  left: calc(100% - var(--u) * 36);
+}
+
+.lead-label strong {
+  display: block;
+  font-size: max(14px, calc(var(--u) * 19));
+}
+
+.lead-label span {
+  font-size: max(12px, calc(var(--u) * 14));
+}
+
+.lead:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* Home runs to the bottom of the window, so its cables do too */
+.wide {
+  padding-bottom: 0;
+}
+
+.wide + .footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Following a cable from page to page. The script is in Layout.astro. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition {
+  background: var(--bg);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+.following .daughter {
+  animation: none;
+}
+
+/* Resume: a USB cable that plugs in when pointed at */
+.usb {
+  position: absolute;
+  top: calc(var(--u) * 1230);
+  left: calc(var(--u) * 780);
+  width: calc(var(--u) * 140);
+  border-radius: 12px;
+}
+
+.usb svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+}
+
+.plug {
+  transition: transform 250ms var(--ease);
+}
+
+.usb:is(:hover, :focus-visible) .plug {
+  transform: translateY(-18px);
+}
+
+.cable {
+  fill: none;
+  stroke: #2b2926;
+  stroke-width: 13;
+}
+
+.cable-short {
+  display: none;
+}
+
+.mold {
+  fill: #2b2926;
+  stroke: #46423c;
+}
+
+.usb text {
+  fill: #f4f2ee;
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* The board behind Projects, About and Contact (WiredBoard.astro) */
+.daughter {
+  --surface: var(--surface-hover);
+  --sheet: var(--mask);
+  --part: var(--trace);
+  --part-line: var(--silk);
+  --wire: var(--accent);
+  position: relative;
+  padding: 0 64px 32px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 34px 34px, var(--bg) 10px, var(--pad) 11px 18px, transparent 19px),
+    radial-gradient(circle at calc(100% - 34px) 34px, var(--bg) 10px, var(--pad) 11px 18px, transparent 19px),
+    radial-gradient(circle at 34px calc(100% - 34px), var(--bg) 10px, var(--pad) 11px 18px, transparent 19px),
+    radial-gradient(circle at calc(100% - 34px) calc(100% - 34px), var(--bg) 10px, var(--pad) 11px 18px, transparent 19px),
+    var(--mask);
+  box-shadow: 0 1px 0 var(--pad), 0 16px 40px -16px rgba(0, 0, 0, 0.4);
+  color: var(--silk);
+  animation: open-sheet 350ms var(--ease) backwards;
+}
+
+.wire-back {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: -20px 0 32px -4px;
+  color: var(--silk);
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
 }
 
-.header-pins a:hover {
-  background-color: var(--trace);
+.wire-back svg {
+  overflow: visible;
 }
 
-.usb {
-  position: absolute;
-  bottom: -6px;
-  left: calc(var(--u) * 790);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 8);
-  width: calc(var(--u) * 120);
-  color: var(--silk);
-  font-size: max(14px, calc(var(--u) * 17));
-  font-weight: 600;
-  text-decoration: none;
+.wire-back span {
+  padding-bottom: 12px;
 }
 
-.usb .silk {
-  order: -1;
-  padding: 0 8px;
-  background: var(--mask);
-}
-
-.usb-shell {
-  width: 100%;
-  height: calc(var(--u) * 64);
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(90deg, #8d8a85, #dedbd5 18%, #c6c3bd 50%, #dedbd5 82%, #8d8a85);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  transition: transform 200ms var(--ease);
-}
-
-.usb:hover .usb-shell {
-  transform: translateY(4px);
+.wire-back:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Schematic sheet (Sheet.astro) */
@@ -806,7 +969,7 @@ img {
   font-weight: 500;
 }
 
-/* Projects page: a parts list */
+/* Projects page */
 .parts-head,
 .parts-row {
   display: grid;
@@ -1299,7 +1462,7 @@ img {
     display: grid;
     gap: 40px;
     aspect-ratio: auto;
-    padding: 24px 20px 32px 56px;
+    padding: 24px 20px 0 56px;
   }
 
   .board > * {
@@ -1310,11 +1473,16 @@ img {
     display: none;
   }
 
-  .board::before {
+  .pcb {
+    bottom: 98px;
+    height: auto;
+  }
+
+  .pcb::before {
     content: "";
     position: absolute;
     top: 80px;
-    bottom: 120px;
+    bottom: 176px;
     left: 16px;
     width: 22px;
     background: repeating-linear-gradient(90deg, var(--trace) 0 4px, transparent 4px 9px);
@@ -1323,7 +1491,8 @@ img {
   .chip,
   .board-hint,
   .part,
-  .header-pins,
+  .leads,
+  .lead,
   .usb {
     position: relative;
     inset: auto;
@@ -1375,19 +1544,56 @@ img {
     z-index: 0;
   }
 
-  .header-pins {
-    flex-wrap: wrap;
-    gap: 12px;
+  /* Four columns along the bottom edge: three cables and the USB plug */
+  .leads {
+    display: grid;
+    grid-template-columns: repeat(4, 68px);
+    justify-content: space-between;
+    height: 250px;
+    margin-left: -44px;
+    margin-right: -8px;
+    overflow: hidden;
   }
 
-  .header-pins a {
-    padding: 32px 14px 8px;
+  .lead {
+    width: 68px;
+  }
+
+  .lead svg {
+    width: 77px;
+    margin-left: -4.5px;
+  }
+
+  .lead .lead-label {
+    position: static;
+    display: block;
+    height: 40px;
+    text-align: center;
+  }
+
+  .lead-label strong {
+    font-size: 0.875rem;
   }
 
   .usb {
-    justify-self: center;
-    width: 120px;
-    margin-bottom: -38px;
+    width: 68px;
+    margin-top: 115px;
+  }
+
+  .cable-long {
+    display: none;
+  }
+
+  .cable-short {
+    display: block;
+  }
+
+  .wide + .footer {
+    display: none;
+  }
+
+  .container.wide {
+    padding-bottom: 0;
   }
 
   .parts-head {
@@ -1433,7 +1639,8 @@ img {
   }
 
   .nav {
-    position: static;
+    position: relative;
+    view-transition-name: none;
   }
 
   .nav-container {
@@ -1486,6 +1693,15 @@ img {
     border: 5px solid transparent;
     border-top: 8px solid var(--wire);
     border-bottom: 0;
+  }
+
+  .daughter {
+    margin-inline: -12px;
+    padding: 0 20px 48px;
+  }
+
+  .wire-back {
+    margin-left: 28px;
   }
 
   .sheet {
@@ -1547,6 +1763,7 @@ img {
 
   .contact-list dd {
     grid-column: 2;
+    font-size: min(1rem, 3.9vw);
   }
 }
 

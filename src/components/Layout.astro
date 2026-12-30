@@ -25,6 +25,60 @@ const { title = "Nathan Wu | Portfolio", wide = false } = Astro.props;
         document.documentElement.classList.add("dark");
       }
     </script>
+    <script is:inline>
+      // Moving between the home board and a page follows the cable that joins them.
+      // Browsers without page transitions just open the page.
+      (() => {
+        const page = (url) => new URL(url).pathname.replace(/^\/|\/$/g, "");
+        const cable = (name) => document.querySelector(`[data-cable="${name}"]`)?.getBoundingClientRect();
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+        addEventListener("click", (event) => {
+          if (event.target.closest?.("[data-follow]")) sessionStorage.setItem("follow", "1");
+        });
+
+        // Leaving: note where the cable is on this page
+        addEventListener("pageswap", ({ viewTransition, activation }) => {
+          const clicked = sessionStorage.getItem("follow");
+          sessionStorage.removeItem("follow");
+          if (!viewTransition) return;
+          const from = page(location.href);
+          const to = page(activation.entry.url);
+          const end = (from === "" || to === "") && cable(from || to);
+          const shown = end && end.top < innerHeight && end.top > 0;
+          if (shown && !calm.matches && (clicked || activation.navigationType === "traverse")) {
+            sessionStorage.setItem("cable", JSON.stringify({ name: from || to, x: end.left }));
+          } else {
+            viewTransition.skipTransition();
+          }
+        });
+
+        // Arriving: slide both pages as one, so the cable stays in line
+        addEventListener("pagereveal", async ({ viewTransition }) => {
+          const saved = JSON.parse(sessionStorage.getItem("cable"));
+          sessionStorage.removeItem("cable");
+          if (!viewTransition) return;
+          const home = page(location.href) === "";
+          if (saved && home) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+          const end = saved && cable(saved.name);
+          if (!end) return viewTransition.skipTransition();
+
+          const root = document.documentElement;
+          root.classList.add("following");
+          viewTransition.finished.finally(() => root.classList.remove("following"));
+          const x = saved.x - end.left;
+          const y = home ? -innerHeight : innerHeight;
+          const slide = (part, frames) => root.animate(
+            { transform: frames },
+            { duration: 1000, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both", pseudoElement: `::view-transition-${part}(root)` },
+          );
+          await viewTransition.ready;
+          slide("old", ["none", `translate(${-x}px, ${-y}px)`]);
+          slide("new", [`translate(${x}px, ${y}px)`, "none"]);
+        });
+      })();
+    </script>
+    <link rel="expect" href="#page-end" blocking="render" />
   </head>
   <body>
     <Navbar />
@@ -33,5 +87,6 @@ const { title = "Nathan Wu | Portfolio", wide = false } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <div id="page-end"></div>
   </body>
 </html>

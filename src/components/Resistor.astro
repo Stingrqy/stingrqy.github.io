@@ -1,0 +1,11 @@
+---
+/* A chip resistor with its value code printed on top */
+const { x, y, text, upright = false } = Astro.props;
+---
+
+<g transform={`translate(${x} ${y})${upright ? " rotate(90)" : ""}`}>
+  <rect x="-19" y="-6.5" width="9" height="13" rx="1" class="pad" />
+  <rect x="10" y="-6.5" width="9" height="13" rx="1" class="pad" />
+  <rect x="-12" y="-6" width="24" height="12" rx="1" class="ic" />
+  <text x="0" y="3" class="marking">{text}</text>
+</g>

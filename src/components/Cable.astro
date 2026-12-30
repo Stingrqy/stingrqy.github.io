@@ -1,0 +1,64 @@
+---
+/*
+  The soldered end of a cable: pads, solder and wires. Used on both ends of the
+  link between the home board and a page. Draws inside a parent <svg>.
+
+  cx, y: middle of the row of pads. to: where the cable ends. The cable leaves
+  downwards when `to` is below the pads and upwards when it is above.
+*/
+interface Props {
+  kind: "projects" | "about" | "contact";
+  cx: number;
+  y: number;
+  to: number;
+}
+
+const { kind, cx, y, to } = Astro.props;
+
+const colors = {
+  projects: ["yellow", "green"], // CAN high and CAN low
+  about: ["orange", "white", "black"], // UART TX, RX and ground
+  contact: ["blue", "violet", "black"], // I2C SDA, SCL and ground
+}[kind];
+
+const pads = colors.map((color, i) => ({ color, x: (i - (colors.length - 1) / 2) * 34 }));
+const length = Math.abs(to - y);
+const twisted = kind === "projects";
+const TWIST = 7;
+const HALF = 32;
+
+/* CAN is a twisted pair: from peak to peak the two wires swap sides, and take
+   turns being on top. The others run side by side. */
+const start = 58;
+const pieces = twisted
+  ? [
+      ...pads.map(({ color, x }) => ({ color, d: `M${x} 8C${x} 36 ${Math.sign(x) * TWIST} 32 ${Math.sign(x) * TWIST} ${start + 0.5}` })),
+      ...Array.from({ length: Math.ceil((length - start) / HALF) }, (_, i) => {
+        const top = start + i * HALF;
+        const swap = i % 2 ? -1 : 1;
+        const pair = pads.map(({ color, x }) => {
+          const from = Math.sign(x) * TWIST * swap;
+          return { color, d: `M${from} ${top}C${from} ${top + HALF / 2} ${-from} ${top + HALF / 2} ${-from} ${top + HALF + 0.5}` };
+        });
+        return i % 2 ? pair.reverse() : pair;
+      }).flat(),
+    ]
+  : pads.map(({ color, x }) => ({ color, d: `M${x} 8C${x} 48 ${x * 0.3} 36 ${x * 0.3} 84V${length}` }));
+---
+
+<g class="cable-end" transform={`translate(${cx} ${y})`}>
+  {pads.map(({ x }) => <rect x={x - 13} y="-15" width="26" height="30" rx="5" class="pad" />)}
+  <g transform={to < y ? "scale(1 -1)" : undefined}>
+    {pieces.map(({ color, d }) => (
+      <g class={`wire wire-${color}`}>
+        <path d={d} class="wire-edge" /><path d={d} class="wire-body" /><path d={d} class="wire-shine" />
+      </g>
+    ))}
+    {pads.map(({ x }) => <path d={`M${x} 0V20`} class="strand" />)}
+  </g>
+  {pads.map(({ x }) => (
+    <><circle cx={x} cy="0" r="9.5" class="solder" /><circle cx={x - 3} cy="-3" r="2.5" class="solder-shine" /></>
+  ))}
+  {/* Marks where the cable runs, so the page change can line both ends up */}
+  <rect x="-1" y="-1" width="2" height="2" fill="none" data-cable={kind} />
+</g>
