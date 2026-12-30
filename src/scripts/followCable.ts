@@ -16,6 +16,9 @@ const FADE = 400; // matches the --fade transition in global.css
 const TWIST_START = 58;
 const TWIST_LENGTH = 64;
 
+// The USB plugs take up part of their cable, so it gets this much extra
+const USB_EXTRA = 280;
+
 const pages = new Map<string, Promise<string>>();
 
 function load(url: string) {
@@ -136,7 +139,8 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
   // Leave just enough cable between the pages for the twist to carry straight on
   const [above, below] = goingHome ? [there, here] : [here, there];
   const drawn = (innerHeight - above.y + below.y) / there.scale - 2 * TWIST_START;
-  const gap = ((TWIST_LENGTH - (drawn % TWIST_LENGTH)) % TWIST_LENGTH) * there.scale;
+  const extra = name === "resume" ? USB_EXTRA : (TWIST_LENGTH - (drawn % TWIST_LENGTH)) % TWIST_LENGTH;
+  const gap = extra * there.scale;
   const x = here.x - there.x;
   const y = (innerHeight + gap + unscrolled) * (goingHome ? -1 : 1);
   if (!goingHome) layer.style.clipPath = `inset(${-gap}px 0 0)`;

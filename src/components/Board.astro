@@ -261,7 +261,7 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
 <section class="board" id="board" aria-label="Projects, shown as parts on a circuit board">
   <div class="pcb" aria-hidden="true"></div>
 
-  <svg class="copper copper-wide" viewBox="0 0 1200 1600" aria-hidden="true">
+  <svg class="copper copper-wide" viewBox="0 0 1200 1680" aria-hidden="true">
     {stitching.map(([x, y]) => <circle cx={x} cy={y} r="2.5" class="stitch" />)}
 
     {[[34, 34], [1166, 34], [34, 1266], [1166, 1266]].map(([x, y]) => (
