@@ -255,6 +255,8 @@ img {
 
 .hero-board img {
   width: 100%;
+  height: auto;
+  border-radius: 12px;
 }
 
 .hero-board figcaption {
@@ -471,6 +473,10 @@ img {
 .gallery.drawings img {
   background: #fff;
   object-fit: contain;
+}
+
+.gallery.natural img {
+  height: auto;
 }
 
 .gallery.three {
@@ -709,6 +715,8 @@ img {
 
   .nav-links {
     order: 3;
+    flex-wrap: wrap;
+    gap: 0 14px;
     width: 100%;
   }
 

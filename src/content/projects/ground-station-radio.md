@@ -6,12 +6,17 @@ role: "Telemetry software, NUSTARS Rocketry"
 status: "Flown, with a mid-flight dropout. Range not fully tested"
 tech: ["RF", "Embedded C", "Python", "LoRa", "SPI"]
 featured: true
-importance: 1
+importance: 5
 ---
 
 ## Overview
 
 This is the wireless link that sends live data from our rocket payload to the ground. I wrote the Raspberry Pi 5 software on the rocket side and the STM32 firmware on the ground side, both using SX1276 LoRa radios. The [telemetry dashboard](/projects/ground-station-data-vis) decodes and plots what arrives.
+
+<figure>
+<a href="/images/payload/payload2026.webp"><img src="/images/payload/payload2026.webp" alt="Hands holding a cylindrical rocket payload with circuit boards and a radio on top"></a>
+<figcaption>An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration.</figcaption>
+</figure>
 
 <ol class="chain">
 <li><strong>Raspberry Pi 5</strong><span>Packs 57-byte frames</span></li>

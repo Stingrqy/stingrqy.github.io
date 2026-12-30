@@ -6,7 +6,7 @@ role: "Personal learning project"
 status: "Layout finished, not assembled yet"
 tech: ["STM32", "Embedded C", "Altium", "PCB Design", "PWM"]
 featured: true
-importance: 2
+importance: 7
 ---
 
 ## Overview
