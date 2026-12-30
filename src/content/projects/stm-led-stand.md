@@ -11,7 +11,7 @@ importance: 2
 
 This project involved designing a custom LED stand using an STM32 microcontroller. The goals were to learn about:
 
-- DRAM interfacing
+- Direct Memory Access (DMA)
 - Pulse Width Modulation (PWM) for NeoPixel RGB LEDs
 - LED driver integration
 - STM32CubeIDE workflow

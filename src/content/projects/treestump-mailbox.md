@@ -9,7 +9,7 @@ tech: ["Arduino", "C++", "Break-Beam Sensors", "Servo", "Prototyping"]
 
 The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's Design Thinking and Communication (DTC) class, I worked on a team of four to prototype that station in Fall 2025.
 
-Our design had two parts: a storage console that slides into the writing table, and this mailbox, which we called the Hop n' Hear. When a letter goes in, a bell rings. The Arboretum told us that instant feedback is a key part of engaging younger kids.
+Our design had two parts: a storage console that slides into the writing table, and this mailbox, which we called the Hop n' Hear. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings. The Arboretum told us that instant feedback is a key part of engaging younger kids.
 
 <img src="/images/mailbox/finishedStump.jpg" alt="Finished tree stump mailbox prototype with letter slots at different heights">
 
@@ -34,7 +34,7 @@ Our design had two parts: a storage console that slides into the writing table, 
 - One servo and a bell
 - Two rechargeable 3.7 V batteries
 
-We chose sensors and a servo over a purely mechanical bell because the parts are inexpensive, the Arboretum's staff can repair simple circuits, and other feedback, such as a speaker or lights, can be added later.
+I chose sensors and a servo over a purely mechanical bell because the parts are inexpensive, the Arboretum's staff can repair simple circuits, and other feedback, such as a speaker or lights, can be added later.
 
 ### Sensor placement
 
