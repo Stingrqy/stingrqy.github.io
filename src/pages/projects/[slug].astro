@@ -21,7 +21,7 @@ interface Props {
 
 const { project } = Astro.props as Props;
 
-const { title, description, tech, altium } = project.data;
+const { title, description, tech, role, status, altium } = project.data;
 
 const { Content, headings } = await project.render();
 const sections = headings.filter(({ depth }) => depth === 2);
@@ -31,8 +31,13 @@ const sections = headings.filter(({ depth }) => depth === 2);
   <header class="project-header">
     <h1>{title}</h1>
     <p class="project-lede">{description}</p>
-    <div class="tech-list">{tech.join(", ")}</div>
   </header>
+
+  <dl class="project-facts">
+    <div><dt>Role</dt><dd>{role}</dd></div>
+    <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
+    <div><dt>Status</dt><dd>{status}</dd></div>
+  </dl>
 
   {altium && (
     <section class="project-files">

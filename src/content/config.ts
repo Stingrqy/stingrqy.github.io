@@ -6,6 +6,8 @@ const projects = defineCollection({
     description: z.string(),
     tech: z.array(z.string()),
     image: z.string().optional(),
+    role: z.string(),
+    status: z.string(),
     github: z.string().optional(),
     // The src link from an Altium 365 viewer embed code
     altium: z

@@ -2,75 +2,77 @@
 title: "Tree Stump Mailbox"
 description: "Mailbox for the Morton Arboretum's Peter Rabbit Garden that rings a bell when a child drops in a letter"
 image: "/images/mailbox/finishedStump.jpg"
+role: "Designed and built the mailbox, on a team of four"
+status: "Prototype finished, Fall 2025"
 tech: ["Arduino", "C++", "Break-Beam Sensors", "Servo", "Prototyping"]
 ---
 
 ## Overview
 
-The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's Design Thinking and Communication (DTC) class, I worked on a team of four to prototype that station in Fall 2025.
+The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's Design Thinking and Communication class, our team prototyped a storage console and this mailbox. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings.
 
-Our design had two parts: a storage console that slides into the writing table, and this mailbox, which we called the Hop n' Hear. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings. The Arboretum told us that instant feedback is a key part of engaging younger kids.
+<figure>
+<a href="/images/mailbox/finishedStump.jpg"><img src="/images/mailbox/finishedStump.jpg" alt="Finished tree stump mailbox with letter slots at different heights"></a>
+<figcaption>Finished prototype</figcaption>
+</figure>
 
-<img src="/images/mailbox/finishedStump.jpg" alt="Finished tree stump mailbox prototype with letter slots at different heights">
+<div class="gallery three">
+<figure>
+<a href="/images/mailbox/bellServo.jpg"><img src="/images/mailbox/bellServo.jpg" alt="Servo mounted above the bell"></a>
+<figcaption>Servo and bell</figcaption>
+</figure>
+<figure>
+<a href="/images/mailbox/sensorFrame.jpg"><img src="/images/mailbox/sensorFrame.jpg" alt="PVC frame with break-beam sensors on both sides"></a>
+<figcaption>Sensor frame</figcaption>
+</figure>
+<figure>
+<a href="/images/mailbox/funnel.jpg"><img src="/images/mailbox/funnel.jpg" alt="Laser-cut funnel panel above the sensors"></a>
+<figcaption>Funnel above the sensors</figcaption>
+</figure>
+</div>
 
----
+<figure>
+<a href="/images/mailbox/circuit.jpg"><img src="/images/mailbox/circuit.jpg" alt="Arduino Uno wired to the sensors, next to a hand-drawn schematic"></a>
+<figcaption>Wiring and schematic</figcaption>
+</figure>
+
+## Specs
+
+| Item | Value |
+|---|---|
+| Controller | Arduino Uno |
+| Sensors | 3 break-beam pairs, with wiring and code for up to 4 |
+| Sensor spacing | 5 inches at most |
+| Letter gap | 9 inches |
+| Funnel angle | 25° |
+| Bell | Rung by one servo |
+| Power | Two rechargeable 3.7 V batteries |
 
 ## How it works
 
 1. A child drops a letter into one of several slots, placed at different heights so kids of different sizes can reach.
-2. Two angled panels funnel the letter through a 9-inch gap.
-3. The letter breaks a sensor beam as it falls.
-4. An Arduino Uno detects the broken beam and sweeps a servo, which rings the bell.
-5. The letter lands in a basket that staff can take out through a door in the stump.
+2. Two angled panels funnel the letter through the gap.
+3. The letter breaks a sensor beam, and the Arduino sweeps the servo to ring the bell.
+4. The letter lands in a basket that staff can take out through a door in the stump.
 
----
+## Design choices
 
-## Electronics
+- **Sensors instead of a mechanical bell:** the parts are inexpensive, the Arboretum's staff can repair simple circuits, and a speaker or lights can be added later.
+- **Sensor spacing:** the smallest envelopes are 5.75 inches wide, so a letter can't fall between two beams.
+- **Stuck letters:** the code looks for a beam changing from unbroken to broken, so a stuck letter rings the bell once instead of continuously.
+- **Weather:** hinged flaps and a small overhang help keep water out of the slots.
+- **Materials:** the prototype is cardboard and carved expanding foam. We recommended painted concrete for the final version, since the Arboretum already uses it in the garden.
 
-<img src="/images/mailbox/circuit.jpg" alt="Arduino Uno wired to the sensors, next to a hand-drawn schematic">
-
-- Arduino Uno
-- Three break-beam sensors in the prototype, with wiring and code for up to four
-- One servo and a bell
-- Two rechargeable 3.7 V batteries
-
-I chose sensors and a servo over a purely mechanical bell because the parts are inexpensive, the Arboretum's staff can repair simple circuits, and other feedback, such as a speaker or lights, can be added later.
-
-### Sensor placement
-
-<img src="/images/mailbox/sensorFrame.jpg" alt="PVC frame with break-beam sensors mounted on both sides">
-
-The sensors sit on a PVC frame, facing each other across the gap. The smallest envelopes are 5.75 inches wide, so the sensors are at most 5 inches apart to keep a letter from falling between two beams.
-
----
-
-## Mechanical design
-
-<img src="/images/mailbox/funnel.jpg" alt="Laser-cut funnel panel mounted just above the sensors">
-
-- **Funnel:** laser-cut panels set at a 25° angle, ending just above the sensors
-- **Slots:** hinged flaps and a small overhang to help keep weather out
-- **Bell:** zip-tied to the base, with the servo mounted above it on the frame
-- **Stump:** a cardboard wall covered in expanding foam, then carved and painted to look like bark
-
-<img src="/images/mailbox/bellServo.jpg" alt="Servo mounted above the bell">
-
-The foam and cardboard are only for the prototype. We recommended painted concrete for the final version, since the Arboretum has used it for other structures in the garden.
-
----
-
-## Future improvements
+## Next steps
 
 - Test the slot flaps to make sure fingers can't get caught
 - Test for moisture and water leaks before outdoor use
 - Measure battery life in different weather, and consider solar power
-- Add more feedback, such as a flag, lights, or a thank-you message
-
----
 
 ## Code
 
-The code checks each beam for a change from unbroken to broken, so a letter that gets stuck in a beam rings the bell once instead of continuously.
+<details>
+<summary>Arduino sketch</summary>
 
 ```cpp
 #include <Servo.h>
@@ -119,3 +121,5 @@ void loop() {
   }
 }
 ```
+
+</details>

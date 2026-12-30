@@ -1,7 +1,9 @@
 ---
 title: "Rocket Telemetry Visualization"
 description: "Python-based ground station for live visualization and logging of rocket flight telemetry"
-image: "/images/datavis/BatteryGreenDataVis.png"
+image: "/images/datavis/dashboardFinal.png"
+role: "Dashboard software, NUSTARS Rocketry"
+status: "Working, with updates in progress"
 tech: ["Python", "STM32", "UART", "Matplotlib", "Embedded C"]
 featured: true
 importance: 3
@@ -9,42 +11,45 @@ importance: 3
 
 ## Overview
 
-This project implements the ground-side visualization and telemetry parsing system for a distributed rocket payload architecture.
+This is the Python dashboard our team uses to watch the rocket's data live. It decodes 16 flight metrics from each frame, plots them, shows which sensors are connected, and logs everything to CSV. The data comes from the [ground station radio](/projects/ground-station-radio).
 
-It receives structured binary telemetry frames from an STM32-based ground radio interface and renders:
+<figure>
+<a href="/images/datavis/dashboardFinal.png"><img src="/images/datavis/dashboardFinal.png" alt="Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"></a>
+<figcaption>The current 16-metric dashboard, shown with test data</figcaption>
+</figure>
 
-- Live scrolling flight plots  
-- Large-format numeric dashboards  
-- Flight state interpretation  
-- Battery health monitoring  
-- Optional CSV logging for post-flight analysis  
+<div class="gallery drawings">
+<figure>
+<a href="/images/datavis/dashboardGreen.webp"><img src="/images/datavis/dashboardGreen.webp" alt="Dashboard with a normal battery reading in green"></a>
+<figcaption>First version on test data, with a normal battery reading</figcaption>
+</figure>
+<figure>
+<a href="/images/datavis/dashboardRed.webp"><img src="/images/datavis/dashboardRed.webp" alt="Dashboard with a low battery reading in red"></a>
+<figcaption>First version on test data, with a low battery warning</figcaption>
+</figure>
+</div>
 
-The wireless transmission system itself is documented separately in the <a href="/projects/ground-station-radio" target="_blank" rel="noopener noreferrer">ground station radio</a> project page.
+<ol class="chain">
+<li><strong>Sensors</strong><span>On the payload</span></li>
+<li><strong>Teensy</strong><span>Reads the sensors</span></li>
+<li><strong>Raspberry Pi 5</strong><span>Sends over LoRa</span></li>
+<li><strong>STM32</strong><span>Receives and forwards</span></li>
+<li><strong>Dashboard</strong><span>Decodes, plots, logs</span></li>
+</ol>
 
----
+## Specs
 
-## System architecture
+| Item | Value |
+|---|---|
+| Flight metrics | 16 per frame |
+| Frame size | 59 bytes, little-endian |
+| Input | UART from the STM32 ground station |
+| Live plots | Altitude, 3-axis orientation, 3-axis velocity |
+| Plot window | Last 50 samples, rescaled automatically |
+| Logging | Timestamped CSV |
 
-This project represents the final stage of a multi-layer telemetry pipeline:
-
-Sensors → Teensy → Raspberry Pi 5 → LoRa → STM32 → Python Dashboard
-
-The Python application:
-
-- Lets you pick the serial port from a drop-down menu  
-- Sends a start or test command to the payload and waits for the handshake  
-- Reads fixed-length binary frames via UART  
-- Validates frame size before parsing  
-- Decodes telemetry using `struct.unpack('<ffffddfffffHHBBB', msg)`  
-- Updates plots in real time  
-- Displays flight state as readable text  
-- Logs data to timestamped CSV files  
-
----
-
-## Telemetry frame structure
-
-Each frame is 59 bytes, little-endian, and holds 16 values. The payload sends the first 57 bytes over LoRa, and the ground station STM32 adds the last two (RSSI and SNR) before forwarding the frame over UART.
+<details>
+<summary>Full frame layout</summary>
 
 | Index | Parameter | Type |
 |--------|------------|------------|
@@ -60,144 +65,37 @@ Each frame is 59 bytes, little-endian, and holds 16 values. The payload sends th
 | 14 | RSSI (raw) | uint8 |
 | 15 | SNR (raw) | uint8 |
 
-The first version used 12 signed 16-bit integers (24 bytes). Moving to floats and doubles kept the decimal precision, especially for GPS coordinates.
+</details>
 
----
+## How it works
 
-## Visualization features
+1. Pick the serial port from a menu, then send a start or test command to the payload.
+2. Read each 59-byte frame and check its size before decoding it.
+3. Update the plots and the number panel: altitude, velocity, orientation, GPS, battery, and signal strength.
+4. Show the flight state as text: Launchpad, Boost, Apogee, Running Controls, or Landed.
+5. Turn five sensor indicators green or red from one status byte: two altimeters, the current sensor, the VN200, and the camera.
 
-### Real-time plots
+## Testing
 
-- Altitude
-- Orientation (3-axis)
-- Velocity (3-axis)
+Before the radio link was ready, I programmed the ground station STM32 to send made-up frames over UART at 115200 baud. That let me check the byte order, frame length, plots, battery warning, and logging without waiting on the radio.
 
-Each plot:
-- Maintains a rolling 50-sample buffer  
-- Automatically rescales with padding  
-- Updates in interactive Matplotlib mode  
+## What I learned
 
----
+The first version packed 12 values as 16-bit integers, which lost the decimals. Moving to floats and doubles kept the precision, which matters most for GPS coordinates.
 
-### Numeric dashboard
+## Next steps
 
-A side panel displays:
-
-- Altitude and Y-axis velocity  
-- Yaw, pitch, and roll  
-- GPS coordinates, and the change from the first point received  
-- Flight state (mapped to readable text)  
-- Battery voltage, frame counter, and time since startup  
-- RSSI and SNR of the radio link  
-
----
-
-### Hardware status
-
-One byte in each frame reports which sensors the payload detects, with one bit per device. The dashboard unpacks it into five indicators that turn green when a device is detected:
-
-- Altimeter 1
-- Current sensor
-- VN200
-- Camera
-- Altimeter 2
-
----
-
-### Flight state mapping
-
-Numeric state values are converted to readable labels:
-
-- Launchpad
-- Boost
-- Apogee
-- Running Controls
-- Landed
-
-Invalid states are displayed as `Unknown (value)`.
-
----
-
-## Hardware-in-the-loop testing with STM32
-
-Before integrating with the full LoRa telemetry chain, I tested the first 12-value version of the dashboard. I implemented a controlled hardware test environment using the ground station STM32.
-
-Instead of waiting on live radio packets, the STM32 firmware generated and transmitted structured dummy telemetry frames directly over UART to the Python visualization system.
-
-This allowed me to validate:
-
-- Binary frame formatting
-- Endianness consistency (int16_t)
-- Frame length correctness (24 bytes)
-- Real-time plot behavior
-- Dashboard text mapping
-- Battery warning logic
-- CSV logging integrity
-- System stability under continuous streaming
-
-### STM32 telemetry test firmware
-
-The STM32 was configured using HAL and USART2 at 115200 baud.
-
-In the main loop, it continuously transmitted predefined telemetry frames:
-
-```c
-int16_t dummy_frames[5][numBytes] = {
-    {1000,  360, 130, -100,  7500, 14000,   0,  0,   0,  0, 100, 0},
-    {2000,  125, 135,  140,  7501, 14001,   5, -10, 10,  1, 90, 1},
-    {4000,  130,  10,  160,  7600, 14200,  10, 200, 30,  1, 40, 2},
-    {8000,  140, 100,  180,  7700, 14300,  15, 400, 50,  2, 20, 3},
-    {12000, 135, 140,  170,  7800, 14400,   8, -100, 25,  2, 10, 4}
-};
-
-```
-
-Each frame represented:
-
-- Increasing altitude
-- Changing orientation vectors
-- Simulated GPS drift
-- Velocity ramps
-- Flight state transitions
-- Decreasing battery levels
-- Incrementing frame counter
-
-Transmission was performed using:
-
-```c
-HAL_UART_Transmit(&huart2,
-                  (uint8_t*)dummy_frames[i],
-                  numBytes * sizeof(int16_t),
-                  100);
-```
-
-This ensured the PC received raw binary data exactly matching the expected `struct.unpack('<12h')` format on the Python side.
-
----
-
-## End result
-
-This is the first version of the dashboard, running on dummy data. For how the link did in flight, see the [ground station radio](/projects/ground-station-radio) page.
-
-<img src="/images/datavis/BatteryGreenDataVis.png" alt="Dashboard with a normal battery reading in green"> <img src="/images/datavis/BatteryRedDataVis.png" alt="Dashboard with a low battery reading in red">
-
----
-
-## Future improvements
-  
-- Add packet headers for resynchronization  
-- Implement asynchronous serial reading  
-- Add live GPS map visualization  
-- Add telemetry replay mode  
-- Improve rendering performance with blitting 
-
----
+- Add packet headers so the reader can resynchronize
+- Read the serial port asynchronously
+- Speed up drawing with blitting
+- Add a live GPS map and a replay mode
 
 ## Code
 
-These are the main parts of the dashboard. The full program is still being updated.
+These are the main parts. The full program is still being updated.
 
-### Reading a frame
+<details>
+<summary>Reading a frame</summary>
 
 ```python
 numVars = 16
@@ -210,7 +108,10 @@ def parse_message(msg):
     return struct.unpack('<ffffddfffffHHBBB', msg)  # same packing as in sample tx
 ```
 
-### Sensor status
+</details>
+
+<details>
+<summary>Sensor status</summary>
 
 ```python
 statuses = [
@@ -232,7 +133,10 @@ for i, status in enumerate(statuses):
         sensor_texts[i].set_color('darkred')
 ```
 
-### Live plot
+</details>
+
+<details>
+<summary>Live plot</summary>
 
 ```python
 alt_data.append(ch_values[altitudePlot])
@@ -250,9 +154,10 @@ if alt_data:
     ax_alt.set_ylim(y_min - padding, y_max + padding)
 ```
 
-### STM32 dummy data (first version)
+</details>
 
-STM32CubeIDE generates most of the setup code, so this is only my main section.
+<details>
+<summary>STM32 test data (first version)</summary>
 
 ```c
 int main(void)
@@ -319,5 +224,4 @@ int main(void)
 }
 ```
 
-
-
+</details>
