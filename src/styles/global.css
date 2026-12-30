@@ -766,6 +766,28 @@ img {
   overflow: clip;
 }
 
+/* The still picture that covers the swap at the end: no fade, just held */
+.settling::view-transition-group(root),
+.settling::view-transition-new(root) {
+  animation: none;
+}
+
+.settling::view-transition-new(root) {
+  opacity: 0;
+}
+
+.settling::view-transition-old(root) {
+  animation: hold 300ms;
+  mix-blend-mode: normal;
+}
+
+@keyframes hold {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
 :is(.next-page, .followed) .daughter {
   animation: none;
 }

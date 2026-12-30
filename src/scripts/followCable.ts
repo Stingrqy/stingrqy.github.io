@@ -41,18 +41,30 @@ function followOnly(scope: ParentNode, name: string | null) {
   });
 }
 
+// Pages already visited, kept so their pictures don't have to load again
+const visited = new Map<string, { title: string; parts: Element[] }>();
+
+async function getPage(url: string) {
+  const kept = visited.get(pathOf(url));
+  if (kept) return kept;
+  const next = new DOMParser().parseFromString(await load(url), "text/html");
+  return { title: next.title, parts: [...next.body.querySelectorAll(":scope > :is(.nav, main, footer)")] };
+}
+
 /* Lays out the next page in a layer over this one */
 async function layOut(url: string) {
-  const next = new DOMParser().parseFromString(await load(url), "text/html");
+  const { title, parts } = await getPage(url);
   const layer = document.createElement("div");
   layer.className = "next-page";
   layer.inert = true;
   layer.style.width = `${root.clientWidth}px`;
-  layer.append(...next.body.children);
+  layer.append(...parts);
+  followOnly(layer, null);
+  layer.querySelectorAll(".lit").forEach((part) => part.classList.remove("lit"));
   document.body.append(layer);
   const images = [...layer.querySelectorAll("img")].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(images), wait(500)]);
-  return { layer, title: next.title };
+  return { layer, title };
 }
 
 let moving = false;
@@ -67,40 +79,47 @@ function cableBetween(from: string, to: string) {
   return name && document.querySelector(`[data-cable="${name}"]`) ? name : null;
 }
 
-/* Removes the layer once the page under it has been drawn */
-async function uncover(layer: HTMLElement, slide: Animation[]) {
-  const images = [...document.querySelectorAll<HTMLImageElement>("body > main img")].map((image) => image.decode().catch(() => {}));
-  await Promise.race([Promise.all(images), wait(400)]);
-  await wait(150);
-  layer.remove();
-  slide.forEach((animation) => animation.cancel());
-  watchParts(); // only now, so parts light up in view instead of popping in lit
-}
-
-/* Puts a copy of the next page in this one's place. The layer looks the same and
-   stays on top for a moment, because phones scroll and draw separately and would
-   otherwise show a blank frame in between. */
+/* Puts the next page in this one's place */
 function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean) {
-  document.querySelector("body > .nav .nav-links")!.replaceWith(layer.querySelector(".nav-links")!.cloneNode(true));
+  // Stay this tall until the swap is over. iPhones can lose the scroll to the top
+  // when the page gets too short to scroll at the same moment.
+  if (!goingHome) root.style.minHeight = `${scrollY + innerHeight}px`;
+
+  const nav = document.querySelector("body > .nav")!;
+  const parts: Element[] = [nav.cloneNode(true) as Element];
+  nav.querySelector(".nav-links")!.replaceWith(layer.querySelector(".nav-links")!.cloneNode(true));
   for (const part of ["main", "footer"]) {
-    document.querySelector(`body > ${part}`)!.replaceWith(layer.querySelector(`:scope > ${part}`)!.cloneNode(true));
+    const old = document.querySelector(`body > ${part}`)!;
+    old.replaceWith(layer.querySelector(`:scope > ${part}`)!);
+    parts.push(old);
   }
-
-  root.classList.add("followed");
-  root.classList.remove("moving");
-
+  // The board only powers on once; putting it back would play that again
+  parts.forEach((part) => part.querySelector(".power-on")?.classList.remove("power-on"));
+  visited.set(current, { title: document.title, parts });
   document.title = title;
   current = pathOf(url);
-  scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
-  prepare();
-  uncover(layer, animations);
+
+  layer.remove();
+  animations.forEach((animation) => animation.cancel());
   animations = [];
-  moving = false;
+  root.classList.add("followed");
+  root.classList.remove("moving");
+  scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
+}
+
+/* Swaps the pages behind a still picture of the screen. iPhones show an empty page
+   for a few frames after a scroll jump, even with a layer on top, but not through
+   this. Browsers without view transitions swap directly. */
+async function settle(change: () => void) {
+  if (!document.startViewTransition) return change();
+  root.classList.add("settling");
+  const transition = document.startViewTransition(change);
+  transition.ready.catch(() => {}); // skipped, for example in a hidden tab
+  await transition.finished.finally(() => root.classList.remove("settling"));
 }
 
 async function follow(url: string, name: string, { push }: { push: boolean }) {
   const goingHome = pathOf(url) === "";
-  document.querySelector(".next-page")?.remove();
   const { layer, title } = await layOut(url);
   if (goingHome) followOnly(layer, name);
 
@@ -152,7 +171,11 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
     history.pushState(null, "", url);
     history.scrollRestoration = "manual";
   }
-  swap(layer, title, url, goingHome);
+  await settle(() => swap(layer, title, url, goingHome));
+  root.style.minHeight = "";
+  moving = false;
+  prepare();
+  watchParts(); // only now, so parts light up in view instead of popping in lit
 }
 
 /* Fetches the pages this one's cables lead to, so a slide can start right away */
