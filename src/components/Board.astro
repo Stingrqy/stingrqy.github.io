@@ -108,8 +108,8 @@ function trace(route: Point[], offset: number) {
 }
 
 const PITCH = 10;
-const bus = (route: Point[], lines: number) =>
-  Array.from({ length: lines }, (_, i) => trace(route, (i - (lines - 1) / 2) * PITCH));
+const bus = (route: Point[], lines: number, pitch = PITCH) =>
+  Array.from({ length: lines }, (_, i) => trace(route, (i - (lines - 1) / 2) * pitch));
 
 const resumeRoute: Point[] = [[730, 480], [730, 520], [815, 605], [815, 1100], [850, 1135], [850, 1240]];
 const resumeNet = bus(resumeRoute, 2);
@@ -194,12 +194,74 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
   .filter(([px, py]) => !keepouts.some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h))
   .filter((point) => !copperRuns.some(({ route, half }) =>
     route.slice(1).some((end, i) => distance(point, route[i], end) < half + 8)));
+
+/*
+  The phone board: the same parts on a tall 400 x 1795 grid, two to a row, with
+  the chip at the top. Traces run down both edges and the gap in the middle.
+  A project added to `parts` above needs an entry here too.
+*/
+const PHONE = { width: 400, height: 1795, pitch: 7 };
+const phoneChip = { x: 52, y: 96, w: 296, h: 350 };
+
+const phoneParts: Record<string, Pick<Part, "x" | "y" | "w" | "h" | "net">> = {
+  "flight-computer": {
+    x: 36, y: 512, w: 140, h: 137,
+    net: { route: [[109, 450], [109, 535]], lines: 4 },
+  },
+  "motor-controller": {
+    x: 218, y: 524, w: 146, h: 114,
+    net: { route: [[291, 450], [291, 550]], lines: 4 },
+  },
+  "rover-electronics": {
+    x: 58, y: 772, w: 284, h: 177,
+    net: { route: [[207, 450], [207, 820]], lines: 2 },
+  },
+  "ground-station-radio": {
+    x: 36, y: 1060, w: 144, h: 96,
+    net: { route: [[48, 229], [38, 229], [26, 241], [26, 1108], [38, 1120], [88, 1120]], lines: 2 },
+  },
+  "ground-station-data-vis": {
+    x: 220, y: 1062, w: 144, h: 90,
+    net: { route: [[352, 229], [362, 229], [374, 241], [374, 1095], [362, 1107], [340, 1107]], lines: 2 },
+  },
+  "treestump-mailbox": {
+    x: 36, y: 1285, w: 144, h: 144,
+    net: { route: [[48, 180], [24, 180], [12, 192], [12, 1345], [24, 1357], [50, 1357]], lines: 2 },
+  },
+  "maskless-litho-stepper": {
+    x: 224, y: 1287, w: 140, h: 140,
+    net: { route: [[352, 180], [376, 180], [388, 192], [388, 1345], [376, 1357], [350, 1357]], lines: 2 },
+  },
+  "stm-led-stand": {
+    x: 72, y: 1550, w: 256, h: 166,
+    net: {
+      route: [[186, 450], [186, 721], [172, 735], [56, 735], [42, 749], [42, 1012], [56, 1026], [186, 1026], [200, 1040], [200, 1575]],
+      lines: 2,
+    },
+  },
+};
+
+/* Pins and capacitors on each side, measured from the middle of that side */
+const phoneSides = [
+  { at: [200, 96], angle: -90, pins: 40, caps: [-98, -49, 0, 49, 98] },
+  { at: [348, 271], angle: 0, pins: 46, caps: [-140] },
+  { at: [200, 446], angle: 90, pins: 40, caps: [-133, -49, 49, 126] },
+  { at: [52, 271], angle: 180, pins: 46, caps: [140] },
+];
+
+const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i % 15) * 25, 25 + Math.floor(i / 15) * 25])
+  .filter(([px, py]) => ![
+    [0, 0, 400, 500],
+    ...Object.values(phoneParts).map(({ x, y, w, h }) => [x - 14, y - 10, w + 28, h + 88]),
+  ].some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h))
+  .filter((point) => !Object.values(phoneParts).some(({ net: { route } }) =>
+    route.slice(1).some((end, i) => distance(point, route[i], end) < PHONE.pitch + 6)));
 ---
 
 <section class="board" id="board" aria-label="Projects, shown as parts on a circuit board">
   <div class="pcb" aria-hidden="true"></div>
 
-  <svg class="copper" viewBox="0 0 1200 1600" aria-hidden="true">
+  <svg class="copper copper-wide" viewBox="0 0 1200 1600" aria-hidden="true">
     {stitching.map(([x, y]) => <circle cx={x} cy={y} r="2.5" class="stitch" />)}
 
     {[[34, 34], [1166, 34], [34, 1266], [1166, 1266]].map(([x, y]) => (
@@ -248,9 +310,51 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
     {pins.map(({ x, y, w, h }) => <rect x={x} y={y} width={w} height={h} class="pin" />)}
   </svg>
 
-  <p class="silk board-hint">Each part on this board is a project! Click any one to see it in more detail.</p>
+  <svg class="copper copper-phone" viewBox={`0 0 ${PHONE.width} ${PHONE.height}`} aria-hidden="true">
+    {phoneStitching.map(([x, y]) => <circle cx={x} cy={y} r="1.8" class="stitch" />)}
 
-  <div class="chip">
+    {[[22, 22], [378, 22]].map(([x, y]) => (
+      <g><circle cx={x} cy={y} r="12" class="pad" /><circle cx={x} cy={y} r="7" class="hole" /></g>
+    ))}
+
+    {projects.map(({ slug }) => {
+      const { route, lines } = phoneParts[slug].net;
+      const paths = bus(route, lines, PHONE.pitch);
+      return (
+        <g class="net" data-net={slug}>
+          {paths.map((d) => <path d={d} pathLength="1" class="trace" />)}
+          {paths.map((d, i) => <path d={d} pathLength="1" class="pulse" style={`animation-delay:${i * 70}ms`} />)}
+        </g>
+      );
+    })}
+
+    {phoneSides.map(({ at, angle, pins, caps }) => (
+      <g transform={`translate(${at.join(" ")}) rotate(${angle})`}>
+        {caps.map((t) => (
+          <g transform={`translate(10 ${t}) scale(0.7)`}>
+            {[-1, 1].map((side) => (
+              <>
+                <path d={`M0 ${side * 5}L4 ${side * 8}H29`} class="trace" />
+                <rect x="8" y={side * 8 - 4} width="12" height="8" rx="1" class="pad" />
+                <circle cx="29" cy={side * 8} r="5" class="pad" />
+                <circle cx="29" cy={side * 8} r="2.2" class="hole" />
+              </>
+            ))}
+            <rect x="9" y="-6.5" width="10" height="13" rx="1" class="passive" />
+          </g>
+        ))}
+        {Array.from({ length: pins }, (_, i) => (i - (pins - 1) / 2) * PHONE.pitch).map((t) => (
+          <rect x="-2" y={t - 1.8} width="12" height="3.6" class="pin" />
+        ))}
+      </g>
+    ))}
+  </svg>
+
+  <p class="silk board-hint">
+    Each part on this board is a project! <span class="for-mouse">Click</span><span class="for-touch">Tap</span> any one to see it in more detail.
+  </p>
+
+  <div class="chip" style={`--px:${phoneChip.x};--py:${phoneChip.y};--pw:${phoneChip.w};--ph:${phoneChip.h}`}>
     <h1>Nathan Wu</h1>
     <p class="chip-lead">Electrical Engineering student at Northwestern University</p>
     <p>PCB design, embedded systems, and FPGAs</p>
@@ -262,12 +366,13 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
 
   {projects.map(({ slug }) => {
     const { label, note, x, y, w, h, art, image } = parts[slug];
+    const phone = phoneParts[slug];
     return (
       <a
         href={`/projects/${slug}`}
         class={`part part-${art}`}
         data-part={slug}
-        style={`--x:${x};--y:${y};--w:${w};--h:${h}`}
+        style={`--x:${x};--y:${y};--w:${w};--h:${h};--px:${phone.x};--py:${phone.y};--pw:${phone.w};--ph:${phone.h}`}
       >
         <span class="art">
           {art === "photo" && <img src={image} alt="" />}
@@ -295,8 +400,8 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
               {[120, 142, 164, 186, 208].flatMap((cx) => [28, 132].map((cy) => <circle cx={cx} cy={cy} r="3" class="can-hole" />))}
               <text x="165" y="78" class="etched">SX1276</text>
               <text x="165" y="98" class="etched small">LoRa</text>
-              {[78, 96, 114, 132].map((cy) => <rect x="80" y={cy - 4} width="18" height="8" class="pad" />)}
-              <path class="wave" d="M52 82a26 26 0 0 1-36 0M58 96a38 38 0 0 1-48 0" />
+              {[83.5, 94.5, 105.5, 116.5].map((cy) => <rect x="80" y={cy - 3.5} width="18" height="7" class="pad" />)}
+              <path class="wave" d="M30 2a20 20 0 0 1 28 0M20 -9a34 34 0 0 1 48 0" />
             </svg>
           )}
         </span>
@@ -376,8 +481,8 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
   </nav>
 </section>
 
-{/* Lights up a part's traces when it is hovered or focused */}
+{/* Lights up a part's traces when it is hovered, focused, or scrolled to on a touch screen (board.ts) */}
 <style is:inline set:html={["resume", ...leads.map(({ name }) => name), ...projects.map(({ slug }) => slug)].map((name) => {
-  const on = `.board:has([data-part="${name}"]:is(:hover,:focus-visible)) [data-net="${name}"]`;
+  const on = `.board:has([data-part="${name}"]:is(:hover,:focus-visible,.lit)) [data-net="${name}"]`;
   return `${on} .trace{stroke:var(--trace-on)}${on} .pulse{opacity:1;animation-name:pulse}${on} .buried{opacity:1}`;
 }).join("")}></style>

@@ -368,6 +368,21 @@ img {
   text-wrap: balance;
 }
 
+.copper-phone,
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+}
+
 .chip {
   position: absolute;
   top: calc(var(--u) * 120);
@@ -439,8 +454,7 @@ img {
   object-fit: contain;
 }
 
-.part:hover .art,
-.part:focus-visible .art {
+.part:is(:hover, :focus-visible, .lit) .art {
   transform: translateY(-6px);
   filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.4));
 }
@@ -542,7 +556,7 @@ img {
   object-position: 50% 62%;
 }
 
-.part-bell:is(:hover, :focus-visible) .art {
+.part-bell:is(:hover, :focus-visible, .lit) .art {
   animation: ring 420ms ease-in-out;
 }
 
@@ -573,6 +587,10 @@ img {
   font-weight: 500;
 }
 
+.part-radio svg {
+  overflow: visible;
+}
+
 .wave {
   fill: none;
   stroke: var(--trace-on);
@@ -582,7 +600,7 @@ img {
   transition: opacity 200ms var(--ease);
 }
 
-.part-radio:is(:hover, :focus-visible) .wave {
+.part-radio:is(:hover, :focus-visible, .lit) .wave {
   opacity: 1;
 }
 
@@ -604,7 +622,7 @@ img {
   transition: opacity 150ms calc(var(--i) * 60ms) ease-out;
 }
 
-.part-leds:is(:hover, :focus-visible) .led {
+.part-leds:is(:hover, :focus-visible, .lit) .led {
   opacity: 1;
 }
 
@@ -738,13 +756,6 @@ img {
 
 .next-page .nav {
   visibility: hidden;
-}
-
-.next-nav {
-  position: fixed !important;
-  top: 0;
-  right: 0;
-  left: 0;
 }
 
 .moving {
@@ -1485,21 +1496,34 @@ img {
   min-height: 480px;
 }
 
-/* Below this width the board becomes one column, with parts hanging off a bus */
+/* Below this width the board is a tall one, 400 units wide (`phoneParts` in Board.astro) */
 @media (max-width: 900px) {
   .board {
-    display: grid;
-    gap: 40px;
+    max-width: 600px;
+    margin-inline: auto;
     aspect-ratio: auto;
-    padding: 24px 20px 0 56px;
   }
 
   .board > * {
-    --u: 1px;
+    --u: calc(100cqw / 400);
   }
 
-  .copper {
+  .copper-wide {
     display: none;
+  }
+
+  .copper-phone {
+    position: relative;
+    display: block;
+    height: auto;
+  }
+
+  .copper-phone .trace {
+    stroke-width: 2.8;
+  }
+
+  .copper-phone .pulse {
+    stroke-width: 2.4;
   }
 
   .pcb {
@@ -1507,70 +1531,71 @@ img {
     height: auto;
   }
 
-  .pcb::before {
-    content: "";
-    position: absolute;
-    top: 80px;
-    bottom: 176px;
-    left: 16px;
-    width: 22px;
-    background: repeating-linear-gradient(90deg, var(--trace) 0 4px, transparent 4px 9px);
+  .board-hint {
+    top: calc(var(--u) * 12);
+    left: calc(var(--u) * 44);
+    width: calc(var(--u) * 312);
+    font-size: max(12px, calc(var(--u) * 13));
+    line-height: 1.35;
   }
 
   .chip,
-  .board-hint,
-  .part,
+  .part {
+    top: calc(var(--u) * var(--py));
+    left: calc(var(--u) * var(--px));
+    width: calc(var(--u) * var(--pw));
+  }
+
+  .chip {
+    height: calc(var(--u) * var(--ph));
+    padding: calc(var(--u) * 18);
+  }
+
+  .chip::before {
+    top: calc(var(--u) * 12);
+    left: calc(var(--u) * 12);
+    width: calc(var(--u) * 11);
+    height: calc(var(--u) * 11);
+  }
+
+  .chip h1 {
+    font-size: calc(var(--u) * 46);
+  }
+
+  .chip p {
+    margin-top: calc(var(--u) * 11);
+    font-size: max(12px, calc(var(--u) * 15));
+    line-height: 1.45;
+  }
+
+  .chip .chip-lead {
+    font-size: max(13px, calc(var(--u) * 17.5));
+  }
+
+  .art {
+    height: calc(var(--u) * var(--ph));
+  }
+
+  .part-label {
+    margin-inline: calc(var(--u) * -8);
+  }
+
+  .part-label strong {
+    font-size: max(14px, calc(var(--u) * 16));
+    line-height: 1.25;
+  }
+
+  .part-label span {
+    display: block;
+    font-size: max(12px, calc(var(--u) * 13));
+    line-height: 1.3;
+  }
+
   .leads,
   .lead,
   .usb {
     position: relative;
     inset: auto;
-  }
-
-  .chip {
-    width: calc(100% + 36px);
-    height: auto;
-    margin-left: -36px;
-    padding: 44px 24px 32px;
-  }
-
-  .chip h1 {
-    font-size: 2.75rem;
-  }
-
-  .chip p {
-    font-size: 1rem;
-  }
-
-  .chip .chip-lead {
-    font-size: 1.125rem;
-  }
-
-  .board-hint {
-    order: -1;
-    width: 100%;
-    margin-left: -18px;
-  }
-
-  .part {
-    justify-self: center;
-    width: min(100%, calc(var(--w) * 1px));
-  }
-
-  /* Branch from the bus to the part */
-  .part::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--h) * 0.5px);
-    right: 50%;
-    left: calc(50% - 50vw + 40px);
-    z-index: -1;
-    height: 4px;
-    background: var(--trace);
-  }
-
-  .part {
-    z-index: 0;
   }
 
   /* Four columns along the bottom edge: three cables and the USB plug */
@@ -1579,8 +1604,7 @@ img {
     grid-template-columns: repeat(4, 68px);
     justify-content: space-between;
     height: 250px;
-    margin-left: -44px;
-    margin-right: -8px;
+    margin-inline: 12px;
     overflow: hidden;
   }
 
@@ -1598,7 +1622,7 @@ img {
   }
 
   .leads > a svg {
-    --fade: 49%;
+    --fade: 58%;
   }
 
   .leads > .fade-end svg {
@@ -1681,33 +1705,29 @@ img {
   h3,
   h4,
   h5 {
-    scroll-margin-top: 24px;
+    scroll-margin-top: 104px;
   }
 
   .container {
     padding-block: 24px 48px;
   }
 
-  .nav {
-    position: relative;
-  }
-
   .nav-container {
     flex-wrap: wrap;
-    gap: 12px 24px;
+    gap: 0 24px;
     height: auto;
-    padding-block: 12px;
+    padding-block: 8px 4px;
   }
 
   .nav-links {
     order: 3;
-    flex-wrap: wrap;
-    gap: 0 14px;
+    gap: 14px;
     width: 100%;
   }
 
   .nav-links a {
-    padding: 8px 0;
+    display: block;
+    padding: 6px 0;
   }
 
   .project-facts div + div {
@@ -1824,5 +1844,38 @@ img {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* The smallest phones, where the board's text would otherwise outgrow its space */
+@media (max-width: 345px) {
+  .nav-links {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nav-links a {
+    font-size: 0.875rem;
+  }
+
+  .chip h1 {
+    font-size: calc(var(--u) * 40);
+  }
+
+  .chip p {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .chip .chip-lead {
+    font-size: 12.5px;
+  }
+
+  .part-label strong {
+    font-size: 13px;
+  }
+
+  .part-label span {
+    font-size: 11px;
   }
 }

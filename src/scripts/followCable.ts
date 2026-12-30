@@ -4,6 +4,8 @@
   the cable stays in one piece, and then the next page takes this one's place
   without a reload, which would show as a blink.
 */
+import { watchParts } from "./board";
+
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -81,7 +83,6 @@ function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean
   root.classList.add("followed");
   root.classList.remove("moving");
   layer.remove();
-  document.querySelector(".next-nav")?.remove();
   animations.forEach((animation) => animation.cancel());
   animations = [];
 
@@ -89,6 +90,7 @@ function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean
   current = pathOf(url);
   scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
   prepare();
+  watchParts();
   moving = false;
 }
 
@@ -120,21 +122,7 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
     easing: "cubic-bezier(0.6, 0, 0.3, 1)",
     fill: "both",
   };
-  const nav = document.querySelector<HTMLElement>("body > .nav")!;
   const leaving = [...document.querySelectorAll<HTMLElement>("body > :is(main, footer)")];
-
-  // On narrow screens the menu is part of the page, so the next one fades in instead
-  if (getComputedStyle(nav).position !== "sticky") {
-    if (goingHome) {
-      animations.push(nav.animate({ opacity: [1, 0] }, slide));
-    } else {
-      leaving.push(nav);
-      const menu = layer.querySelector(".nav")!.cloneNode(true) as HTMLElement;
-      menu.classList.add("next-nav");
-      document.body.append(menu);
-      animations.push(menu.animate({ opacity: [0, 0, 1] }, slide));
-    }
-  }
 
   root.classList.add("moving");
   layer.style.visibility = "visible";

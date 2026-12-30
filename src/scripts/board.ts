@@ -39,3 +39,19 @@ document.addEventListener("pointerover", (event) => {
   prefetched.add(part.href);
   document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: part.href }));
 });
+
+/* Touch screens can't hover, so parts light up as they reach the middle of the
+   screen. Called again when following a cable brings the board back. */
+const touch = matchMedia("(hover: none) and (pointer: coarse)");
+let watcher: IntersectionObserver | undefined;
+
+export function watchParts() {
+  watcher?.disconnect();
+  if (!touch.matches || calm.matches) return;
+  watcher = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => target.parentElement!.classList.toggle("lit", isIntersecting));
+  }, { rootMargin: "-42% 0px -42% 0px" });
+  document.querySelectorAll("body > main .part .art").forEach((art) => watcher!.observe(art));
+}
+
+watchParts();
