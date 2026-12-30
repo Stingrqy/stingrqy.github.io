@@ -732,8 +732,14 @@ img {
   --fade: 48%;
 }
 
+/* The USB drawing starts lower down than the others, so the same height is a
+   different share of it */
 .leads > .usb svg {
-  mask-image: none;
+  --fade: 60%;
+}
+
+.leads > .usb.fade-end svg {
+  --fade: 39%;
 }
 
 .wide + .footer {
@@ -821,13 +827,18 @@ img {
   stroke-width: 13;
 }
 
-.cable-short {
-  display: none;
-}
-
 .mold {
   fill: #2b2926;
   stroke: #46423c;
+}
+
+.dark .cable {
+  stroke: #4a4640;
+}
+
+.dark .mold {
+  fill: #35322e;
+  stroke: #5c574f;
 }
 
 .usb text {
@@ -1838,8 +1849,8 @@ img {
   }
 
   .leads > .usb svg {
-    --fade: 126%;
-    mask-image: linear-gradient(#000 calc(var(--fade) - 25%), transparent var(--fade));
+    --fade: 50%;
+    width: calc(140px * 77 / 160);
   }
 
   .leads > a svg {
@@ -1851,7 +1862,7 @@ img {
   }
 
   .leads > .usb.fade-end svg {
-    --fade: 78%;
+    --fade: 34%;
   }
 
   .lead svg {
@@ -1873,14 +1884,6 @@ img {
   .usb {
     width: 68px;
     margin-top: 115px;
-  }
-
-  .cable-long {
-    display: none;
-  }
-
-  .cable-short {
-    display: block;
   }
 
   .wide + .footer {

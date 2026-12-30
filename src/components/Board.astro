@@ -450,8 +450,8 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
       </a>
     ))}
 
-    <a class="usb" href="/resume/" data-part="resume" aria-label="Resume">
-      <svg viewBox="0 0 140 340" aria-hidden="true">
+    <a class="usb" href="/resume/" data-part="resume" data-follow aria-label="Resume">
+      <svg viewBox="0 0 140 870" aria-hidden="true">
         <defs>
           <linearGradient id="steel">
             <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
@@ -460,15 +460,7 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
           </linearGradient>
         </defs>
         <g class="plug">
-          <path class="cable cable-long" d="M70 190V215C70 320 -10 296 -122 296" />
-          <path class="cable cable-short" d="M70 190V340" />
-          <g class="cable-long" transform="translate(140 0) scale(-1 1)">
-            <rect x="308" y="280" width="54" height="32" rx="2" fill="url(#steel)" />
-            <rect x="326" y="287" width="9" height="7" fill="#55514b" />
-            <rect x="326" y="298" width="9" height="7" fill="#55514b" />
-            <rect x="240" y="289" width="20" height="14" rx="4" class="mold" />
-            <rect x="254" y="272" width="60" height="48" rx="8" class="mold" />
-          </g>
+          <path class="cable" d="M70 190V890" />
           <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
           <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
           <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />
@@ -476,6 +468,8 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
         </g>
         <rect x="14" y="10" width="112" height="66" rx="7" fill="url(#steel)" />
         <path d="M34 26v18M106 26v18" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />
+        {/* Marks where the cable runs, as in Cable.astro */}
+        <rect x="69" y="189" width="2" height="2" fill="none" data-cable="resume" />
       </svg>
     </a>
   </nav>
