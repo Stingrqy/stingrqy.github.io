@@ -67,29 +67,40 @@ function cableBetween(from: string, to: string) {
   return name && document.querySelector(`[data-cable="${name}"]`) ? name : null;
 }
 
-/* Puts the next page in this one's place, all before the browser draws again */
+/* Removes the layer once the page under it has been drawn */
+async function uncover(layer: HTMLElement, slide: Animation[]) {
+  const images = [...document.querySelectorAll<HTMLImageElement>("body > main img")].map((image) => image.decode().catch(() => {}));
+  await Promise.race([Promise.all(images), wait(400)]);
+  await wait(150);
+  layer.remove();
+  slide.forEach((animation) => animation.cancel());
+  watchParts(); // only now, so parts light up in view instead of popping in lit
+}
+
+/* Puts a copy of the next page in this one's place. The layer looks the same and
+   stays on top for a moment, because phones scroll and draw separately and would
+   otherwise show a blank frame in between. */
 function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean) {
-  document.querySelector("body > .nav .nav-links")!.replaceWith(layer.querySelector(".nav-links")!);
+  document.querySelector("body > .nav .nav-links")!.replaceWith(layer.querySelector(".nav-links")!.cloneNode(true));
   for (const part of ["main", "footer"]) {
-    document.querySelector(`body > ${part}`)!.replaceWith(layer.querySelector(`:scope > ${part}`)!);
+    document.querySelector(`body > ${part}`)!.replaceWith(layer.querySelector(`:scope > ${part}`)!.cloneNode(true));
   }
 
   root.classList.add("followed");
   root.classList.remove("moving");
-  layer.remove();
-  animations.forEach((animation) => animation.cancel());
-  animations = [];
 
   document.title = title;
   current = pathOf(url);
   scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
   prepare();
-  watchParts();
+  uncover(layer, animations);
+  animations = [];
   moving = false;
 }
 
 async function follow(url: string, name: string, { push }: { push: boolean }) {
   const goingHome = pathOf(url) === "";
+  document.querySelector(".next-page")?.remove();
   const { layer, title } = await layOut(url);
   if (goingHome) followOnly(layer, name);
 
