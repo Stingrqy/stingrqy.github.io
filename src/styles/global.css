@@ -1093,12 +1093,25 @@ img {
 }
 
 /* Project pages */
-.project-header {
-  max-width: 760px;
+.project-top {
+  display: grid;
+  grid-template:
+    "title photo" auto
+    "facts photo" 1fr
+    / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 48px;
+  margin-top: 32px;
 }
 
-.project-header h1 {
-  margin-top: 32px;
+.project-photo {
+  grid-area: photo;
+  margin: 0;
+}
+
+.project-photo img {
+  width: auto;
+  max-height: 440px;
+  border: 1px solid var(--line);
 }
 
 .project-lede {
@@ -1108,19 +1121,23 @@ img {
 }
 
 .project-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 32px 0 0;
+  grid-area: facts;
+  align-self: start;
+  margin: 0;
   border: 1.5px solid var(--text);
   background: var(--sheet);
 }
 
 .project-facts div {
-  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 16px;
 }
 
 .project-facts div + div {
-  border-left: 1px solid var(--text);
+  border-top: 1px solid var(--text);
 }
 
 .project-facts dt {
@@ -1129,7 +1146,7 @@ img {
 }
 
 .project-facts dd {
-  margin: 4px 0 0;
+  margin: 0;
 }
 
 .project-files {
@@ -1260,7 +1277,7 @@ img {
   margin: 24px 0;
 }
 
-.project-content figcaption {
+.sheet figcaption {
   margin-top: 8px;
   color: var(--muted);
   font-size: 0.875rem;
@@ -1451,7 +1468,6 @@ img {
 
 /* Contact, drawn as a three-pin connector */
 .contact-list {
-  max-width: 640px;
   margin: 40px 0 72px;
   border: 1.5px solid var(--part-line);
   background: var(--part);
@@ -1459,10 +1475,24 @@ img {
 
 .contact-list div {
   display: grid;
-  grid-template-columns: 24px 96px 1fr;
+  position: relative;
+  grid-template-columns: 24px 120px 1fr;
   align-items: center;
-  gap: 16px;
-  padding: 20px 24px;
+  gap: 24px;
+  padding: 36px 32px;
+  font-size: 1.125rem;
+  transition: background-color 150ms var(--ease);
+}
+
+.contact-list div:hover {
+  background: var(--surface);
+}
+
+/* Makes the whole row clickable */
+.contact-list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .contact-list div::before {
@@ -1599,6 +1629,11 @@ img {
 
   .part-label {
     margin-inline: calc(var(--u) * -8);
+  }
+
+  /* Room for the longest name to fit on two lines */
+  .part[data-part="maskless-litho-stepper"] .part-label {
+    margin-inline: calc(var(--u) * -24);
   }
 
   .part-label strong {
@@ -1751,9 +1786,18 @@ img {
     padding: 6px 0;
   }
 
-  .project-facts div + div {
-    border-top: 1px solid var(--text);
-    border-left: 0;
+  .project-top {
+    grid-template: "title" "photo" "facts" / minmax(0, 1fr);
+    margin-top: 24px;
+  }
+
+  .project-photo img {
+    max-height: 360px;
+  }
+
+  .project-facts div {
+    gap: 12px;
+    padding: 8px 12px;
   }
 
   .project-content .chain {
@@ -1798,9 +1842,11 @@ img {
     padding-bottom: 0;
   }
 
+  /* Edge to edge, with zone marks only along the top and bottom */
   .sheet {
-    margin-inline: -12px;
-    padding: 20px;
+    margin-inline: -24px;
+    padding: 20px 8px;
+    border-inline: 0;
   }
 
   .sheet-body {
@@ -1809,16 +1855,14 @@ img {
 
   .zones-top,
   .zones-bottom {
-    right: 20px;
-    left: 20px;
+    right: 8px;
+    left: 8px;
     height: 20px;
   }
 
   .zones-left,
   .zones-right {
-    top: 20px;
-    bottom: 20px;
-    width: 20px;
+    display: none;
   }
 
   .sheet-end {
@@ -1844,7 +1888,6 @@ img {
 
   .gallery,
   .gallery.three,
-  .project-facts,
   .about section {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1852,7 +1895,7 @@ img {
   .contact-list div {
     grid-template-columns: 24px 1fr;
     gap: 4px 16px;
-    padding: 16px;
+    padding: 24px 16px;
   }
 
   .contact-list dd {

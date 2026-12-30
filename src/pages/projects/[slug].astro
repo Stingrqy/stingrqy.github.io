@@ -4,6 +4,7 @@ import Sheet from "../../components/Sheet.astro";
 import AltiumViewer from "../../components/AltiumViewer.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import sharp from "sharp";
 
 type ProjectEntry = CollectionEntry<"projects">;
 
@@ -34,7 +35,9 @@ interface Props {
 
 const { project, sheet, total, previous, next } = Astro.props as Props;
 
-const { title, description, tech, role, status, image, altium } = project.data;
+const { title, description, tech, role, status, image, photo, altium } = project.data;
+
+const { width, height } = await sharp(`public${photo.src}`).metadata();
 
 const { Content, headings } = await project.render();
 const sections = headings.filter(({ depth }) => depth === 2);
@@ -46,17 +49,25 @@ const sections = headings.filter(({ depth }) => depth === 2);
   preview={image && `/previews/${project.slug}.jpg`}
 >
   <Sheet>
-    <header class="project-header">
-      <a class="port port-back" href="/">Back to the board</a>
-      <h1>{title}</h1>
-      <p class="project-lede">{description}</p>
-    </header>
+    <a class="port port-back" href="/">Back to board</a>
 
-    <dl class="project-facts">
-      <div><dt>Role</dt><dd>{role}</dd></div>
-      <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
-      <div><dt>Status</dt><dd>{status}</dd></div>
-    </dl>
+    <div class="project-top">
+      <header>
+        <h1>{title}</h1>
+        <p class="project-lede">{description}</p>
+      </header>
+
+      <figure class="project-photo">
+        <a href={photo.src}><img src={photo.src} alt={photo.alt} width={width} height={height} /></a>
+        <figcaption>{photo.caption}</figcaption>
+      </figure>
+
+      <dl class="project-facts">
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
+        <div><dt>Status</dt><dd>{status}</dd></div>
+      </dl>
+    </div>
 
     {altium && (
       <section class="project-files">

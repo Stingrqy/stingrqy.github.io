@@ -1,8 +1,12 @@
 ---
 title: "Ground Station Radio"
-description: "LoRa telemetry link between the payload and ground station of a 10,000 ft competition rocket, using a Raspberry Pi 5 and an SX1276"
+description: "LoRa telemetry link between the payload and ground station of a 10,000 ft competition rocket, using a Raspberry Pi 5 and an SX1276"
 image: "/images/radio/groundTestRssi.svg"
 preview: "/images/payload/payload2026.webp"
+photo:
+  src: "/images/payload/payload2026.webp"
+  alt: "Hands holding a cylindrical rocket payload with circuit boards and a radio on top"
+  caption: "An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration"
 role: "Telemetry software, NUSTARS Rocketry"
 status: "Flown, with a mid-flight dropout. Range not fully tested"
 tech: ["RF", "Embedded C", "Python", "LoRa", "SPI"]
@@ -13,22 +17,17 @@ importance: 5
 
 This is the wireless link that sends live data from our rocket payload to the ground. I wrote the Raspberry Pi 5 software on the rocket side and the STM32 firmware on the ground side, both using SX1276 LoRa radios. The [telemetry dashboard](/projects/ground-station-data-vis) decodes and plots what arrives.
 
-<figure>
-<a href="/images/payload/payload2026.webp"><img src="/images/payload/payload2026.webp" alt="Hands holding a cylindrical rocket payload with circuit boards and a radio on top"></a>
-<figcaption>An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration</figcaption>
-</figure>
-
 <ol class="chain">
 <li><strong>Raspberry Pi 5</strong><span>Packs 57-byte frames</span></li>
 <li><strong>SX1276</strong><span>Sends over LoRa</span></li>
 <li><strong>SX1276</strong><span>Receives on the ground</span></li>
 <li><strong>STM32 Nucleo</strong><span>Adds RSSI and SNR</span></li>
-<li><strong>Dashboard</strong><span>Plots and logs 59 bytes</span></li>
+<li><strong>Dashboard</strong><span>Plots and logs 59 bytes</span></li>
 </ol>
 
 <figure>
-<a href="/images/radio/groundTestRssi.svg"><img src="/images/radio/groundTestRssi.svg" alt="Line chart of received signal strength over 200 seconds, between -61 and -76 dBm"></a>
-<figcaption>Signal strength during a ground test on June 16, 2026. The receiver logged 199 of 200 frames, with an SNR between 8.75 and 12.5 dB</figcaption>
+<a href="/images/radio/groundTestRssi.svg"><img src="/images/radio/groundTestRssi.svg" alt="Line chart of received signal strength over 200 seconds, between -61 and -76 dBm"></a>
+<figcaption>Signal strength during a ground test on June 16, 2026. The receiver logged 199 of 200 frames, with an SNR between 8.75 and 12.5 dB</figcaption>
 </figure>
 
 ## Specs
@@ -36,12 +35,12 @@ This is the wireless link that sends live data from our rocket payload to the gr
 | Item | Final ground station |
 |---|---|
 | Radio | SX1276 over SPI |
-| Frequency | 908.25 MHz |
-| Bandwidth | 62.5 kHz |
+| Frequency | 908.25 MHz |
+| Bandwidth | 62.5 kHz |
 | Coding rate | 4/5 |
 | Sync word | 0x12 |
 | Error checking | Explicit header with CRC |
-| Packet | 57 bytes over LoRa, 59 bytes over UART |
+| Packet | 57 bytes over LoRa, 59 bytes over UART |
 
 ## How it works
 

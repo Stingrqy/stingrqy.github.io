@@ -2,6 +2,10 @@
 title: "Tree Stump Mailbox"
 description: "Mailbox for the Morton Arboretum's Peter Rabbit Garden that rings a bell when a child drops in a letter"
 image: "/images/mailbox/finishedStump.jpg"
+photo:
+  src: "/images/mailbox/finishedStump.jpg"
+  alt: "Finished tree stump mailbox with letter slots at different heights"
+  caption: "Finished prototype"
 role: "Designed and built the mailbox, on a team of four"
 status: "Prototype finished, Fall 2025"
 tech: ["Arduino", "C++", "Break-Beam Sensors", "Servo", "Prototyping"]
@@ -10,11 +14,6 @@ tech: ["Arduino", "C++", "Break-Beam Sensors", "Servo", "Prototyping"]
 ## Overview
 
 The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's Design Thinking and Communication class, our team prototyped a storage console and this mailbox. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings.
-
-<figure>
-<a href="/images/mailbox/finishedStump.jpg"><img src="/images/mailbox/finishedStump.jpg" alt="Finished tree stump mailbox with letter slots at different heights"></a>
-<figcaption>Finished prototype</figcaption>
-</figure>
 
 <div class="gallery three">
 <figure>
@@ -46,7 +45,7 @@ The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children'
 | Letter gap | 9 inches |
 | Funnel angle | 25° |
 | Bell | Rung by one servo |
-| Power | Two rechargeable 3.7 V batteries |
+| Power | Two rechargeable 3.7 V batteries |
 
 ## How it works
 

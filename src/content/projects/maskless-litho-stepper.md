@@ -1,7 +1,11 @@
 ---
-title: "Maskless DLP Lithography Stepper"
-description: "FPGA modules and microcontroller firmware that stream mask images from a computer to an FPGA, built for a maskless lithography system. Won Best Overall at the annual IEEE design showcase."
+title: "Maskless Lithography Stepper"
+description: "FPGA modules and microcontroller firmware that stream mask images from a computer to an FPGA, built for a maskless lithography system. Won Best Overall at the annual IEEE design showcase"
 image: "/images/litho/testMask.webp"
+photo:
+  src: "/images/litho/testMask.webp"
+  alt: "Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"
+  caption: "The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print"
 role: "FPGA and embedded engineer, six-person IEEE team"
 status: "Computer to FPGA link tested on hardware. Projector stage not built"
 tech: ["SystemVerilog", "FPGA", "C++", "SPI", "I2C"]
@@ -11,11 +15,6 @@ importance: 4
 ## Overview
 
 Our team set out to build a lithography machine that prints chip patterns with a digital projector instead of a physical mask. I wrote the software and firmware that move a mask image from a computer to the FPGA that would drive the projector. The project won Best Overall among 10+ teams at the annual IEEE design showcase.
-
-<figure>
-<a href="/images/litho/testMask.webp"><img src="/images/litho/testMask.webp" alt="Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"></a>
-<figcaption>The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print</figcaption>
-</figure>
 
 <ol class="chain">
 <li><strong>KLayout mask</strong><span>Sliced into 1280 x 720 tiles</span></li>
@@ -31,8 +30,8 @@ Our team set out to build a lithography machine that prints chip patterns with a
 |---|---|
 | Image size | 1280 x 720, to match the projector chip |
 | Computer to Teensy | USB serial, 512-byte chunks, each acknowledged |
-| Teensy to FPGA | SPI at 20 MHz |
-| Teensy to projector controller | I2C at 100 kHz |
+| Teensy to FPGA | SPI at 20 MHz |
+| Teensy to projector controller | I2C at 100 kHz |
 | Error checking | CRC16 over the whole image |
 | FPGA modules | SPI, I2C, FIFO, and video output, in SystemVerilog |
 

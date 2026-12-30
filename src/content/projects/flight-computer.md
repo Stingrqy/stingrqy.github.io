@@ -1,7 +1,11 @@
 ---
 title: "STM32H7 Flight Computer"
-description: "Avionics board for a student rocket, flown in November 2026 while logging sensor data at 100 Hz"
+description: "Avionics board for a student rocket, flown in November 2026 while logging sensor data at 100 Hz"
 image: "/images/flightComputer/firstBoard.webp"
+photo:
+  src: "/images/flightComputer/firstBoard.webp"
+  alt: "Green square circuit board with a large STM32 chip, GNSS module, patch antenna, and microSD socket"
+  caption: "The first board. The empty BMI and 581 spots are the sensors that were out of stock"
 role: "Electrical Lead and board owner, NUSTARS Rocketry"
 status: "First board flown November 2026. Second board ordered"
 tech: ["Altium Designer", "STM32H7", "Embedded C", "SPI", "UART", "CAN FD"]
@@ -13,11 +17,6 @@ importance: 1
 This board reads the rocket's sensors, logs them, and runs the navigation software that will eventually control the fins. I owned the board from schematic and layout through bring-up and sensor firmware. Our guidance, navigation, and control (GNC) team owns the navigation and control code that runs on it.
 
 I finished the design in 2 weeks and bring-up in 1 week, and it flew in November 2026.
-
-<figure>
-<a href="/images/flightComputer/firstBoard.webp"><img src="/images/flightComputer/firstBoard.webp" alt="Green square circuit board with a large STM32 chip, GNSS module, patch antenna, and microSD socket"></a>
-<figcaption>The first board. The empty BMI and 581 spots are the sensors that were out of stock</figcaption>
-</figure>
 
 <div class="gallery drawings">
 <figure>
@@ -37,10 +36,12 @@ I finished the design in 2 weeks and bring-up in 1 week, and it flew in November
 
 <figure>
 <a href="/images/flightComputer/powerSchematic.webp"><img src="/images/flightComputer/powerSchematic.webp" alt="Schematic with a USB-C input, buck converter, battery connector, and microcontroller power pins"></a>
-<figcaption>Power schematic from the second board, with the USB-C input, 3.3 V buck converter, and microcontroller supply</figcaption>
+<figcaption>Power schematic from the second board, with the USB-C input, 3.3 V buck converter, and microcontroller supply</figcaption>
 </figure>
 
 ## Specs
+
+The board is designed around two motion sensors and two barometers. The BMI088 and BMP581 were out of stock, so the first board flew with one of each: the LSM6DSO32X and the BMP585. The second board is meant to carry all four.
 
 | Item | Choice |
 |---|---|
@@ -50,13 +51,13 @@ I finished the design in 2 weeks and bring-up in 1 week, and it flew in November
 | GNSS | **u-blox MAX-M10S over UART**<br>Mainly for recovery after burnout |
 | Magnetometer | **MMC5983MA, second board only**<br>Low noise, placed away from servo currents |
 | Storage | **microSD in a latching socket**<br>Easy to read and debug on a first flight |
-| Power | **TPS62132 buck converter to 3.3 V**<br>Runs from USB or the servo battery |
+| Power | **TPS62132 buck converter to 3.3 V**<br>Runs from USB or the servo battery |
 | Communication | **CAN FD, with parts reused from my [motor controller](/projects/motor-controller)**<br>Already tested and working |
 
 ## Flight results
 
-- The board logged sensor data at 100 Hz on its November 2026 flight.
-- The BMI088 and BMP581 were out of stock, so it flew with one motion sensor and one barometer. The backups have not flown yet.
+- The board logged sensor data at 100 Hz on its November 2026 flight.
+- It flew with one motion sensor and one barometer, so the redundant pair has not flown yet.
 - All the code ran on one core with a simple complementary filter. Splitting work across both cores, a Kalman filter, and active fin control are planned.
 
 ## What went wrong

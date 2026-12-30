@@ -2,6 +2,10 @@
 title: "Rocket Telemetry Visualization"
 description: "Python-based ground station for live visualization and logging of rocket flight telemetry"
 image: "/images/datavis/dashboardFinal.png"
+photo:
+  src: "/images/datavis/dashboardFinal.png"
+  alt: "Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"
+  caption: "The current 16-metric dashboard, shown with test data"
 role: "Dashboard software, NUSTARS Rocketry"
 status: "Working, with updates in progress"
 tech: ["Python", "STM32", "UART", "Matplotlib", "Embedded C"]
@@ -11,22 +15,6 @@ importance: 6
 ## Overview
 
 This is the Python dashboard our team uses to watch the rocket's data live. It decodes 16 flight metrics from each frame, plots them, shows which sensors are connected, and logs everything to CSV. The data comes from the [ground station radio](/projects/ground-station-radio).
-
-<figure>
-<a href="/images/datavis/dashboardFinal.png"><img src="/images/datavis/dashboardFinal.png" alt="Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"></a>
-<figcaption>The current 16-metric dashboard, shown with test data</figcaption>
-</figure>
-
-<div class="gallery drawings">
-<figure>
-<a href="/images/datavis/dashboardGreen.webp"><img src="/images/datavis/dashboardGreen.webp" alt="Dashboard with a normal battery reading in green"></a>
-<figcaption>First version on test data, with a normal battery reading</figcaption>
-</figure>
-<figure>
-<a href="/images/datavis/dashboardRed.webp"><img src="/images/datavis/dashboardRed.webp" alt="Dashboard with a low battery reading in red"></a>
-<figcaption>First version on test data, with a low battery warning</figcaption>
-</figure>
-</div>
 
 <ol class="chain">
 <li><strong>Sensors</strong><span>On the payload</span></li>
@@ -41,7 +29,7 @@ This is the Python dashboard our team uses to watch the rocket's data live. It d
 | Item | Value |
 |---|---|
 | Flight metrics | 16 per frame |
-| Frame size | 59 bytes, little-endian |
+| Frame size | 59 bytes, little-endian |
 | Input | UART from the STM32 ground station |
 | Live plots | Altitude, 3-axis orientation, 3-axis velocity |
 | Plot window | Last 50 samples, rescaled automatically |
@@ -80,7 +68,22 @@ Before the radio link was ready, I programmed the ground station STM32 to send m
 
 ## What I learned
 
-The first version packed 12 values as 16-bit integers, which lost the decimals. Moving to floats and doubles kept the precision, which matters most for GPS coordinates.
+The dashboard changed a lot between the first version and the current one.
+
+<div class="gallery drawings">
+<figure>
+<a href="/images/datavis/dashboardGreen.webp"><img src="/images/datavis/dashboardGreen.webp" alt="First dashboard with three plots and a single column of values, battery reading in green"></a>
+<figcaption>First version on test data, with a normal battery reading</figcaption>
+</figure>
+<figure>
+<a href="/images/datavis/dashboardRed.webp"><img src="/images/datavis/dashboardRed.webp" alt="First dashboard with a low battery reading in red"></a>
+<figcaption>First version on test data, with a low battery warning</figcaption>
+</figure>
+</div>
+
+- **Data format:** the first version packed 12 values as 16-bit integers, which lost the decimals. Moving to floats and doubles kept the precision, which matters most for GPS coordinates.
+- **Layout:** the first version listed its numbers in one column. The current one has more to show, so related values sit together in rows, and orientation is labeled yaw, pitch, and roll instead of X, Y, and Z.
+- **System health:** the first version only showed flight data, battery, and a frame counter. The current one adds signal strength, time since startup, and an indicator for each sensor, so a missing sensor is visible right away.
 
 ## Next steps
 
