@@ -14,6 +14,7 @@ npm run dev
 - `src/components/WiredBoard.astro`: the boards behind Projects, About and Contact
 - `src/components/Sheet.astro`: the schematic sheet behind each project
 - `src/scripts/followCable.ts`: the slide along a cable between pages
+- `src/pages/resume.astro`: the resume page; everything in `public/Nathan_Wu_Resume.pdf` in the same words, plus older work
 - `src/structuredData.ts`: facts about me for tools that open a page; update it with the resume
 - `public/images/`: photos, one folder per project
 

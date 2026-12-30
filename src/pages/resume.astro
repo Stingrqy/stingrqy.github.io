@@ -1,0 +1,154 @@
+---
+/* Everything on the one-page PDF in public/, in the same words, plus older work
+   that doesn't fit there. Update both together. */
+import Layout from "../components/Layout.astro";
+import WiredBoard from "../components/WiredBoard.astro";
+
+const skills = [
+  { name: "Hardware", list: ["Altium Designer", "KiCad", "LTspice", "PCB Layout and Bring-up", "Oscilloscopes", "Soldering", "Onshape"] },
+  { name: "Embedded", list: ["STM32 (CubeIDE/MX)", "Artix-7 FPGA (Vivado)", "Raspberry Pi", "CAN FD", "SPI", "I2C", "UART", "LoRa"] },
+  { name: "Programming", list: ["C", "C++", "Python", "SystemVerilog", "MATLAB", "Git/GitHub"] },
+];
+
+const link = (slug: string, text: string) => `<a href="/projects/${slug}">${text}</a>`;
+
+const jobs = [
+  {
+    role: "Incoming Avionics Intern, Starship",
+    dates: "Summer 2027",
+    place: "SpaceX",
+    where: "Starbase, TX",
+    points: [],
+  },
+  {
+    role: "Electrical Lead",
+    dates: "June 2026 – Present",
+    place: "NUSTARS Rocketry Team",
+    where: "Evanston, IL",
+    points: [
+      `Owned the design of the team’s ${link("flight-computer", "STM32H7 flight computer")} end to end, from schematic and layout through bring-up, debugging, and sensor firmware, with redundant IMUs and barometers over SPI and GNSS over UART`,
+      "Completed design in 2 weeks and bring-up in 1 week, then worked with the GNC team on firmware improvements leading to a successful November 2026 flight test, logging sensor data at 100 Hz",
+      `Architected a ${link("rover-electronics", "rover payload")}, deployed from the rocket after landing, as 5 modular 4-layer PCBs networked over CAN FD; set board requirements, vetted members’ part selection and schematics, and finalized layouts`,
+      "Directed design of a power distribution board with 3 buck converters, load switches, and per-board current monitoring, and a LoRa radio board with a custom impedance-matching network",
+      "Trained 8 members through a self-designed 4-week program on requirements, part selection, justifying design choices, and EDA fundamentals, enabling the team’s first custom STM32-based PCBs, designed in Altium Designer; all 8 now design payload hardware",
+    ],
+  },
+  {
+    role: "Electrical Subteam Member",
+    dates: "Sep. 2025 – June 2026",
+    place: "NUSTARS Rocketry Team",
+    where: "Evanston, IL",
+    points: [
+      `Wrote ${link("ground-station-radio", "LoRa telemetry software")} on Raspberry Pi (rocket) and STM32 (ground station) to packetize, transmit, and validate live flight data for a 10,000 ft competition rocket`,
+      `Built a ${link("ground-station-data-vis", "Python dashboard")} to decode, plot, and log 16 flight metrics in real time`,
+    ],
+  },
+  {
+    role: "Co-founder",
+    dates: "Jan. 2026 – Present",
+    place: "Kinetic Robotics",
+    where: "Evanston, IL",
+    points: [
+      `Developed a 4-layer ${link("motor-controller", "BLDC motor driver")} through three revisions of schematic and layout in Altium, using an STM32G4 with integrated gate driver (24 V, 20 A peak) for a 20 N·m peak quasi-direct-drive (QDD) actuator`,
+      "Routed impedance-controlled CAN and USB differential pairs and high-current switching paths over a continuous ground plane, selecting parts stocked by the assembly house for PCB assembly (PCBA)",
+      "Wrote embedded C firmware for a CAN driver, UART command interface, and position, velocity, and torque modes on top of ST’s field-oriented control (FOC) SDK",
+      "Tested and debugged CAN communication, control-loop timing, and bus voltage transients with oscilloscopes, and simulated soft-start and reverse-polarity circuits in LTspice before integration",
+      "Won $10,000 from The Garage’s Jumpstart program and landed a first paying customer, now shipping test units",
+    ],
+  },
+  {
+    role: "FPGA and Embedded Systems Engineer",
+    dates: "Jan. 2026 – June 2026",
+    place: "Northwestern University IEEE Student Branch",
+    where: "Evanston, IL",
+    points: [
+      "Won Best Overall among 10+ engineering teams at the annual IEEE design showcase",
+      `Wrote SPI and I2C modules in SystemVerilog on an Artix-7 FPGA and C++ microcontroller firmware to stream mask images for a ${link("maskless-litho-stepper", "maskless lithography system")}, verifying the SPI link on hardware with CRC checks`,
+    ],
+  },
+  {
+    // Not on the PDF
+    role: "Electrical Engineer Intern",
+    dates: "June 2024 – Aug. 2024",
+    place: "MIT Sea Grant Lab",
+    where: "Cambridge, MA",
+    points: [
+      "Developed an underwater optical communication system enabling real-time wireless data transfer between a surface station and an untethered remotely operated vehicle (ROV) over 5+ meters",
+      "Wrote Arduino-based transmitter and receiver software in embedded C to transmit data using LED optics",
+      "Implemented synchronization, packet validation, and error-detection mechanisms to improve communication reliability in scattering and low-visibility underwater environments",
+      "Characterized system performance through controlled tank testing, evaluating signal integrity under varying attenuation and alignment conditions",
+    ],
+  },
+];
+---
+
+<Layout
+  title="Resume | Nathan Wu"
+  description="Experience, skills, and education for Nathan Wu, Electrical Engineering student at Northwestern University."
+>
+  <WiredBoard wire="resume">
+    <div class="about resume">
+      <header class="resume-head">
+        <div>
+          <h1>Resume</h1>
+          <p>
+            <a href="mailto:nathanw7@u.northwestern.edu">nathanw7@u.northwestern.edu</a>
+            <a href="https://linkedin.com/in/nathanw7" target="_blank" rel="noopener noreferrer">linkedin.com/in/nathanw7</a>
+            <span>U.S. Citizen</span>
+          </p>
+        </div>
+        <a class="pdf-link" href="/Nathan_Wu_Resume.pdf" target="_blank">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" /></svg>
+          One-page PDF
+        </a>
+      </header>
+
+      <section>
+        <h2>Education</h2>
+        <div>
+          <div class="job-head">
+            <h3>Northwestern University, Evanston, IL</h3>
+            <span>Expected June 2028</span>
+          </div>
+          <p>Bachelor of Science in Electrical Engineering, GPA: 3.86</p>
+          <p class="coursework">
+            <strong>Relevant Coursework:</strong> Fundamentals of Circuits; Fundamentals of Electronics; Signals and
+            Systems; Communications Systems; Probabilistic Systems; Intro to Computer Engineering; Intro to Computer
+            Systems
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Technical skills</h2>
+        <div>
+          <div class="skill-chips">
+            {skills.map(({ name, list }) => (
+              <div class="skill-chip">
+                <h3>{name}</h3>
+                <ul>{list.map((skill) => <li>{skill}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <p><strong>Certification:</strong> Level 1 High-Power Rocketry</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <ol class="jobs">
+          {jobs.map(({ role, dates, place, where, points }) => (
+            <li>
+              <div class="job-head">
+                <h3>{role}</h3>
+                <span>{dates}</span>
+              </div>
+              <p class="job-place">{place}, {where}</p>
+              {points.length > 0 && <ul>{points.map((point) => <li set:html={point} />)}</ul>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </WiredBoard>
+</Layout>

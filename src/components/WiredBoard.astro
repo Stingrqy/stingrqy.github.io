@@ -1,9 +1,9 @@
 ---
-/* The board behind Projects, About and Contact. Its cable comes from the home page board. */
+/* The board behind Projects, About, Contact and Resume. Its cable comes from the home page board. */
 import Cable from "./Cable.astro";
 
 interface Props {
-  wire: "projects" | "about" | "contact";
+  wire: "projects" | "about" | "contact" | "resume";
 }
 const { wire } = Astro.props;
 ---
@@ -11,7 +11,26 @@ const { wire } = Astro.props;
 <div class="daughter">
   <a class="wire-back" href="/" data-follow>
     <svg viewBox="0 0 110 110" aria-hidden="true">
-      <Cable kind={wire} cx={55} y={88} to={-600} />
+      {wire === "resume" ? (
+        <>
+          {/* The other end of the home page's USB cable, plugged in */}
+          <defs>
+            <linearGradient id="steel">
+              <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
+              <stop offset="0.5" stop-color="#c6c3bd" /><stop offset="0.82" stop-color="#dedbd5" />
+              <stop offset="1" stop-color="#8d8a85" />
+            </linearGradient>
+          </defs>
+          <path class="cable" d="M55 -600V-10" />
+          <rect x="45" y="-22" width="20" height="28" rx="5" class="mold" />
+          <rect x="29" y="56" width="52" height="24" fill="url(#steel)" />
+          <rect x="14" y="0" width="82" height="62" rx="12" class="mold" />
+          <rect x="10" y="68" width="90" height="38" rx="6" fill="url(#steel)" />
+          <path d="M28 98V84M82 98V84" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />
+        </>
+      ) : (
+        <Cable kind={wire} cx={55} y={88} to={-600} />
+      )}
     </svg>
     <span>Back to board</span>
   </a>

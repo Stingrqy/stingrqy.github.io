@@ -4,6 +4,7 @@ const links = [
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/resume", label: "Resume" },
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -18,7 +19,6 @@ const isCurrent = (href: string) =>
       {links.map(({ href, label }) => (
         <li><a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a></li>
       ))}
-      <li><a href="/Nathan_Wu_Resume.pdf" target="_blank">Resume</a></li>
     </ul>
 
     <button id="theme-toggle" type="button">
