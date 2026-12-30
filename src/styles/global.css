@@ -1904,6 +1904,132 @@ img {
   }
 }
 
+/* Image viewer (imageViewer.ts) */
+main figure a[href^="/images/"] {
+  cursor: zoom-in;
+}
+
+.project-photo img,
+.project-content img,
+.parts-image img {
+  border-radius: 8px;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  outline: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer::backdrop {
+  background: none;
+}
+
+.viewer-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 17, 15, 0.4);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.viewer-image {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  margin: auto;
+  background: #fff;
+  cursor: zoom-in;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.viewer.zoomed .viewer-image {
+  cursor: grab;
+}
+
+.viewer.zoomed .viewer-image:active {
+  cursor: grabbing;
+}
+
+.viewer-caption {
+  position: absolute;
+  inset: auto 12px 12px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #1b1a18;
+  color: #f4f2ee;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease);
+}
+
+.viewer-caption:empty,
+.viewer.zoomed .viewer-caption,
+.viewer.closing .viewer-caption {
+  opacity: 0;
+}
+
+.viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(244, 242, 238, 0.3);
+  border-radius: 8px;
+  background: #1b1a18;
+  color: #f4f2ee;
+  cursor: pointer;
+}
+
+.viewer-close:hover {
+  background: #2a2825;
+}
+
+/* The same tag colors as "Back to board" */
+.dark :is(.viewer-close, .viewer-caption) {
+  border: 1px solid var(--part-line);
+  background: var(--part);
+  color: var(--text);
+}
+
+.dark .viewer-close:hover {
+  background: #453e29;
+}
+
+.viewer-close:focus-visible {
+  outline: 2px solid #dd9c55;
+  outline-offset: 2px;
+}
+
+.viewer-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
