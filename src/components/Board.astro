@@ -214,50 +214,37 @@ const stitching = Array.from({ length: 30 * 32 }, (_, i): Point => [20 + (i % 30
     route.slice(1).some((end, i) => distance(point, route[i], end) < half + 8)));
 
 /*
-  The phone board: the same parts on a tall 400 x 1795 grid, two to a row, with
-  the chip at the top. Traces run down both edges and the gap in the middle.
-  A project added to `parts` above needs an entry here too.
+  The phone board, a tall 400 unit wide grid. Below the chip is a slot that shows
+  one project at a time. A demux passes the chip's data to whichever project is
+  showing, picked by two select lines (board.ts). The other projects are only on the Projects page there. To change which ones show, edit
+  this list, which gives the size to draw each part at.
 */
-const PHONE = { width: 400, height: 1795, pitch: 7 };
+const featured: { slug: string; w: number; h: number }[] = [
+  { slug: "flight-computer", w: 240, h: 236 },
+  { slug: "motor-controller", w: 290, h: 226 },
+  { slug: "maskless-litho-stepper", w: 226, h: 226 },
+];
+const PHONE = { width: 400, height: 1181, pitch: 7 };
 const phoneChip = { x: 52, y: 96, w: 296, h: 350 };
+const demux = { x: 136, y: 506, w: 128, h: 46 };
+const slot = { x: 28, y: 636, w: 344, h: 376 };
+const demuxLines = featured.map((_, i): { route: Point[] } => {
+  const side = i - (featured.length - 1) / 2;
+  const [from, to] = [200 + side * 38, 200 + side * 91];
+  const bottom = demux.y + demux.h;
+  return { route: side === 0
+    ? [[200, bottom], [200, slot.y]]
+    : [[from, bottom], [from, bottom + 14], [to, bottom + 14 + Math.abs(to - from)], [to, slot.y]] };
+});
 
-const phoneParts: Record<string, Pick<Part, "x" | "y" | "w" | "h" | "net">> = {
-  "flight-computer": {
-    x: 36, y: 512, w: 140, h: 137,
-    net: { route: [[109, 450], [109, 535]], lines: 4 },
-  },
-  "motor-controller": {
-    x: 218, y: 524, w: 146, h: 114,
-    net: { route: [[291, 450], [291, 550]], lines: 4 },
-  },
-  "rover-electronics": {
-    x: 58, y: 772, w: 284, h: 177,
-    net: { route: [[207, 450], [207, 820]], lines: 2 },
-  },
-  "ground-station-radio": {
-    x: 36, y: 1060, w: 144, h: 96,
-    net: { route: [[48, 229], [38, 229], [26, 241], [26, 1108], [38, 1120], [88, 1120]], lines: 2 },
-  },
-  "ground-station-data-vis": {
-    x: 220, y: 1062, w: 144, h: 90,
-    net: { route: [[352, 229], [362, 229], [374, 241], [374, 1095], [362, 1107], [340, 1107]], lines: 2 },
-  },
-  "treestump-mailbox": {
-    x: 36, y: 1285, w: 144, h: 144,
-    net: { route: [[48, 180], [24, 180], [12, 192], [12, 1345], [24, 1357], [50, 1357]], lines: 2 },
-  },
-  "maskless-litho-stepper": {
-    x: 224, y: 1287, w: 140, h: 140,
-    net: { route: [[352, 180], [376, 180], [388, 192], [388, 1345], [376, 1357], [350, 1357]], lines: 2 },
-  },
-  "stm-led-stand": {
-    x: 72, y: 1550, w: 256, h: 166,
-    net: {
-      route: [[186, 450], [186, 721], [172, 735], [56, 735], [42, 749], [42, 1012], [56, 1026], [186, 1026], [200, 1040], [200, 1575]],
-      lines: 2,
-    },
-  },
-};
+// Three neighboring pins: data into the short side, and two select lines that split
+// off into the slanted one
+const dataLine = trace([[196.5, 450], [196.5, demux.y]], 0);
+const selectLines = bus([[207, 450], [207, 466], [247, 506], [247, 536]], 2, PHONE.pitch);
+
+const inOrder = (slug: string) => featured.findIndex((project) => project.slug === slug);
+const reel = projects.filter(({ slug }) => inOrder(slug) >= 0).sort((a, b) => inOrder(a.slug) - inOrder(b.slug));
+const others = projects.filter(({ slug }) => inOrder(slug) < 0);
 
 /* Pins and capacitors on each side, measured from the middle of that side */
 const phoneSides = [
@@ -267,16 +254,11 @@ const phoneSides = [
   { at: [52, 271], angle: 180, pins: 46, caps: [140] },
 ];
 
-const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i % 15) * 25, 25 + Math.floor(i / 15) * 25])
-  .filter(([px, py]) => ![
-    [0, 0, 400, 500],
-    ...Object.values(phoneParts).map(({ x, y, w, h }) => [x - 14, y - 10, w + 28, h + 88]),
-  ].some(([x, y, w, h]) => px > x && px < x + w && py > y && py < y + h))
-  .filter((point) => !Object.values(phoneParts).some(({ net: { route } }) =>
-    route.slice(1).some((end, i) => distance(point, route[i], end) < PHONE.pitch + 6)));
+const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i % 15) * 25, 25 + Math.floor(i / 15) * 25])
+  .filter(([x, y]) => y > 500 && (y < slot.y - 10 ? x < 85 || x > 315 : x < slot.x - 8 || x > slot.x + slot.w + 8));
 ---
 
-<section class="board" id="board" aria-label="Projects, shown as parts on a circuit board">
+<section class="board" id="board" data-slide="0" aria-label="Projects, shown as parts on a circuit board">
   <div class="pcb" aria-hidden="true"></div>
 
   <svg class="copper copper-wide" viewBox="0 0 1200 1680" aria-hidden="true">
@@ -335,16 +317,20 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
       <g><circle cx={x} cy={y} r="12" class="pad" /><circle cx={x} cy={y} r="7" class="hole" /></g>
     ))}
 
-    {projects.map(({ slug }) => {
-      const { route, lines } = phoneParts[slug].net;
-      const paths = bus(route, lines, PHONE.pitch);
-      return (
-        <g class="net" data-net={slug}>
-          {paths.map((d) => <path d={d} pathLength="1" class="trace" />)}
-          {paths.map((d, i) => <path d={d} pathLength="1" class="pulse" style={`animation-delay:${i * 70}ms`} />)}
-        </g>
-      );
-    })}
+    <rect x={slot.x} y={slot.y} width={slot.w} height={slot.h} rx="12" class="slot" />
+    <g class="demux-in">
+      {[dataLine, ...selectLines].map((d, i) => (
+        <><path d={d} class={i ? "trace select" : "trace"} /><path d={d} pathLength="1" class="pulse" /></>
+      ))}
+    </g>
+    {demuxLines.map(({ route }, i) => (
+      <g class="demux-line" data-line={i}>
+        <path d={trace(route, 0)} class="trace" />
+        <path d={trace(route, 0)} pathLength="1" class="pulse" />
+        <rect x={route.at(-1)![0] - 2.25} y={slot.y - 7} width="4.5" height="14" rx="1" class="pad" />
+      </g>
+    ))}
+    <path d={`M${demux.x + 34} ${demux.y}H${demux.x + demux.w - 34}L${demux.x + demux.w} ${demux.y + demux.h}H${demux.x}Z`} class="ic" />
 
     {phoneSides.map(({ at, angle, pins, caps }) => (
       <g transform={`translate(${at.join(" ")}) rotate(${angle})`}>
@@ -369,7 +355,8 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
   </svg>
 
   <p class="silk board-hint">
-    Each part on this board is a project! <span class="for-mouse">Click</span><span class="for-touch">Tap</span> any one to see it in more detail.
+    <span class="for-wide">Each part on this board is a project!</span><span class="for-phone">A few of my favorite projects!</span>
+    <span class="for-mouse">Click</span><span class="for-touch">Tap</span> any one to see it in more detail.
   </p>
 
   <div class="chip" style={`--px:${phoneChip.x};--py:${phoneChip.y};--pw:${phoneChip.w};--ph:${phoneChip.h}`}>
@@ -382,69 +369,83 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
     </p>
   </div>
 
-  {projects.map(({ slug }) => {
-    const { label, note, x, y, w, h, art, image } = parts[slug];
-    const phone = phoneParts[slug];
-    return (
-      <a
-        href={`/projects/${slug}`}
-        class={`part part-${art}`}
-        data-part={slug}
-        style={`--x:${x};--y:${y};--w:${w};--h:${h};--px:${phone.x};--py:${phone.y};--pw:${phone.w};--ph:${phone.h}`}
-      >
-        <span class="art">
-          {art === "photo" && <img src={image} alt="" />}
+  {[reel, others].map((group) => {
+    const drawn = group.map(({ slug }) => {
+      const { label, note, x, y, w, h, art, image } = parts[slug];
+      const phone = featured.find((project) => project.slug === slug);
+      return (
+        <a
+          href={`/projects/${slug}`}
+          class={`part part-${art}`}
+          data-part={slug}
+          style={`--x:${x};--y:${y};--w:${w};--h:${h}${phone ? `;--pw:${phone.w};--ph:${phone.h}` : ""}`}
+        >
+          <span class="art">
+            {art === "photo" && <img src={image} alt="" />}
 
-          {art === "leds" && (
-            <>
-              <img src={image} alt="" />
-              {[14, 26.2, 38.4, 50.7, 63.1, 75.3, 87.6].map((left, i) => (
-                <i class="led" style={`left:${left}%;--i:${i}`} />
-              ))}
-            </>
-          )}
+            {art === "leds" && (
+              <>
+                <img src={image} alt="" />
+                {[14, 26.2, 38.4, 50.7, 63.1, 75.3, 87.6].map((left, i) => (
+                  <i class="led" style={`left:${left}%;--i:${i}`} />
+                ))}
+              </>
+            )}
 
-          {art === "screen" && (
-            <span class="glass">
-              {/* Shows the whole flight at rest, and flies it when pointed at (board.ts) */}
-              <svg viewBox="0 0 240 140" aria-hidden="true">
-                <text x="6" y="34" class="big"><tspan data-read="altitude">{resting.altitude}</tspan><tspan dx="5" class="unit">ft</tspan></text>
-                <text x="234" y="20" class="state" data-read="state">{resting.state}</text>
-                <text x="234" y="40" class="speed" data-read="velocity">{resting.velocity}</text>
-                <path d="M6 60H234M6 84H234M6 108H234M6 132H234" class="rule" />
-                <polyline points={plot.join(" ")} class="flown" />
-                <circle cx={plot[top][0]} cy={plot[top][1]} r="5" class="rocket" />
+            {art === "screen" && (
+              <span class="glass">
+                {/* Shows the whole flight at rest, and flies it when pointed at (board.ts) */}
+                <svg viewBox="0 0 240 140" aria-hidden="true">
+                  <text x="6" y="34" class="big"><tspan data-read="altitude">{resting.altitude}</tspan><tspan dx="5" class="unit">ft</tspan></text>
+                  <text x="234" y="20" class="state" data-read="state">{resting.state}</text>
+                  <text x="234" y="40" class="speed" data-read="velocity">{resting.velocity}</text>
+                  <path d="M6 60H234M6 84H234M6 108H234M6 132H234" class="rule" />
+                  <polyline points={plot.join(" ")} class="flown" />
+                  <circle cx={plot[top][0]} cy={plot[top][1]} r="5" class="rocket" />
+                </svg>
+              </span>
+            )}
+
+            {art === "die" && (
+              <>
+                <span class="die"><img src={image} alt="" /></span>
+                {/* Exposed one square at a time, back and forth like the stage moves */}
+                <span class="fields">{[0, 1, 2, 5, 4, 3, 6, 7, 8].map((step) => <i style={`--step:${step}`} />)}</span>
+              </>
+            )}
+
+            {art === "bell" && <img src={image} alt="" />}
+
+            {art === "radio" && (
+              <svg viewBox="0 0 240 160" aria-hidden="true">
+                <path class="antenna" d="M96 34H76V14H60V54H44V14H28V54H12V14" />
+                <rect x="96" y="6" width="138" height="148" rx="6" class="can" />
+                <rect x="104" y="14" width="122" height="132" rx="3" class="can-lip" />
+                {[120, 142, 164, 186, 208].flatMap((cx) => [28, 132].map((cy) => <circle cx={cx} cy={cy} r="3" class="can-hole" />))}
+                <text x="165" y="78" class="etched">SX1276</text>
+                <text x="165" y="98" class="etched small">LoRa</text>
+                {[83.5, 94.5, 105.5, 116.5].map((cy) => <rect x="80" y={cy - 3.5} width="18" height="7" class="pad" />)}
+                <path class="wave" d="M30 2a20 20 0 0 1 28 0M20 -9a34 34 0 0 1 48 0" />
               </svg>
-            </span>
-          )}
-
-          {art === "die" && (
-            <>
-              <span class="die"><img src={image} alt="" /></span>
-              {/* Exposed one square at a time, back and forth like the stage moves */}
-              <span class="fields">{[0, 1, 2, 5, 4, 3, 6, 7, 8].map((step) => <i style={`--step:${step}`} />)}</span>
-            </>
-          )}
-
-          {art === "bell" && <img src={image} alt="" />}
-
-          {art === "radio" && (
-            <svg viewBox="0 0 240 160" aria-hidden="true">
-              <path class="antenna" d="M96 34H76V14H60V54H44V14H28V54H12V14" />
-              <rect x="96" y="6" width="138" height="148" rx="6" class="can" />
-              <rect x="104" y="14" width="122" height="132" rx="3" class="can-lip" />
-              {[120, 142, 164, 186, 208].flatMap((cx) => [28, 132].map((cy) => <circle cx={cx} cy={cy} r="3" class="can-hole" />))}
-              <text x="165" y="78" class="etched">SX1276</text>
-              <text x="165" y="98" class="etched small">LoRa</text>
-              {[83.5, 94.5, 105.5, 116.5].map((cy) => <rect x="80" y={cy - 3.5} width="18" height="7" class="pad" />)}
-              <path class="wave" d="M30 2a20 20 0 0 1 28 0M20 -9a34 34 0 0 1 48 0" />
-            </svg>
-          )}
-        </span>
-        <span class="silk part-label"><strong>{label}</strong><span>{note}</span></span>
-      </a>
-    );
+            )}
+          </span>
+          <span class="silk part-label"><strong>{label}</strong><span>{note}</span></span>
+        </a>
+      );
+    });
+    /* On phones the reel scrolls sideways. On the big board it has no box of its own. */
+    return group === reel ? (
+      <div class="reel" style={`--sx:${slot.x};--sy:${slot.y};--sw:${slot.w};--sh:${slot.h}`}>{drawn}</div>
+    ) : drawn;
   })}
+
+  <div class="reel-nav" style={`--sy:${slot.y + slot.h}`}>
+    <button type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <span class="dots" aria-hidden="true">{reel.map((_, i) => <i class={i === 0 ? "on" : undefined} />)}</span>
+    <button type="button" data-step="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+
+  <a class="all-projects" href="/projects/" data-follow>View all {projects.length} projects</a>
 
   <nav class="leads" aria-label="More pages">
     {leads.map(({ name, label, x }) => (

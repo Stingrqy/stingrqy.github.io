@@ -4,7 +4,7 @@
   the cable stays in one piece, and then the next page takes this one's place
   without a reload, which would show as a blink.
 */
-import { watchChip, watchParts } from "./board";
+import { restoreSlides, watchChip, watchParts } from "./board";
 
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -66,6 +66,7 @@ async function layOut(url: string) {
   layer.querySelectorAll(".lit").forEach((part) => part.classList.remove("lit"));
   document.body.append(layer);
   watchChip(layer);
+  restoreSlides(layer);
   const images = [...layer.querySelectorAll("img")].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(images), wait(500)]);
   return { layer, title };
@@ -104,6 +105,7 @@ function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean
   current = pathOf(url);
 
   layer.remove();
+  if (goingHome) restoreSlides(document);
   animations.forEach((animation) => animation.cancel());
   animations = [];
   root.classList.add("followed");

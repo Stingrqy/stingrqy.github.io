@@ -374,8 +374,29 @@ img {
 }
 
 .copper-phone,
-.for-touch {
+.for-touch,
+.for-phone,
+.reel-nav,
+.all-projects {
   display: none;
+}
+
+.reel {
+  display: contents;
+}
+
+/* The demux on the phone board: the line it is switched to stays lit, and the two
+   select lines show that project's number in binary */
+:is([data-slide="0"] [data-line="0"], [data-slide="1"] [data-line="1"], [data-slide="2"] [data-line="2"]).demux-line,
+[data-slide="1"] .select:nth-of-type(3),
+[data-slide="2"] .select:nth-of-type(5) {
+  --trace: var(--trace-on);
+}
+
+.slot {
+  fill: none;
+  stroke: var(--trace);
+  stroke-width: 1.5;
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -1802,7 +1823,7 @@ img {
   min-height: 480px;
 }
 
-/* Below this width the board is a tall one, 400 units wide (`phoneParts` in Board.astro) */
+/* Below this width the board is a tall one, 400 units wide (`featured` in Board.astro) */
 @media (max-width: 900px) {
   .board {
     max-width: 600px;
@@ -1845,11 +1866,124 @@ img {
     line-height: 1.35;
   }
 
-  .chip,
-  .part {
+  .chip {
     top: calc(var(--u) * var(--py));
     left: calc(var(--u) * var(--px));
     width: calc(var(--u) * var(--pw));
+  }
+
+  .board > .part,
+  .for-wide {
+    display: none;
+  }
+
+  .for-phone {
+    display: inline;
+  }
+
+  .reel {
+    position: absolute;
+    top: calc(var(--u) * var(--sy));
+    left: calc(var(--u) * var(--sx));
+    display: flex;
+    width: calc(var(--u) * var(--sw));
+    height: calc(var(--u) * var(--sh));
+    overflow: auto hidden;
+    border-radius: calc(var(--u) * 12);
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .reel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reel .part {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .reel .art {
+    width: calc(var(--u) * var(--pw));
+  }
+
+  .reel-nav {
+    position: absolute;
+    top: calc(var(--u) * (var(--sy) + 12));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transform: translateX(-50%);
+  }
+
+  .reel-nav button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--pad);
+    border-radius: 8px;
+    background: var(--mask);
+    color: var(--silk);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .reel-nav button:active {
+    background: var(--trace);
+  }
+
+  .reel-nav svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Vias: the one for the project in the slot is filled in */
+  .dots i {
+    width: 12px;
+    height: 12px;
+    border: 3px solid var(--pad);
+    border-radius: 50%;
+    transition: background 200ms var(--ease), border-color 200ms var(--ease);
+  }
+
+  .dots .on {
+    border-color: var(--trace-on);
+    background: var(--trace-on);
+  }
+
+  .all-projects {
+    position: absolute;
+    top: calc(var(--u) * 1106);
+    left: 50%;
+    display: block;
+    padding: 9px 20px;
+    border: 1.5px solid var(--trace-on);
+    border-radius: 8px;
+    color: var(--silk);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transform: translateX(-50%);
   }
 
   .chip {
@@ -1880,15 +2014,6 @@ img {
 
   .art {
     height: calc(var(--u) * var(--ph));
-  }
-
-  .part-label {
-    margin-inline: calc(var(--u) * -8);
-  }
-
-  /* Room for the longest name to fit on two lines */
-  .part[data-part="maskless-litho-stepper"] .part-label {
-    margin-inline: calc(var(--u) * -24);
   }
 
   .part-label strong {
@@ -2299,6 +2424,19 @@ main figure a[href^="/images/"] {
 
 /* The smallest phones, where the board's text would otherwise outgrow its space */
 @media (max-width: 345px) {
+  /* The four cables share the width instead of running off the edge */
+  .leads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: 0;
+  }
+
+  .lead,
+  .leads > .usb { width: 100%; }
+
+  .lead svg { margin-left: calc(50% - 38.5px); }
+  .leads > .usb svg { margin-left: calc(50% - 33.7px); }
+  .lead-label strong { font-size: 0.75rem; }
+
   .nav-links {
     justify-content: space-between;
     gap: 8px;
@@ -2340,18 +2478,6 @@ main figure a[href^="/images/"] {
   .part-label span { font-size: calc(var(--u) * 13); }
 
   .nav-links { flex-wrap: wrap; }
-
-  .leads {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-inline: 0;
-  }
-
-  .lead,
-  .leads > .usb { width: 100%; }
-
-  .lead svg { margin-left: calc(50% - 38.5px); }
-  .leads > .usb svg { margin-left: calc(50% - 33.7px); }
-  .lead-label strong { font-size: 0.75rem; }
 }
 
 /* Keeps the mailbox's note on one line, clear of the Projects cable below it */

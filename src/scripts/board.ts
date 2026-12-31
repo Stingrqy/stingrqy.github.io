@@ -112,22 +112,106 @@ function fly(part: Element) {
   if (screen?.matches(ACTIVE)) fly(screen);
 }));
 
-/* Touch screens can't hover, so parts light up as they reach the middle of the
-   screen. Called again when following a cable brings the board back. */
+/* The phone board's reel: arrows or a swipe go from one project to the next. The
+   chip sends data to the demux, which switches to that project's line. */
+const SEND_MS = 280;
+const heading = new WeakMap<Element, number>(); // where the arrows are taking a reel
+const switching = new WeakMap<Element, number>();
+
+const slides = (reel: Element) => [...reel.querySelectorAll<HTMLElement>(".part")];
+const shown = (reel: Element) => Math.round(reel.scrollLeft / reel.clientWidth) || 0;
+
+function send(scope: Element, lines: string, delay = 0) {
+  scope.querySelectorAll(`${lines} .pulse`).forEach((pulse) => pulse.animate([
+    { opacity: 1, strokeDasharray: "0.35 1.5", strokeDashoffset: 0.35 },
+    { opacity: 1, strokeDasharray: "0.35 1.5", strokeDashoffset: -1 },
+  ], { duration: SEND_MS, delay }));
+}
+
+/* Runs the data through the demux, and calls `then` once it has switched */
+function switchTo(reel: Element, to: number, then?: () => void) {
+  const board = reel.closest<HTMLElement>(".board")!;
+  clearTimeout(switching.get(board));
+  const change = () => {
+    board.dataset.slide = `${to}`;
+    board.querySelectorAll(".dots i").forEach((dot, i) => dot.classList.toggle("on", i === to));
+    // Keeps the keyboard out of the slides that are out of view
+    slides(reel).forEach((slide, i) => slide.toggleAttribute("inert", reel.clientWidth > 0 && i !== to));
+    then?.();
+  };
+  if (calm.matches || (board.dataset.slide === `${to}` && !then)) return change();
+  send(board, ".demux-in");
+  send(board, `.demux-line[data-line="${to}"]`, SEND_MS);
+  switching.set(board, window.setTimeout(change, SEND_MS));
+}
+
+document.addEventListener("click", (event) => {
+  const arrow = (event.target as Element).closest<HTMLElement>(".reel-nav button");
+  if (!arrow) return;
+  const reel = arrow.closest(".board")!.querySelector(".reel")!;
+  const count = slides(reel).length;
+  const to = ((heading.get(reel) ?? shown(reel)) + Number(arrow.dataset.step) + count) % count;
+  heading.set(reel, to);
+  switchTo(reel, to, () => {
+    reel.scrollTo({ left: to * reel.clientWidth, behavior: calm.matches ? "instant" : "smooth" });
+  });
+});
+
+// A finger on the reel takes over from the arrows
+document.addEventListener("touchstart", (event) => {
+  const reel = (event.target as Element).closest(".reel");
+  if (reel) heading.delete(reel);
+}, { passive: true });
+
+// Scrolling doesn't bubble, so listen on the way down
+document.addEventListener("scroll", ({ target: reel }) => {
+  if (!(reel instanceof Element) || !reel.matches(".reel")) return;
+  const to = heading.get(reel);
+  if (to === undefined) {
+    const at = shown(reel);
+    if (reel.closest<HTMLElement>(".board")!.dataset.slide !== `${at}`) switchTo(reel, at);
+  } else if (Math.abs(reel.scrollLeft - to * reel.clientWidth) < 2) {
+    heading.delete(reel);
+  }
+}, { capture: true, passive: true });
+
+/* Puts reels back on the project they were showing. They lose their scroll position
+   when the window changes size or the board is taken off the page. */
+export function restoreSlides(scope: ParentNode) {
+  scope.querySelectorAll<HTMLElement>(".reel").forEach((reel) => {
+    const at = Number(reel.closest<HTMLElement>(".board")!.dataset.slide);
+    heading.delete(reel);
+    reel.scrollTo({ left: at * reel.clientWidth, behavior: "instant" });
+    switchTo(reel, at);
+  });
+}
+const markSlides = () => restoreSlides(document.querySelector("body > main")!);
+addEventListener("resize", markSlides);
+
+/* On the phone board, the project in the slot lights up once most of it is on
+   screen. The big board uses hover instead, except on touch screens, where parts
+   light up as they reach the middle. Called again when following a cable brings
+   the board back. */
+const phoneBoard = matchMedia("(max-width: 900px)");
 const touch = matchMedia("(hover: none) and (pointer: coarse)");
 let watcher: IntersectionObserver | undefined;
 
 export function watchParts() {
+  markSlides();
   watcher?.disconnect();
-  if (!touch.matches || calm.matches) return;
+  document.querySelectorAll("body > main .part.lit").forEach((part) => part.classList.remove("lit"));
+  if (calm.matches || !(phoneBoard.matches || touch.matches)) return;
+  const enough = phoneBoard.matches ? 0.7 : 0;
   watcher = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
+    entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
       const part = target.parentElement!;
-      part.classList.toggle("lit", isIntersecting);
-      if (isIntersecting && part.matches(".part-screen")) fly(part);
+      const lit = isIntersecting && intersectionRatio >= enough;
+      part.classList.toggle("lit", lit);
+      if (lit && part.matches(".part-screen")) fly(part);
     });
-  }, { rootMargin: "-42% 0px -42% 0px" });
+  }, phoneBoard.matches ? { threshold: [0, enough] } : { rootMargin: "-42% 0px -42% 0px" });
   document.querySelectorAll("body > main .part .art").forEach((art) => watcher!.observe(art));
 }
 
 watchParts();
+[phoneBoard, touch].forEach((query) => query.addEventListener("change", watchParts));
