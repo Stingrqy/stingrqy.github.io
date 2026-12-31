@@ -14,7 +14,7 @@ importance: 6
 
 ## Overview
 
-This is the Python dashboard our team uses to watch the rocket's data live. It decodes 16 flight metrics from each frame, plots them, shows which sensors are connected, and logs everything to CSV. The data comes from the [ground station radio](/projects/ground-station-radio). The flight playing on the home page is made-up sample data.
+This is the Python dashboard our team uses to watch the rocket's data live. It decodes 16 flight metrics from each frame, plots them, shows which sensors are connected, and logs everything to CSV. The data comes from the [LoRa telemetry link](/projects/ground-station-radio). The flight playing on the home page is made-up sample data.
 
 <ol class="chain">
 <li><strong>Sensors</strong><span>On the payload</span></li>

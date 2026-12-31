@@ -1,6 +1,6 @@
 ---
-title: "Ground Station Radio"
-description: "LoRa telemetry link between the payload and ground station of a 10,000 ft competition rocket, using a Raspberry Pi 5 and an SX1276"
+title: "LoRa Telemetry Link"
+description: "Radio software for both ends of a 10,000 ft competition rocket's live telemetry, on a Raspberry Pi 5 and an STM32"
 image: "/images/radio/groundTestRssi.svg"
 preview: "/images/payload/payload2026.webp"
 photo:

@@ -14,9 +14,18 @@ importance: 1
 
 ## Overview
 
-This board reads the rocket's sensors, logs them, and runs the navigation software that will eventually control the fins. I owned the board from schematic and layout through bring-up and sensor firmware. Our guidance, navigation, and control (GNC) team owns the navigation and control code that runs on it.
+This is the flight computer for our rocketry team's competition rocket. We call the first version Ned, for north east down. It reads the sensors, runs our navigation code, and logs everything to an SD card. I own the board, from schematic and layout to bring-up and sensor firmware, and our guidance, navigation, and control (GNC) team owns the navigation and control code.
 
-I finished the design in 2 weeks and bring-up in 1 week, and it flew in November 2026.
+The end goal is something as capable as a TeleMega, but modular enough to take hats and other add-ons for future projects.
+
+Ned had six requirements:
+
+1. Run autocoded Simulink navigation with an extended Kalman filter, and control active aero at 100 Hz
+2. Have an IMU, magnetometer, barometer, GNSS, and some way to log data
+3. Be the main "brains" of our [rover](/projects/rover-electronics) and its other four boards
+4. Survive up to 16 g, based on OpenRocket
+5. Survive up to 80 °C, since competition is in Midland, Texas in the summer
+6. Have no single point of failure that takes down the whole system, which we learned from last year
 
 <div class="gallery drawings">
 <figure>
@@ -41,43 +50,49 @@ I finished the design in 2 weeks and bring-up in 1 week, and it flew in November
 
 ## Specs
 
-The board is designed around two motion sensors and two barometers. The BMI088 and BMP581 were out of stock, so the first board flew with one of each: the LSM6DSO32X and the BMP585. The second board is meant to carry all four.
-
-| Item | Choice |
+| Item | Part |
 |---|---|
-| Microcontroller | **STM32H7, dual core**<br>Leaves room for a heavier navigation filter |
-| Motion sensors | **BMI088 and LSM6DSO32X**<br>Two vendors, so one flaw can't take out both |
-| Barometers | **BMP581 and BMP585**<br>Placed apart on the board |
-| GNSS | **u-blox MAX-M10S over UART**<br>Mainly for recovery after burnout |
-| Magnetometer | **MMC5983MA, second board only**<br>Low noise, placed away from servo currents |
-| Storage | **microSD in a latching socket**<br>Easy to read and debug on a first flight |
-| Power | **TPS62132 buck converter to 3.3 V**<br>Runs from USB or the servo battery |
-| Communication | **CAN FD, with parts reused from my [motor controller](/projects/motor-controller)**<br>Already tested and working |
+| Microcontroller | STM32H7, dual core |
+| IMUs | BMI088, LSM6DSO32X |
+| Barometers | BMP581, BMP585 |
+| GNSS | u-blox MAX-M10S |
+| Magnetometer | MMC5983MA, second board only |
+| Storage | microSD |
+| Power | TPS62132 buck to 3.3 V, from USB or the servo battery |
+| Communication | CAN FD |
 
-## Flight results
+The BMI088 and BMP581 were out of stock, so the first board flew with just the LSM6DSO32X and BMP585.
 
-- The board logged sensor data at 100 Hz on its November 2026 flight.
-- It flew with one motion sensor and one barometer, so the redundant pair has not flown yet.
-- All the code ran on one core with a simple complementary filter. Splitting work across both cores, a Kalman filter, and active fin control are planned.
+## Design
 
-## What went wrong
+We wanted some redundancy, so we went with two IMUs and two barometers. This way we could fall back on a more robust but less accurate sensor if one failed, or catch one that starts giving false readings. We thought about three so they could vote, but every sensor is another part to debug, and I wanted a board ready before school started.
 
-**The microcontroller stopped connecting after I flashed it.** The firmware's power supply setting didn't match how the board was wired. Regenerating the project code also kept resetting it. I had tied BOOT0 straight to ground, so there was no easy way to recover the chip. I had to lift the pin and pull it high to reconnect.
+All the GNSS modules we found were only rated for 4 g, so we went with the one on the TeleMega, since it's proven to work on rockets.
 
-Doing that repeatedly broke the pin, so I replaced the microcontroller before launch. The second board has BOOT and reset buttons.
+I kept the high current and power sections away from the sensors. I also broke out SPI, I2C, and servo PWM, in case part of the board was buggy and we had to quickly solder on a substitute.
 
-## Second board
+## Problems
 
-We decided on the additions as a team, and I put Christian Bunge in charge of them while I reviewed the work. Christian did a great job adding:
+The STM32H7's power config would reset every time I regenerated the project, and I had tied BOOT0 straight to ground. If I forgot to manually change the 3 places it regenerated, I would brick the board, and had to desolder the pin and tie it high to reflash with a correct config. Eventually the pin broke, and I replaced the microcontroller the day before launch.
 
-- A magnetometer
-- MOSFETs to drive the status LED and buzzer
-- A DIP switch for changing settings without reflashing
+I also wasn't clear with our GNC lead on what sensors we needed. They thought an IMU always meant 9-axis and I was thinking 6-axis, so the first board didn't have a magnetometer.
 
-The second board is also the avionics board in our [rover's five-board stack](/projects/rover-electronics).
+## Results
+
+Ned flew in November 2026 and logged data from the IMU, barometer, GNSS, and thermocouples at 100 Hz, plus the navigation outputs. Navigation ran a complementary filter. The Kalman filter, active aero, and redundant sensors haven't flown yet.
+
+Top acceleration was around 15 to 16 g. We had the IMU set to ±16 g, so that was really close to the cap, and we might go to ±32 g in the future.
+
+GNSS dropped out and didn't regain lock until much later. We emailed the person who made the TeleMega, and they said they just set theirs to high dynamic mode, so we're doing the same and flying another test.
 
 ## Next steps
 
-- Bring up the second board with both motion sensors and both barometers
-- Put each sensor pair on separate SPI buses, so one bus failure can't take out all four
-- Run navigation on one core, and logging and communication on the other
+We ordered the second version in December 2026. It adds a magnetometer, a BOOT button, DIP switches so we can change settings without reflashing, an onboard LED and buzzer for debugging, and screw terminals for the servos. The pull pin switch is now on the buck's enable pin instead of between the battery and the board, so a lot less current runs through the switch.
+
+Christian Bunge did the magnetometer, DIP switches, LED, and buzzer, and did a great job. I reviewed the work.
+
+In the future, I want to put the IMUs and barometers on separate SPI buses, since they all share one right now.
+
+## Code
+
+The firmware is on [GitHub](https://github.com/NUSTARS/2027AvionicsBoard).

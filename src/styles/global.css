@@ -622,7 +622,7 @@ img {
   40%, 80% { transform: translateY(-6px) rotate(5deg); }
 }
 
-/* Ground station radio: a shielded module with a printed antenna */
+/* LoRa telemetry link: a shielded module with a printed antenna */
 .antenna {
   fill: none;
   stroke: var(--pad);
