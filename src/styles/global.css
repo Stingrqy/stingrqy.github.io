@@ -511,16 +511,36 @@ img {
 .glass {
   display: block;
   height: 100%;
-  padding: 3%;
+  padding: 2%;
   border-radius: 3px;
   background: #0c0c0c;
 }
 
-.glass img {
+.glass svg {
+  display: block;
   width: 100%;
   height: 100%;
-  background: #fff;
-  object-fit: cover;
+}
+
+.glass text {
+  fill: #f4f2ee;
+  font: 500 17px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.glass .big { font-size: 38px; font-weight: 600; }
+.glass .unit { font-size: 18px; font-weight: 500; }
+.glass .state { fill: #f2a854; font-weight: 600; text-anchor: end; }
+.glass .speed { text-anchor: end; }
+.rule { stroke: rgba(244, 242, 238, 0.14); }
+.rocket { fill: #fff3dc; }
+
+.flown {
+  fill: none;
+  stroke: #f2a854;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Lithography stepper: a bare die, wire bonded in its package */
@@ -554,6 +574,30 @@ img {
   position: absolute;
   inset: 11%;
   background: linear-gradient(120deg, rgba(110, 80, 220, 0.4), rgba(40, 170, 160, 0.28) 45%, rgba(230, 140, 60, 0.4));
+}
+
+/* Squares waiting for their turn under the UV light */
+.fields {
+  position: absolute;
+  z-index: 1;
+  inset: 11%;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+}
+
+.fields i {
+  background: #1d1530;
+  opacity: 0;
+}
+
+.part-die:is(:hover, :focus-visible, .lit) .fields i {
+  animation: expose 220ms calc(100ms + var(--step) * 85ms) ease-out backwards;
+}
+
+@keyframes expose {
+  0% { background: #1d1530; opacity: 1; }
+  12%, 45% { background: #a884ff; box-shadow: 0 0 14px 3px #8a5cff; opacity: 0.9; }
+  100% { background: #a884ff; opacity: 0; }
 }
 
 /* Tree stump mailbox: a round sounder with the bell inside */

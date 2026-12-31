@@ -1,3 +1,5 @@
+import { flight, plot, readout, top } from "./flight";
+
 /* The home page circuit board. Listens on the document, because following a
    cable can bring the board in without a page load (followCable.ts). */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -68,6 +70,48 @@ document.addEventListener("pointerover", (event) => {
   document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: part.href }));
 });
 
+/* The telemetry screen replays its flight for as long as it is pointed at */
+const ACTIVE = ":is(:hover, :focus-visible, .lit)";
+const FLIGHT_MS = 2800;
+const HOLD_MS = 1000;
+const flying = new WeakSet<Element>();
+
+function fly(part: Element) {
+  if (calm.matches || flying.has(part)) return;
+  flying.add(part);
+
+  const line = part.querySelector(".flown")!;
+  const rocket = part.querySelector(".rocket")!;
+  const show = (at: number, flown: number) => {
+    line.setAttribute("points", plot.slice(0, flown + 1).join(" "));
+    rocket.setAttribute("cx", `${plot[at][0]}`);
+    rocket.setAttribute("cy", `${plot[at][1]}`);
+    Object.entries(readout(flight[at])).forEach(([name, value]) => {
+      part.querySelector(`[data-read="${name}"]`)!.textContent = value;
+    });
+  };
+
+  let start: number | undefined;
+  const frame = (now: number) => {
+    if (!part.isConnected || !part.matches(ACTIVE)) {
+      flying.delete(part);
+      show(top, plot.length - 1);
+      return;
+    }
+    start ??= now;
+    const at = Math.min(1, ((now - start) % (FLIGHT_MS + HOLD_MS)) / FLIGHT_MS);
+    const i = Math.round(at * (plot.length - 1));
+    show(i, i);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+["pointerover", "focusin"].forEach((type) => document.addEventListener(type, (event) => {
+  const screen = (event.target as Element).closest(".part-screen");
+  if (screen?.matches(ACTIVE)) fly(screen);
+}));
+
 /* Touch screens can't hover, so parts light up as they reach the middle of the
    screen. Called again when following a cable brings the board back. */
 const touch = matchMedia("(hover: none) and (pointer: coarse)");
@@ -77,7 +121,11 @@ export function watchParts() {
   watcher?.disconnect();
   if (!touch.matches || calm.matches) return;
   watcher = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => target.parentElement!.classList.toggle("lit", isIntersecting));
+    entries.forEach(({ target, isIntersecting }) => {
+      const part = target.parentElement!;
+      part.classList.toggle("lit", isIntersecting);
+      if (isIntersecting && part.matches(".part-screen")) fly(part);
+    });
   }, { rootMargin: "-42% 0px -42% 0px" });
   document.querySelectorAll("body > main .part .art").forEach((art) => watcher!.observe(art));
 }

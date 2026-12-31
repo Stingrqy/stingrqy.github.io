@@ -11,6 +11,7 @@ import { getCollection } from "astro:content";
 import Cable from "./Cable.astro";
 import Resistor from "./Resistor.astro";
 import Via from "./Via.astro";
+import { flight, plot, readout, top } from "../scripts/flight";
 
 type Point = [number, number];
 
@@ -52,7 +53,7 @@ const parts: Record<string, Part> = {
     label: "Rocket telemetry visualization",
     note: "16 live flight metrics",
     x: 880, y: 400, w: 262, h: 164,
-    art: "screen", image: "/images/datavis/dashboardFinal.png",
+    art: "screen",
     net: { route: [[800, 420], [825, 420], [850, 445], [850, 460], [870, 480], [900, 480]], lines: 4 },
   },
   "rover-electronics": {
@@ -183,6 +184,8 @@ const decoupling = [
   ...[140, 280, 330, 380].map((y) => [386, y, 180]),
   ...[140, 280, 330, 380].map((y) => [814, y, 0]),
 ];
+
+const resting = readout(flight[top]);
 
 /* Ground stitching: an even grid of vias, left out wherever one would touch
    a trace, a part, its label, or the space around the chip */
@@ -401,9 +404,27 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
             </>
           )}
 
-          {art === "screen" && <span class="glass"><img src={image} alt="" /></span>}
+          {art === "screen" && (
+            <span class="glass">
+              {/* Shows the whole flight at rest, and flies it when pointed at (board.ts) */}
+              <svg viewBox="0 0 240 140" aria-hidden="true">
+                <text x="6" y="34" class="big"><tspan data-read="altitude">{resting.altitude}</tspan><tspan dx="5" class="unit">ft</tspan></text>
+                <text x="234" y="20" class="state" data-read="state">{resting.state}</text>
+                <text x="234" y="40" class="speed" data-read="velocity">{resting.velocity}</text>
+                <path d="M6 60H234M6 84H234M6 108H234M6 132H234" class="rule" />
+                <polyline points={plot.join(" ")} class="flown" />
+                <circle cx={plot[top][0]} cy={plot[top][1]} r="5" class="rocket" />
+              </svg>
+            </span>
+          )}
 
-          {art === "die" && <span class="die"><img src={image} alt="" /></span>}
+          {art === "die" && (
+            <>
+              <span class="die"><img src={image} alt="" /></span>
+              {/* Exposed one square at a time, back and forth like the stage moves */}
+              <span class="fields">{[0, 1, 2, 5, 4, 3, 6, 7, 8].map((step) => <i style={`--step:${step}`} />)}</span>
+            </>
+          )}
 
           {art === "bell" && <img src={image} alt="" />}
 
