@@ -686,11 +686,11 @@ img {
 /* Cables soldered to the board (Cable.astro) */
 .wire-yellow { --lead: #e3b32c; --lead-dark: #8f6a0c; }
 .wire-green { --lead: #3f9a55; --lead-dark: #1d5a2e; }
-.wire-orange { --lead: #dd7a2b; --lead-dark: #8a420c; }
-.wire-white { --lead: #f3f1ec; --lead-dark: #8f8b84; }
+.wire-mint { --lead: #2edb68; --lead-dark: #12813a; }
+.wire-purple { --lead: #6a1bd1; --lead-dark: #3b0b7d; }
 .wire-black { --lead: #3b3835; --lead-dark: #131210; }
-.wire-blue { --lead: #3a6fb5; --lead-dark: #1f4274; }
-.wire-violet { --lead: #8a5bb0; --lead-dark: #50306c; }
+.wire-blue { --lead: #3a8cde; --lead-dark: #1b5796; }
+.wire-coral { --lead: #ff8552; --lead-dark: #a8431a; }
 .dark .wire-black { --lead: #55514c; --lead-dark: #2e2b28; }
 
 .wire path { fill: none; }
@@ -916,7 +916,7 @@ img {
   --part-line: var(--silk);
   --wire: var(--accent);
   position: relative;
-  padding: 0 64px 32px;
+  padding: 0 64px 64px;
   border-radius: 24px;
   background:
     radial-gradient(circle at 34px 34px, var(--bg) 10px, var(--pad) 11px 18px, transparent 19px),
@@ -1513,6 +1513,39 @@ img {
 }
 
 /* About */
+.portrait {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 16px 0 24px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+/* Beside the text, and centered on it, once there is room for both */
+@media (min-width: 600px) {
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) clamp(180px, 27%, 280px);
+    justify-content: space-between;
+    column-gap: clamp(28px, 4vw, 48px);
+  }
+
+  .about > * {
+    grid-column: 1;
+  }
+
+  .portrait {
+    grid-area: 1 / 2 / span 4;
+    align-self: center;
+    aspect-ratio: 1;
+    margin: 0;
+  }
+}
+
 .about p {
   max-width: 680px;
   margin: 16px 0 0;
@@ -2045,7 +2078,7 @@ img {
 
   .daughter {
     margin-inline: -12px;
-    padding: 0 20px 48px;
+    padding: 0 20px 72px; /* clear of the corner holes */
   }
 
   .wire-back {

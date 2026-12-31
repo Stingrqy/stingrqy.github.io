@@ -17,8 +17,8 @@ const { kind, cx, y, to } = Astro.props;
 
 const colors = {
   projects: ["yellow", "green"], // CAN high and CAN low
-  about: ["orange", "white", "black"], // UART TX, RX and ground
-  contact: ["blue", "violet", "black"], // I2C SDA, SCL and ground
+  about: ["mint", "purple", "black"], // UART TX, RX and ground
+  contact: ["blue", "coral", "black"], // I2C SDA, SCL and ground
 }[kind];
 
 const pads = colors.map((color, i) => ({ color, x: (i - (colors.length - 1) / 2) * 34 }));
