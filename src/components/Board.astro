@@ -429,7 +429,7 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
     {leads.map(({ name, label, x }) => (
       <a class="lead" href={`/${name}/`} data-part={name} data-follow style={`--x:${x}`}>
         <span class="silk lead-label"><strong>{label}</strong></span>
-        <svg viewBox="-80 0 160 1030" aria-hidden="true">
+        <svg viewBox="-80 0 160 2200" aria-hidden="true">
           {name === "projects" && (
             <>
               {/* Transceiver, then the 120 ohm termination across the pair */}
@@ -460,13 +460,13 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
               <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
             </>
           )}
-          <Cable kind={name} cx={0} y={165} to={1030} />
+          <Cable kind={name} cx={0} y={165} to={2200} />
         </svg>
       </a>
     ))}
 
     <a class="usb" href="/resume/" data-part="resume" data-follow aria-label="Resume">
-      <svg viewBox="0 0 140 870" aria-hidden="true">
+      <svg viewBox="0 0 140 2040" aria-hidden="true">
         <defs>
           <linearGradient id="steel">
             <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
@@ -475,7 +475,7 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
           </linearGradient>
         </defs>
         <g class="plug">
-          <path class="cable" d="M70 190V890" />
+          <path class="cable" d="M70 190V2060" />
           <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
           <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
           <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />

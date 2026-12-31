@@ -108,6 +108,7 @@ function swap(layer: HTMLElement, title: string, url: string, goingHome: boolean
   animations = [];
   root.classList.add("followed");
   root.classList.remove("moving");
+  root.style.paddingRight = "";
   scrollTo({ top: goingHome ? root.scrollHeight : 0, behavior: "instant" });
 }
 
@@ -144,7 +145,8 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
   const gap = extra * there.scale;
   const x = here.x - there.x;
   const y = (innerHeight + gap + unscrolled) * (goingHome ? -1 : 1);
-  if (!goingHome) layer.style.clipPath = `inset(${-gap}px 0 0)`;
+  // The two ends overlap by 2px (here and in global.css), or a hairline shows between them
+  if (!goingHome) layer.style.clipPath = `inset(${-gap - 2}px 0 0)`;
 
   const slide: KeyframeAnimationOptions = {
     duration: 1200 + Math.min(600, unscrolled * 0.6),
@@ -153,7 +155,11 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
   };
   const leaving = [...document.querySelectorAll<HTMLElement>("body > :is(main, footer)")];
 
+  // Hiding the scrollbar can widen the page, which would move this end of the cable
+  const bodyWidth = () => document.body.getBoundingClientRect().width;
+  const width = bodyWidth();
   root.classList.add("moving");
+  root.style.paddingRight = `${bodyWidth() - width}px`;
   layer.style.visibility = "visible";
   leaving.forEach((part) => {
     animations.push(part.animate({ transform: ["none", `translate(${-x}px, ${-y}px)`] }, slide));

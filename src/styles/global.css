@@ -64,6 +64,12 @@
   box-sizing: border-box;
 }
 
+/* Always leave room for the scrollbar where it takes up space, as on Windows.
+   Pages would shift sideways, and cables break, when it comes and goes. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   position: relative;
   margin: 0;
@@ -720,29 +726,30 @@ img {
 
 /* While one cable is followed, the others fade out before the page ends */
 @property --fade {
-  syntax: "<percentage>";
+  syntax: "<length-percentage>";
   inherits: false;
-  initial-value: 75%;
+  initial-value: 35%;
 }
 
+/* Cables are drawn long enough for a window taller than the board */
 .leads > a svg {
-  --fade: 75%;
-  mask-image: linear-gradient(#000 calc(var(--fade) - 14%), transparent var(--fade));
+  --fade: max(35%, 100vh - var(--u) * 900);
+  mask-image: linear-gradient(#000 calc(var(--fade) - 6.5%), transparent var(--fade));
   transition: --fade 400ms ease-in-out;
 }
 
 .leads > .fade-end svg {
-  --fade: 48%;
+  --fade: 22.5%;
 }
 
 /* The USB drawing starts lower down than the others, so the same height is a
    different share of it */
 .leads > .usb svg {
-  --fade: 70%;
+  --fade: max(30%, 100vh - var(--u) * 900);
 }
 
 .leads > .usb.fade-end svg {
-  --fade: 39%;
+  --fade: 16.5%;
 }
 
 .wide + .footer {
@@ -767,12 +774,17 @@ img {
   background: var(--bg);
 }
 
+.next-page .wide {
+  overflow: visible;
+  clip-path: inset(-100vh -100vw -2px);
+}
+
 .next-page .nav {
   visibility: hidden;
 }
 
 .moving {
-  overflow: clip;
+  overflow: hidden;
 }
 
 /* The still picture that covers the swap at the end: no fade, just held */
@@ -1839,20 +1851,20 @@ img {
   }
 
   .leads > .usb svg {
-    --fade: 62%;
+    --fade: max(26.5%, 100vh - 1200px);
     width: calc(140px * 77 / 160);
   }
 
   .leads > a svg {
-    --fade: 69%;
+    --fade: max(32.5%, 100vh - 1200px);
   }
 
   .leads > .fade-end svg {
-    --fade: 33%;
+    --fade: 15.5%;
   }
 
   .leads > .usb.fade-end svg {
-    --fade: 34%;
+    --fade: 14.5%;
   }
 
   .lead svg {
