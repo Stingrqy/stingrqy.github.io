@@ -124,24 +124,39 @@ interface Lead {
   label: string;
   x: number;
   stubs: { d: string; via: Point }[];
-  buried: Point[];
+  buried: Point[][];
 }
+
+/* Fits the 5 on, 7 off dashes to a route, so both ends finish on a dash */
+const dashedLength = (route: Point[]) => {
+  const length = route.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - route[i][0], y - route[i][1]), 0);
+  return Math.round((length - 5) / 12) * 12 + 5;
+};
 
 const leads: Lead[] = [
   {
     name: "projects", label: "Projects", x: 150,
     stubs: [445, 465].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
-    buried: [[455, 506], [455, 895], [282, 1068], [160, 1068], [150, 1078], [150, 1088]],
+    buried: [
+      [[445, 506], [445, 889], [271, 1063], [152, 1063], [142, 1073], [142, 1088]],
+      [[465, 506], [465, 889], [281, 1073], [168, 1073], [158, 1083], [158, 1088]],
+    ],
   },
   {
     name: "about", label: "About me", x: 340,
     stubs: [485, 505].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
-    buried: [[495, 506], [495, 958], [323, 1130]],
+    buried: [
+      [[485, 506], [485, 953], [306, 1132]],
+      [[505, 506], [505, 967], [340, 1132]],
+    ],
   },
   {
     name: "contact", label: "Contact", x: 1000,
     stubs: [[455, 455], [465, 472]].map(([pin, y]) => ({ d: `M814 ${pin}L826 ${y}`, via: [826, y] })),
-    buried: [[826, 463], [850, 463], [880, 493], [880, 1027], [983, 1130]],
+    buried: [
+      [[826, 455], [850, 455], [885, 490], [885, 1017], [1000, 1132]],
+      [[826, 472], [843, 472], [865, 494], [865, 1031], [966, 1132]],
+    ],
   },
 ];
 
@@ -284,7 +299,7 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
 
     {leads.map(({ name, stubs, buried }) => (
       <g class="net" data-net={name}>
-        {bus(buried, 2).map((d) => <path d={d} class="buried" />)}
+        {buried.map((route) => <path d={trace(route, 0)} pathLength={dashedLength(route)} class="buried" />)}
         {stubs.map(({ d, via: [x, y] }) => (
           <><path d={d} class="trace" /><circle cx={x} cy={y} r="5" class="pad" /><circle cx={x} cy={y} r="2.2" class="hole" /></>
         ))}

@@ -262,6 +262,9 @@ img {
   container-type: inline-size;
   aspect-ratio: 1200 / 1680;
   color: var(--silk);
+  /* The text is part of a drawing that already scales with the screen */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   transition: transform 430ms cubic-bezier(0.6, 0, 0.3, 1), opacity 200ms 230ms ease-in;
 }
 
@@ -410,19 +413,19 @@ img {
 
 .chip h1 {
   color: #f4f2ee;
-  font-size: calc(var(--u) * 52);
+  font-size: calc(var(--u) * 52 * var(--fit, 1));
   line-height: 1.05;
 }
 
 .chip p {
-  margin: calc(var(--u) * 12) 0 0;
-  font-size: max(13px, calc(var(--u) * 15));
+  margin: calc(var(--u) * 12 * var(--fit, 1)) 0 0;
+  font-size: calc(max(13px, calc(var(--u) * 15)) * var(--fit, 1));
   line-height: 1.5;
 }
 
 .chip .chip-lead {
   color: #f4f2ee;
-  font-size: max(15px, calc(var(--u) * 19));
+  font-size: calc(max(15px, calc(var(--u) * 19)) * var(--fit, 1));
   line-height: 1.35;
 }
 
@@ -1454,27 +1457,14 @@ img {
 }
 
 /* About */
-.about .intro {
-  max-width: 720px;
-  margin: 16px 0 64px;
-  color: var(--muted);
+.about p {
+  max-width: 680px;
+  margin: 16px 0 0;
   font-size: 1.125rem;
 }
 
-.about section {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 720px);
-  gap: 16px 48px;
-  padding: 32px 0;
-  border-top: 1.5px solid var(--wire);
-}
-
-.about section p {
-  margin: 0;
-}
-
-.about section p + p {
-  margin-top: 16px;
+.about h1 + p {
+  margin-top: 24px;
 }
 
 /* Resume */
@@ -1786,17 +1776,17 @@ img {
   }
 
   .chip h1 {
-    font-size: calc(var(--u) * 46);
+    font-size: calc(var(--u) * 46 * var(--fit, 1));
   }
 
   .chip p {
-    margin-top: calc(var(--u) * 11);
-    font-size: max(12px, calc(var(--u) * 15));
+    margin-top: calc(var(--u) * 11 * var(--fit, 1));
+    font-size: calc(max(12px, calc(var(--u) * 15)) * var(--fit, 1));
     line-height: 1.45;
   }
 
   .chip .chip-lead {
-    font-size: max(13px, calc(var(--u) * 17.5));
+    font-size: calc(max(13px, calc(var(--u) * 17.5)) * var(--fit, 1));
   }
 
   .art {
@@ -2055,8 +2045,7 @@ img {
   }
 
   .gallery,
-  .gallery.three,
-  .about section {
+  .gallery.three {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2231,16 +2220,16 @@ main figure a[href^="/images/"] {
   }
 
   .chip h1 {
-    font-size: calc(var(--u) * 40);
+    font-size: calc(var(--u) * 40 * var(--fit, 1));
   }
 
   .chip p {
-    font-size: 11.5px;
+    font-size: calc(11.5px * var(--fit, 1));
     line-height: 1.4;
   }
 
   .chip .chip-lead {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fit, 1));
   }
 
   .part-label strong {
@@ -2250,4 +2239,28 @@ main figure a[href^="/images/"] {
   .part-label span {
     font-size: 11px;
   }
+}
+
+/* Zooming a phone's browser in makes the page this narrow. The type is already
+   magnified then, so it can shrink with the board. */
+@media (max-width: 319px) {
+  .chip p { font-size: calc(var(--u) * 15 * var(--fit, 1)); }
+  .chip .chip-lead { font-size: calc(var(--u) * 17 * var(--fit, 1)); }
+  .board-hint { font-size: calc(var(--u) * 13); }
+  .part-label strong { font-size: calc(var(--u) * 16); }
+  .part-label span { font-size: calc(var(--u) * 13); }
+
+  .nav-links { flex-wrap: wrap; }
+
+  .leads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: 0;
+  }
+
+  .lead,
+  .leads > .usb { width: 100%; }
+
+  .lead svg { margin-left: calc(50% - 38.5px); }
+  .leads > .usb svg { margin-left: calc(50% - 33.7px); }
+  .lead-label strong { font-size: 0.75rem; }
 }

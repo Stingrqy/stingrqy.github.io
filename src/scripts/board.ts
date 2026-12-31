@@ -9,6 +9,34 @@ if (board && !calm.matches && !sessionStorage.getItem("powered")) {
   sessionStorage.setItem("powered", "1");
 }
 
+/* Text settings and fonts differ between phones, so shrink the main chip's text
+   until it fits. Watching the text as well catches a font that loads late. */
+const fitter = new ResizeObserver((entries) => {
+  new Set(entries.map(({ target }) => target.closest<HTMLElement>(".chip"))).forEach((chip) => chip && fitChip(chip));
+});
+
+function fitChip(chip: HTMLElement) {
+  if (!chip.clientHeight) return;
+  const fits = () => {
+    const style = getComputedStyle(chip);
+    const room = chip.clientHeight - 2 * parseFloat(style.paddingTop);
+    const text = chip.lastElementChild!.getBoundingClientRect().bottom - chip.firstElementChild!.getBoundingClientRect().top;
+    return text <= room + 1 && [...chip.children].every((line) => line.scrollWidth <= line.clientWidth + 1);
+  };
+  let fit = 1;
+  chip.style.setProperty("--fit", "1");
+  while (!fits() && fit > 0.4) {
+    fit -= 0.02;
+    chip.style.setProperty("--fit", fit.toFixed(2));
+  }
+}
+
+export function watchChip(scope: ParentNode = document) {
+  scope.querySelectorAll(".chip, .chip > *").forEach((element) => fitter.observe(element));
+}
+
+watchChip();
+
 // Zoom into a part, then open its page
 document.addEventListener("click", (event) => {
   const part = (event.target as Element).closest<HTMLAnchorElement>("a.part");
