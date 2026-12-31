@@ -111,7 +111,7 @@ const PITCH = 10;
 const bus = (route: Point[], lines: number, pitch = PITCH) =>
   Array.from({ length: lines }, (_, i) => trace(route, (i - (lines - 1) / 2) * pitch));
 
-const resumeRoute: Point[] = [[730, 480], [730, 520], [815, 605], [815, 1100], [850, 1135], [850, 1240]];
+const resumeRoute: Point[] = [[460, 480], [460, 485], [361, 584], [361, 1175], [400, 1214], [400, 1240]];
 const resumeNet = bus(resumeRoute, 2);
 
 /*
@@ -136,18 +136,18 @@ const dashedLength = (route: Point[]) => {
 const leads: Lead[] = [
   {
     name: "projects", label: "Projects", x: 150,
-    stubs: [445, 465].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
+    stubs: [485, 505].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [
-      [[445, 506], [445, 889], [271, 1063], [152, 1063], [142, 1073], [142, 1088]],
-      [[465, 506], [465, 889], [281, 1073], [168, 1073], [158, 1083], [158, 1088]],
+      [[485, 506], [485, 849], [271, 1063], [152, 1063], [142, 1073], [142, 1088]],
+      [[505, 506], [505, 849], [281, 1073], [168, 1073], [158, 1083], [158, 1088]],
     ],
   },
   {
-    name: "about", label: "About me", x: 340,
-    stubs: [485, 505].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
+    name: "about", label: "About me", x: 790,
+    stubs: [715, 735].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [
-      [[485, 506], [485, 953], [306, 1132]],
-      [[505, 506], [505, 967], [340, 1132]],
+      [[715, 506], [715, 531], [805, 621], [805, 1083], [756, 1132]],
+      [[735, 506], [735, 525], [820, 610], [820, 1102], [790, 1132]],
     ],
   },
   {
@@ -190,7 +190,7 @@ const keepouts = [
   [350, 20, 500, 510],
   ...Object.values(parts).map(({ x, y, w, h }) => [x - 12, y - 12, w + 24, h + 76]),
   ...leads.map(({ x }) => [x - 90, 1070, 250, 230]),
-  [775, 1225, 150, 75],
+  [325, 1225, 150, 75],
   ...[[0, 0], [1140, 0], [0, 1240], [1140, 1240]].map(([x, y]) => [x, y, 60, 60]),
 ];
 
@@ -427,66 +427,69 @@ const phoneStitching = Array.from({ length: 15 * 70 }, (_, i): Point => [25 + (i
 
   <nav class="leads" aria-label="More pages">
     {leads.map(({ name, label, x }) => (
-      <a class="lead" href={`/${name}/`} data-part={name} data-follow style={`--x:${x}`}>
-        <span class="silk lead-label"><strong>{label}</strong></span>
-        <svg viewBox="-80 0 160 2200" aria-hidden="true">
-          {name === "projects" && (
-            <>
-              {/* Transceiver, then the 120 ohm termination across the pair */}
-              {[-8, 8].map((x) => <path d={`M${x} 18V44M${x} 76V88L${Math.sign(x) * 17} ${88 + 9}V165`} class="trace" />)}
-              {[-20, -8, 8, 20].flatMap((x) => [34, 76].map((y) => <rect x={x - 3} y={y} width="6" height="10" class="pin" />))}
-              <rect x="-27" y="42" width="54" height="36" rx="2" class="ic" />
-              <circle cx="-20" cy="49" r="2" class="ic-dot" />
-              <text x="0" y="64" class="marking">CAN</text>
-              <Resistor x={0} y={122} text="121" />
-              {[-8, 8].map((x) => <Via x={x} y={18} />)}
-            </>
-          )}
-          {name === "about" && (
-            <>
-              {/* Series resistors on TX and RX, and a ground via */}
-              <path d="M-34 62V165M0 62V165M34 165V128" class="trace" />
-              <Resistor x={-34} y={98} text="330" upright />
-              <Resistor x={0} y={98} text="330" upright />
-              <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={34} y={128} />
-            </>
-          )}
-          {name === "contact" && (
-            <>
-              {/* Pull-up resistors from SDA and SCL to the supply, and a ground via */}
-              <path d="M-34 62V165M0 62V165M34 165V134M-34 98H-74M0 98H42" class="trace" />
-              <Resistor x={-51} y={98} text="472" />
-              <Resistor x={17} y={98} text="472" />
-              <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
-            </>
-          )}
-          <Cable kind={name} cx={0} y={165} to={2200} />
-        </svg>
-      </a>
+      <>
+        <a class="lead" href={`/${name}/`} data-part={name} data-follow style={`--x:${x}`}>
+          <span class="silk lead-label"><strong>{label}</strong></span>
+          <svg viewBox="-80 0 160 2200" aria-hidden="true">
+            {name === "projects" && (
+              <>
+                {/* Transceiver, then the 120 ohm termination across the pair */}
+                {[-8, 8].map((x) => <path d={`M${x} 18V44M${x} 76V88L${Math.sign(x) * 17} ${88 + 9}V165`} class="trace" />)}
+                {[-20, -8, 8, 20].flatMap((x) => [34, 76].map((y) => <rect x={x - 3} y={y} width="6" height="10" class="pin" />))}
+                <rect x="-27" y="42" width="54" height="36" rx="2" class="ic" />
+                <circle cx="-20" cy="49" r="2" class="ic-dot" />
+                <text x="0" y="64" class="marking">CAN</text>
+                <Resistor x={0} y={122} text="121" />
+                {[-8, 8].map((x) => <Via x={x} y={18} />)}
+              </>
+            )}
+            {name === "about" && (
+              <>
+                {/* Series resistors on TX and RX, and a ground via */}
+                <path d="M-34 62V165M0 62V165M34 165V128" class="trace" />
+                <Resistor x={-34} y={98} text="330" upright />
+                <Resistor x={0} y={98} text="330" upright />
+                <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={34} y={128} />
+              </>
+            )}
+            {name === "contact" && (
+              <>
+                {/* Pull-up resistors from SDA and SCL to the supply, and a ground via */}
+                <path d="M-34 62V165M0 62V165M34 165V134M-34 98H-74M0 98H42" class="trace" />
+                <Resistor x={-51} y={98} text="472" />
+                <Resistor x={17} y={98} text="472" />
+                <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
+              </>
+            )}
+            <Cable kind={name} cx={0} y={165} to={2200} />
+          </svg>
+        </a>
+        {name === "projects" && (
+          <a class="usb" href="/resume/" data-part="resume" data-follow aria-label="Resume">
+            <svg viewBox="0 0 140 2040" aria-hidden="true">
+              <defs>
+                <linearGradient id="steel">
+                  <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
+                  <stop offset="0.5" stop-color="#c6c3bd" /><stop offset="0.82" stop-color="#dedbd5" />
+                  <stop offset="1" stop-color="#8d8a85" />
+                </linearGradient>
+              </defs>
+              <g class="plug">
+                <path class="cable" d="M70 190V2060" />
+                <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
+                <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
+                <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />
+                <text x="70" y="147">Resume</text>
+              </g>
+              <rect x="14" y="10" width="112" height="66" rx="7" fill="url(#steel)" />
+              <path d="M34 26v18M106 26v18" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />
+              {/* Marks where the cable runs, as in Cable.astro */}
+              <rect x="69" y="189" width="2" height="2" fill="none" data-cable="resume" />
+            </svg>
+          </a>
+        )}
+      </>
     ))}
-
-    <a class="usb" href="/resume/" data-part="resume" data-follow aria-label="Resume">
-      <svg viewBox="0 0 140 2040" aria-hidden="true">
-        <defs>
-          <linearGradient id="steel">
-            <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
-            <stop offset="0.5" stop-color="#c6c3bd" /><stop offset="0.82" stop-color="#dedbd5" />
-            <stop offset="1" stop-color="#8d8a85" />
-          </linearGradient>
-        </defs>
-        <g class="plug">
-          <path class="cable" d="M70 190V2060" />
-          <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
-          <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
-          <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />
-          <text x="70" y="147">Resume</text>
-        </g>
-        <rect x="14" y="10" width="112" height="66" rx="7" fill="url(#steel)" />
-        <path d="M34 26v18M106 26v18" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />
-        {/* Marks where the cable runs, as in Cable.astro */}
-        <rect x="69" y="189" width="2" height="2" fill="none" data-cable="resume" />
-      </svg>
-    </a>
   </nav>
 </section>
 

@@ -817,7 +817,7 @@ img {
 .usb {
   position: absolute;
   top: calc(var(--u) * 1230);
-  left: calc(var(--u) * 780);
+  left: calc(var(--u) * 330);
   width: calc(var(--u) * 140);
   border-radius: 12px;
 }
@@ -2275,4 +2275,11 @@ main figure a[href^="/images/"] {
   .lead svg { margin-left: calc(50% - 38.5px); }
   .leads > .usb svg { margin-left: calc(50% - 33.7px); }
   .lead-label strong { font-size: 0.75rem; }
+}
+
+/* Keeps the mailbox's note on one line, clear of the Projects cable below it */
+@media (min-width: 901px) {
+  .part-bell .part-label {
+    margin-inline: -24px;
+  }
 }
