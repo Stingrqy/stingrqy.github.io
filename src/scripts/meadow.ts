@@ -102,11 +102,36 @@ interface Chicken {
   food?: Plant;
 }
 
-const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
+const pick = <T>(list: readonly T[], random = Math.random) => list[Math.floor(random() * list.length)];
 const pickKind = (): Kind => (Math.random() < ROBOT_CHANCE ? "robot" : Math.random() < 0.5 ? "cream" : "brown");
 const between = (low: number, high: number) => low + Math.random() * (high - low);
 
+/* The same numbers every time for one seed, so the same plants can be grown again */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 48271) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+/* What's kept for this tab, so the meadow is still there after visiting another page */
+const KEY = "meadow";
+interface Saved {
+  seed: number;
+  stage: number;
+  chickens: [Kind, number][];
+}
+
+function load(): Saved | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY)!);
+  } catch {
+    return null;
+  }
+}
+
 class Meadow {
+  seed: number;
   stage = 0;
   plants: Plant[] = [];
   chickens: Chicken[] = [];
@@ -121,19 +146,23 @@ class Meadow {
   constructor(public canvas: HTMLCanvasElement) {
     this.pen = canvas.getContext("2d")!;
     this.resize();
-    for (let x = 16; x < 1400; x += between(4, 9)) {
-      const flower = Math.random() < 0.22;
+    const saved = load();
+    this.seed = saved?.seed ?? 1 + Math.floor(Math.random() * 2147483645);
+    const random = seeded(this.seed);
+    for (let x = 16; x < 1400; x += 4 + random() * 5) {
+      const flower = random() < 0.22;
       this.plants.push({
         x,
-        rank: Math.random(),
+        rank: random(),
         art: flower
-          ? sprite(pick(FLOWERS), { ...GREENS, f: pick(PETALS), y: "#e0902f" })
-          : sprite(pick(GRASS), GREENS),
-        front: !flower && Math.random() < 0.3,
+          ? sprite(pick(FLOWERS, random), { ...GREENS, f: pick(PETALS, random), y: "#e0902f" })
+          : sprite(pick(GRASS, random), GREENS),
+        front: !flower && random() < 0.3,
         grown: 0,
         starts: Infinity,
       });
     }
+    if (saved) this.restore(saved);
     const redraw = () => {
       if (!canvas.isConnected) return;
       this.resize();
@@ -141,6 +170,29 @@ class Meadow {
     };
     new ResizeObserver(redraw).observe(canvas.parentElement!);
     addEventListener("resize", redraw);
+  }
+
+  restore({ stage, chickens }: Saved) {
+    const now = performance.now();
+    this.stage = stage;
+    for (const plant of this.plants) {
+      if (plant.rank < STAGES[stage - 1]) Object.assign(plant, { grown: 1, starts: now - 5000 });
+    }
+    this.chickens = chickens.slice(-this.limit).map(([kind, x]) => ({
+      kind, x: this.clamp(x), left: Math.random() < 0.5, state: "rest",
+      since: now, until: now + between(200, 1500), from: 0, to: 0,
+    }));
+    if (this.chickens.length && !calm.matches) this.start();
+  }
+
+  save() {
+    if (!this.stage) return;
+    const chickens = this.chickens
+      .filter(({ state }) => state !== "leave")
+      .map(({ kind, state, x, to }) => [kind, Math.round(state === "hop" ? to : x)]);
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ seed: this.seed, stage: this.stage, chickens }));
+    } catch {} // storage can be blocked
   }
 
   resize() {
@@ -358,15 +410,24 @@ class Meadow {
 }
 
 const meadows = new WeakMap<Element, Meadow>();
+let current: Meadow | undefined;
 
 function meadowBy(hole: Element) {
   const canvas = hole.parentElement!.querySelector<HTMLCanvasElement>(".meadow")!;
   if (!meadows.has(canvas)) meadows.set(canvas, new Meadow(canvas));
-  return meadows.get(canvas)!;
+  return (current = meadows.get(canvas)!);
 }
 
+/* Brings back a saved meadow on a page that was just loaded */
+export function restoreMeadow(scope: ParentNode) {
+  const hole = scope.querySelector(".meadow-hole");
+  if (hole && load()) meadowBy(hole);
+}
+
+addEventListener("pagehide", () => current?.save());
+
 document.addEventListener("click", (event) => {
-  const hole = (event.target as Element).closest(".hole");
+  const hole = (event.target as Element).closest(".meadow-hole");
   if (hole) meadowBy(hole).click(hole.classList.contains("right"));
 });
 
@@ -380,8 +441,9 @@ const inView = new IntersectionObserver(([entry]) => {
 export function watchHoles() {
   inView.disconnect();
   clearTimeout(timer);
-  const hole = document.querySelector("body > main .hole");
+  const hole = document.querySelector("body > main .meadow-hole");
   if (hole && !calm.matches) inView.observe(hole);
 }
 
+restoreMeadow(document);
 watchHoles();

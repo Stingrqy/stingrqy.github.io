@@ -5,7 +5,7 @@
   without a reload, which would show as a blink.
 */
 import { restoreSlides, watchChip, watchInnerLayer, watchParts } from "./board";
-import { watchHoles } from "./meadow";
+import { restoreMeadow, watchHoles } from "./meadow";
 
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,6 +69,7 @@ async function layOut(url: string) {
   watchChip(layer);
   watchInnerLayer(layer);
   restoreSlides(layer);
+  restoreMeadow(layer);
   // Lazy pictures may never load (one is hidden on computers), so don't wait for them
   const images = [...layer.querySelectorAll<HTMLImageElement>('img:not([loading="lazy"])')].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(images), wait(500)]);
