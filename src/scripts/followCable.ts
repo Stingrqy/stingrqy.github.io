@@ -4,7 +4,7 @@
   the cable stays in one piece, and then the next page takes this one's place
   without a reload, which would show as a blink.
 */
-import { restoreSlides, watchChip, watchParts } from "./board";
+import { restoreSlides, watchChip, watchInnerLayer, watchParts } from "./board";
 
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -66,6 +66,7 @@ async function layOut(url: string) {
   layer.querySelectorAll(".lit").forEach((part) => part.classList.remove("lit"));
   document.body.append(layer);
   watchChip(layer);
+  watchInnerLayer(layer);
   restoreSlides(layer);
   const images = [...layer.querySelectorAll("img")].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(images), wait(500)]);
@@ -127,6 +128,8 @@ async function settle(change: () => void) {
 
 async function follow(url: string, name: string, { push }: { push: boolean }) {
   const goingHome = pathOf(url) === "";
+  // Lights the cable's traces, since a tap doesn't always count as pointing at it
+  document.querySelector(`.leads > [data-part="${name}"]`)?.classList.add("lit");
   const { layer, title } = await layOut(url);
   if (goingHome) followOnly(layer, name);
 

@@ -37,7 +37,63 @@ export function watchChip(scope: ParentNode = document) {
   scope.querySelectorAll(".chip, .chip > *").forEach((element) => fitter.observe(element));
 }
 
+/* The phone board's hidden traces. They run under the slot and the buttons, down the
+   gap beside each label, and then at 45 degrees to the cable. The labels and cables are
+   spaced in pixels, so the routes are measured. */
+const TRACE_PITCH = 4.5;
+const LABEL_GAP = 7;
+
+function routeInnerLayer(layer: Element) {
+  const board = layer.closest(".board")!;
+  const origin = layer.getBoundingClientRect();
+  if (!origin.width) return;
+  const box = (element: Element | Range) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return { left: left - origin.left, right: right - origin.left, top: top - origin.top, bottom: bottom - origin.top };
+  };
+  const centers = (selector: string) => [...board.querySelectorAll(selector)].map((via) => {
+    const { left, right, top, bottom } = box(via);
+    return { x: (left + right) / 2, y: (top + bottom) / 2 };
+  });
+  const slot = box(board.querySelector(".slot")!);
+  const labels = [...board.querySelectorAll(".leads strong")].map((label) => {
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    return box(text);
+  });
+
+  // Projects and Resume share one gap, About and Contact the other
+  ["projects", "resume", "about", "contact"].forEach((name, at) => {
+    const starts = centers(`.drop[data-net="${name}"] .hole`);
+    const ends = centers(`.leads [data-part="${name}"] .ends .hole`);
+    const label = labels[at];
+    const onRight = at % 2 === 0; // which side of its label the pair passes
+    const room = onRight ? labels[at + 1].left - label.right : label.left - labels[at - 1].right;
+    const gap = Math.min(LABEL_GAP, (room - TRACE_PITCH) / 2);
+
+    const lanes = [0, 1].map((i) => (onRight ? label.right + gap + i * TRACE_PITCH : label.left - gap - (1 - i) * TRACE_PITCH));
+    const across = lanes.map((x, i) => Math.abs(ends[i].x - x));
+    // The outer trace turns a little later, which keeps the pair evenly spaced
+    const later = [0, 1].map((i) => ((i === 1) === onRight ? TRACE_PITCH * Math.tan(Math.PI / 8) : 0));
+    const turn = Math.min(label.bottom, ends[0].y - 3 - Math.max(across[0] + later[0], across[1] + later[1]));
+
+    layer.querySelectorAll(`[data-net="${name}"] path`).forEach((path, i) => {
+      const [start, end, lane, y] = [starts[i], ends[i], lanes[i], turn + later[i]];
+      // Moves sideways under the slot, where it can't be seen
+      const hidden = slot.top + 60;
+      const shift = Math.abs(lane - start.x);
+      path.setAttribute("d", `M${start.x} ${start.y}V${hidden}L${lane} ${hidden + shift}V${y}L${end.x} ${y + across[i]}V${end.y}`);
+    });
+  });
+}
+
+const router = new ResizeObserver((entries) => entries.forEach(({ target }) => routeInnerLayer(target)));
+export function watchInnerLayer(scope: ParentNode = document) {
+  scope.querySelectorAll(".inner-layer").forEach((layer) => router.observe(layer));
+}
+
 watchChip();
+watchInnerLayer();
 
 // Zoom into a part, then open its page
 document.addEventListener("click", (event) => {

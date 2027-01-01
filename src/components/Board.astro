@@ -11,6 +11,7 @@ import { getCollection } from "astro:content";
 import Cable from "./Cable.astro";
 import Resistor from "./Resistor.astro";
 import TelemetryScreen from "./TelemetryScreen.astro";
+import UsbPort from "./UsbPort.astro";
 import Via from "./Via.astro";
 
 type Point = [number, number];
@@ -112,8 +113,9 @@ const PITCH = 10;
 const bus = (route: Point[], lines: number, pitch = PITCH) =>
   Array.from({ length: lines }, (_, i) => trace(route, (i - (lines - 1) / 2) * pitch));
 
-const resumeRoute: Point[] = [[460, 480], [460, 485], [361, 584], [361, 1175], [400, 1214], [400, 1240]];
-const resumeNet = bus(resumeRoute, 2);
+const resumeRoute: Point[] = [[460, 480], [460, 485], [361, 584], [361, 1119], [400, 1158], [400, 1215]];
+// The pair narrows at the end to reach the two data pins
+const resumeNet = bus(resumeRoute, 2).map((d, i) => `${d}L${400 + (i ? -3.2 : 3.2)} 1218V1238`);
 
 /*
   Cables soldered to the board, each running off to another page. Their traces
@@ -139,8 +141,8 @@ const leads: Lead[] = [
     name: "projects", label: "Projects", x: 150,
     stubs: [485, 505].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [
-      [[485, 506], [485, 849], [271, 1063], [152, 1063], [142, 1073], [142, 1088]],
-      [[505, 506], [505, 849], [281, 1073], [168, 1073], [158, 1083], [158, 1088]],
+      [[485, 506], [485, 849], [271, 1063], [152, 1063], [142, 1073], [142, 1096]],
+      [[505, 506], [505, 849], [281, 1073], [168, 1073], [158, 1083], [158, 1096]],
     ],
   },
   {
@@ -192,7 +194,7 @@ const keepouts = [
   [350, 20, 500, 510],
   ...Object.values(parts).map(({ x, y, w, h }) => [x - 12, y - 12, w + 24, h + 76]),
   ...leads.map(({ x }) => [x - 90, 1070, 250, 230]),
-  [325, 1225, 150, 75],
+  [345, 1135, 110, 165],
   ...[[0, 0], [1140, 0], [0, 1240], [1140, 1240]].map(([x, y]) => [x, y, 60, 60]),
 ];
 
@@ -245,6 +247,15 @@ const selectLines = bus([[207, 450], [207, 466], [247, 506], [247, 536]], 2, PHO
 const inOrder = (slug: string) => featured.findIndex((project) => project.slug === slug);
 const reel = projects.filter(({ slug }) => inOrder(slug) >= 0).sort((a, b) => inOrder(a.slug) - inOrder(b.slug));
 const others = projects.filter(({ slug }) => inOrder(slug) < 0);
+
+/* Where the cables' traces drop to an inner layer, just below the chip. The rest of
+   the way, under the slot to each cable, is drawn in board.ts. */
+const phoneDrops = [
+  { name: "projects", at: [98.5, 105.5] },
+  { name: "resume", at: [126.5, 133.5] },
+  { name: "about", at: [266.5, 273.5] },
+  { name: "contact", at: [294.5, 301.5] },
+];
 
 /* Pins and capacitors on each side, measured from the middle of that side */
 const phoneSides = [
@@ -310,11 +321,25 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
     {pins.map(({ x, y, w, h }) => <rect x={x} y={y} width={w} height={h} class="pin" />)}
   </svg>
 
+  {/* The phone board's inner layer traces, from the chip to each cable (board.ts). The slot
+      and the buttons sit on top of them. */}
+  <svg class="inner-layer" aria-hidden="true">
+    {phoneDrops.map(({ name }) => <g data-net={name}><path class="buried" /><path class="buried" /></g>)}
+  </svg>
+
   <svg class="copper copper-phone" viewBox={`0 0 ${PHONE.width} ${PHONE.height}`} aria-hidden="true">
     {phoneStitching.map(([x, y]) => <circle cx={x} cy={y} r="1.8" class="stitch" />)}
 
     {[[22, 22], [378, 22]].map(([x, y]) => (
       <g><circle cx={x} cy={y} r="12" class="pad" /><circle cx={x} cy={y} r="7" class="hole" /></g>
+    ))}
+
+    {phoneDrops.map(({ name, at }) => (
+      <g class="net drop" data-net={name}>
+        {at.map((x) => (
+          <><path d={`M${x} 454V466`} class="trace" /><circle cx={x} cy="466" r="2.8" class="pad" /><circle cx={x} cy="466" r="1.2" class="hole" /></>
+        ))}
+      </g>
     ))}
 
     <rect x={slot.x} y={slot.y} width={slot.w} height={slot.h} rx="12" class="slot" />
@@ -448,13 +473,13 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
             {name === "projects" && (
               <>
                 {/* Transceiver, then the 120 ohm termination across the pair */}
-                {[-8, 8].map((x) => <path d={`M${x} 18V44M${x} 76V88L${Math.sign(x) * 17} ${88 + 9}V165`} class="trace" />)}
+                {[-8, 8].map((x) => <path d={`M${x} 26V44M${x} 76V88L${Math.sign(x) * 17} ${88 + 9}V165`} class="trace" />)}
                 {[-20, -8, 8, 20].flatMap((x) => [34, 76].map((y) => <rect x={x - 3} y={y} width="6" height="10" class="pin" />))}
                 <rect x="-27" y="42" width="54" height="36" rx="2" class="ic" />
                 <circle cx="-20" cy="49" r="2" class="ic-dot" />
                 <text x="0" y="64" class="marking">CAN</text>
                 <Resistor x={0} y={122} text="121" />
-                {[-8, 8].map((x) => <Via x={x} y={18} />)}
+                <g class="ends">{[-8, 8].map((x) => <Via x={x} y={26} />)}</g>
               </>
             )}
             {name === "about" && (
@@ -463,7 +488,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                 <path d="M-34 62V165M0 62V165M34 165V128" class="trace" />
                 <Resistor x={-34} y={98} text="330" upright />
                 <Resistor x={0} y={98} text="330" upright />
-                <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={34} y={128} />
+                <g class="ends"><Via x={-34} y={62} /><Via x={0} y={62} /></g><Via x={34} y={128} />
               </>
             )}
             {name === "contact" && (
@@ -472,7 +497,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                 <path d="M-34 62V165M0 62V165M34 165V134M-34 98H-74M0 98H42" class="trace" />
                 <Resistor x={-51} y={98} text="472" />
                 <Resistor x={17} y={98} text="472" />
-                <Via x={-34} y={62} /><Via x={0} y={62} /><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
+                <g class="ends"><Via x={-34} y={62} /><Via x={0} y={62} /></g><Via x={-74} y={98} /><Via x={44} y={98} /><Via x={34} y={134} />
               </>
             )}
             <Cable kind={name} cx={0} y={165} to={2200} />
@@ -481,17 +506,23 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
         {name === "projects" && (
           <a class="usb" href="/resume/" data-part="resume" data-follow>
             <span class="silk lead-label"><strong>Resume</strong></span>
-            <svg viewBox="0 0 140 2040" aria-hidden="true">
-              <defs>
-                <linearGradient id="steel">
-                  <stop offset="0" stop-color="#8d8a85" /><stop offset="0.18" stop-color="#dedbd5" />
-                  <stop offset="0.5" stop-color="#c6c3bd" /><stop offset="0.82" stop-color="#dedbd5" />
-                  <stop offset="1" stop-color="#8d8a85" />
-                </linearGradient>
-              </defs>
+            <svg viewBox="0 -110 140 2150" aria-hidden="true">
+              {/* 5.1k pull-downs on the two CC pins, and a ground via on each */}
+              {[-1, 1].map((side) => (
+                <>
+                  <path d={`M${70 + side * 30} -74V-24L${70 + side * 16} -10V4`} class="trace" />
+                  <Resistor x={70 + side * 30} y={-46} text="512" upright />
+                  <Via x={70 + side * 30} y={-74} />
+                </>
+              ))}
+              {/* On the phone board the data pair surfaces here instead of running across the top layer */}
+              <g class="usb-data">
+                {[-1, 1].map((side) => <path d={`M${70 + side * 8} -93V-60L${70 + side * 3.2} -55V4`} class="trace" />)}
+                <g class="ends">{[-1, 1].map((side) => <Via x={70 + side * 8} y={-93} />)}</g>
+              </g>
               <g class="plug">
                 <path class="cable" d="M70 190V2060" />
-                <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
+                <rect x="34" y="60" width="72" height="50" rx="4" fill="url(#steel)" />
                 <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
                 <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />
                 <g class="trident">
@@ -500,8 +531,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                   <circle cx="82" cy="129" r="4" /><circle cx="70" cy="166" r="5" />
                 </g>
               </g>
-              <rect x="14" y="10" width="112" height="66" rx="7" fill="url(#steel)" />
-              <path d="M34 26v18M106 26v18" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />
+              <g transform="translate(70 4)"><UsbPort /></g>
               {/* Marks where the cable runs, as in Cable.astro */}
               <rect x="69" y="189" width="2" height="2" fill="none" data-cable="resume" />
             </svg>
@@ -515,5 +545,5 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
 {/* Lights up a part's traces when it is hovered, focused, or scrolled to on a touch screen (board.ts) */}
 <style is:inline set:html={["resume", ...leads.map(({ name }) => name), ...projects.map(({ slug }) => slug)].map((name) => {
   const on = `.board:has([data-part="${name}"]:is(:hover,:focus-visible,.lit)) [data-net="${name}"]`;
-  return `${on} .trace{stroke:var(--trace-on)}${on} .pulse{opacity:1;animation-name:pulse}${on} .buried{opacity:1}`;
+  return `${on} .trace{stroke:var(--trace-on)}${on} .pulse{opacity:1;animation-name:pulse}${on} .buried{opacity:1;stroke:var(--trace-on)}`;
 }).join("")}></style>

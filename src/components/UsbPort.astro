@@ -1,0 +1,28 @@
+---
+/* A USB-C receptacle seen from above, with its opening at the bottom and its pins at
+   the top. Centered on x = 0. The data pins are at ±3.2 and the CC pins at ±16. */
+const pins = [
+  ...[-22.4, -16, -9.6, -3.2, 3.2, 9.6, 16, 22.4].map((x) => ({ x, w: 4 })),
+  ...[-38.4, -30.4, 30.4, 38.4].map((x) => ({ x, w: 6 })), // power and ground
+];
+---
+
+<defs>
+  <linearGradient id="steel">
+    <stop offset="0" stop-color="#8f8b85" /><stop offset="0.1" stop-color="#d6d3cd" />
+    <stop offset="0.5" stop-color="#c3c0ba" /><stop offset="0.9" stop-color="#d6d3cd" />
+    <stop offset="1" stop-color="#8f8b85" />
+  </linearGradient>
+</defs>
+<g>
+  {pins.map(({ x, w }) => <rect x={x - w / 2} y="-5" width={w} height="14" rx="1" class="pad" />)}
+  {/* The shell's four soldered legs */}
+  {[-45, 45].flatMap((x) => [16, 47].map((y) => (
+    <><rect x={x - 7} y={y} width="14" height="17" rx="5" class="pad" /><rect x={x - 3.5} y={y + 4} width="7" height="9" rx="2" class="steel" /></>
+  )))}
+  <rect x="-38" y="6" width="76" height="12" rx="2" class="mold" />
+  <rect x="-42" y="11" width="84" height="63" rx="5" fill="url(#steel)" class="shell" />
+  {/* Springs that grip the plug, and the edge of the opening */}
+  {[-21, 21].map((x) => <path d={`M${x - 6} 30V49a3 3 0 0 0 3 3H${x + 3}a3 3 0 0 0 3 -3V30`} class="seam" />)}
+  <path d="M-41 67H41" class="seam" />
+</g>
