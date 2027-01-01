@@ -36,12 +36,16 @@ interface Props {
 
 const { project, sheet, projects, previous, next } = Astro.props as Props;
 
-const { title, description, tech, role, status, image, photo, altium } = project.data;
+const { title, description, skills, ownership, status, image, photo, altium } = project.data;
 
 const { width, height } = await sharp(`public${photo.src}`).metadata();
 
 const { Content, headings } = await project.render();
 const sections = headings.filter(({ depth }) => depth === 2);
+
+// The arrows loop around at the ends
+const before = previous ?? projects[projects.length - 1];
+const after = next ?? projects[0];
 ---
 
 <Layout
@@ -51,7 +55,41 @@ const sections = headings.filter(({ depth }) => depth === 2);
   data={projectData(project)}
 >
   <Sheet>
-    <a class="port port-back" href="/projects">Back to projects</a>
+    {/* Stays on screen: under the header on computers, along the bottom on phones */}
+    <div class="sheet-bar">
+      <a class="port port-back" href="/projects">Back to projects</a>
+
+      {sections.length > 1 && (
+        <details class="picker sections">
+          <summary aria-label="Sections on this page"><span class="section-number">1</span><span class="section-name">{sections[0].text}</span></summary>
+          <ul>
+            {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </details>
+      )}
+
+      <nav class="switcher" aria-label="Projects">
+        <a class="step" href={`/projects/${before.slug}`} aria-label={`Previous project: ${before.data.title}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <span class="step-name">{before.data.title}</span><span class="step-short">{before.data.shortName}</span>
+        </a>
+        <details class="picker">
+          <summary><span><span class="all">All </span>projects</span></summary>
+          <ul>
+            <li class="picker-back"><a href="/projects">Back to projects</a></li>
+            {projects.map(({ slug, data }) => (
+              <li><a href={`/projects/${slug}`} aria-current={slug === project.slug ? "page" : undefined}>{data.title}</a></li>
+            ))}
+          </ul>
+        </details>
+        <a class="step" href={`/projects/${after.slug}`} aria-label={`Next project: ${after.data.title}`}>
+          <span class="step-name">{after.data.title}</span><span class="step-short">{after.data.shortName}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </a>
+      </nav>
+    </div>
+
+    <a class="port port-back top-back" href="/projects">Back to projects</a>
 
     <div class="project-top">
       <header>
@@ -65,9 +103,9 @@ const sections = headings.filter(({ depth }) => depth === 2);
       </figure>
 
       <dl class="project-facts">
-        <div><dt>Role</dt><dd>{role}</dd></div>
-        <div><dt>Skills</dt><dd>{tech.join(", ")}</dd></div>
-        <div><dt>Status</dt><dd>{status}</dd></div>
+        <div><dt>Ownership</dt><dd>{ownership}</dd></div>
+        <div><dt>Skills</dt><dd>{skills.join(", ")}</dd></div>
+        <div><dt>Status</dt><dd set:html={status} /></div>
       </dl>
     </div>
 
@@ -84,36 +122,16 @@ const sections = headings.filter(({ depth }) => depth === 2);
         <Content />
       </article>
 
-      <aside class="side">
-        {sections.length > 1 && (
-          <nav class="toc" aria-label="On this page">
-            <p>On this page</p>
-            <ul id="toc-list">
-              {sections.map(({ slug, text }) => (
-                <li><a href={`#${slug}`}>{text}</a></li>
-              ))}
-            </ul>
-            {/* Small screens: a tag with the current section that opens the chip */}
-            <button class="toc-tag" type="button" aria-expanded="false" aria-controls="toc-list">
-              <span class="toc-number">1</span>
-              <span class="toc-name">{sections[0].text}</span>
-            </button>
-          </nav>
-        )}
-
-        <nav class="jump" aria-label="All projects">
-          <a class="port port-back" href="/projects">Back to projects</a>
-          <details>
-            <summary>All projects</summary>
-            <ul>
-              <li class="jump-back"><a href="/projects">Back to projects</a></li>
-              {projects.map(({ slug, data }) => (
-                <li><a href={`/projects/${slug}`} aria-current={slug === project.slug ? "page" : undefined}>{data.title}</a></li>
-              ))}
-            </ul>
-          </details>
+      {sections.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            {sections.map(({ slug, text }) => (
+              <li><a href={`#${slug}`}>{text}</a></li>
+            ))}
+          </ul>
         </nav>
-      </aside>
+      )}
     </div>
 
     <footer class="sheet-end">
@@ -130,17 +148,13 @@ const sections = headings.filter(({ depth }) => depth === 2);
   </Sheet>
 
   <script>
-    // Highlight the current section's pin, and name it on the small-screen tag
-    const toc = document.querySelector<HTMLElement>(".toc");
-    if (toc) {
-      const pins = [...toc.querySelectorAll("a")];
-      const headings = pins.map((pin) => document.getElementById(pin.hash.slice(1))!);
-      const tag = toc.querySelector<HTMLButtonElement>(".toc-tag")!;
+    const pickers = [...document.querySelectorAll<HTMLDetailsElement>(".picker")];
 
-      const open = (on: boolean) => {
-        toc.classList.toggle("open", on);
-        tag.setAttribute("aria-expanded", String(on));
-      };
+    // Highlight the current section in the chip and the menu, and name it on the menu
+    const sections = document.querySelector<HTMLDetailsElement>(".sections");
+    if (sections) {
+      const lists = [document.querySelector(".toc")!, sections].map((list) => [...list.querySelectorAll("a")]);
+      const headings = lists[0].map((pin) => document.getElementById(pin.hash.slice(1))!);
 
       const update = () => {
         // A section starts once its heading is in the top 30% of the screen
@@ -150,60 +164,28 @@ const sections = headings.filter(({ depth }) => depth === 2);
           if (heading.getBoundingClientRect().top < line) current = i;
         });
         if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = headings.length - 1;
-        pins.forEach((pin, i) => pin.classList.toggle("active", i === current));
-        tag.querySelector(".toc-number")!.textContent = String(current + 1);
-        tag.querySelector(".toc-name")!.textContent = pins[current].textContent;
-
-        // The tag waits until the top photo is out of the way
-        const reading = headings[0].getBoundingClientRect().top < innerHeight / 2;
-        toc.classList.toggle("reading", reading);
-        if (!reading) open(false);
+        lists.forEach((pins) => pins.forEach((pin, i) => pin.classList.toggle("active", i === current)));
+        sections.querySelector(".section-number")!.textContent = String(current + 1);
+        sections.querySelector(".section-name")!.textContent = headings[current].textContent;
       };
 
-      tag.addEventListener("click", () => open(!toc.classList.contains("open")));
-      pins.forEach((pin) => pin.addEventListener("click", () => open(false)));
-      document.addEventListener("click", (event) => {
-        if (!toc.contains(event.target as Node)) open(false);
-      });
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && toc.classList.contains("open")) {
-          open(false);
-          tag.focus();
-        }
-      });
+      lists[1].forEach((pin) => pin.addEventListener("click", () => (sections.open = false)));
       addEventListener("scroll", update, { passive: true });
       addEventListener("resize", update);
       update();
     }
 
-    // The project menu shows up once the button at the top has scrolled away
-    const jump = document.querySelector<HTMLElement>(".jump")!;
-    const menu = jump.querySelector("details")!;
-    const content = document.querySelector(".project-content")!;
-    const topButton = document.querySelector(".sheet .port-back")!;
-
-    const showJump = () => {
-      const reading = content.getBoundingClientRect().top < innerHeight / 2;
-      jump.classList.toggle("past", topButton.getBoundingClientRect().bottom < 64);
-      jump.classList.toggle("reading", reading);
-    };
-
     document.addEventListener("click", (event) => {
-      if (!menu.contains(event.target as Node)) menu.open = false;
+      pickers.forEach((picker) => {
+        if (!picker.contains(event.target as Node)) picker.open = false;
+      });
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && menu.open) {
-        menu.open = false;
-        menu.querySelector("summary")!.focus();
-      }
+      if (event.key !== "Escape") return;
+      pickers.filter((picker) => picker.open).forEach((picker) => {
+        picker.open = false;
+        picker.querySelector("summary")!.focus();
+      });
     });
-    // In a short window, scroll the column so the whole list shows
-    const side = document.querySelector(".side")!;
-    menu.addEventListener("toggle", () => {
-      side.scrollTop = menu.open ? side.scrollHeight : 0;
-    });
-    addEventListener("scroll", showJump, { passive: true });
-    addEventListener("resize", showJump);
-    showJump();
   </script>
 </Layout>

@@ -224,7 +224,7 @@ const featured: { slug: string; w: number; h: number }[] = [
   { slug: "flight-computer", w: 240, h: 236 },
   { slug: "motor-controller", w: 290, h: 226 },
   { slug: "maskless-litho-stepper", w: 226, h: 226 },
-  { slug: "ground-station-radio", w: 285, h: 190 },
+  { slug: "ground-station-radio", w: 196, h: 271 },
 ];
 const PHONE = { width: 400, height: 1181, pitch: 7 };
 const phoneChip = { x: 52, y: 96, w: 296, h: 350 };
@@ -434,7 +434,10 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
             {art === "bell" && <img src={image} alt="" />}
 
             {art === "radio" && (
-              <svg viewBox="0 0 240 160" aria-hidden="true">
+              <>
+              {/* The phone slide has room for a photo of the payload instead */}
+              <img src="/images/board/payload.webp" alt="" class="for-phone payload" loading="lazy" />
+              <svg viewBox="0 0 240 160" class="for-wide" aria-hidden="true">
                 <path class="antenna" d="M96 34H76V14H60V54H44V14H28V54H12V14" />
                 <rect x="96" y="6" width="138" height="148" rx="6" class="can" />
                 <rect x="104" y="14" width="122" height="132" rx="3" class="can-lip" />
@@ -444,6 +447,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                 {[83.5, 94.5, 105.5, 116.5].map((cy) => <rect x="80" y={cy - 3.5} width="18" height="7" class="pad" />)}
                 <path class="wave" d="M30 2a20 20 0 0 1 28 0M20 -9a34 34 0 0 1 48 0" />
               </svg>
+              </>
             )}
           </span>
           <span class="silk part-label"><strong>{label}</strong><span>{note}</span></span>

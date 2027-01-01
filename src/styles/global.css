@@ -696,6 +696,10 @@ img {
   overflow: visible;
 }
 
+.payload {
+  border-radius: 8px;
+}
+
 .wave {
   fill: none;
   stroke: var(--trace-on);
@@ -1363,7 +1367,7 @@ img {
 
 .project-facts div {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   align-items: baseline;
   gap: 16px;
   padding: 12px 16px;
@@ -1395,11 +1399,11 @@ img {
 }
 
 /* Page contents, drawn as a chip with one pin per section */
-.side {
+.toc {
   position: sticky;
-  top: 96px;
+  top: 144px;
   align-self: start;
-  max-height: calc(100vh - 128px);
+  max-height: calc(100vh - 176px);
   overflow-y: auto;
   padding-left: 36px;
   font-size: 0.875rem;
@@ -1454,89 +1458,171 @@ img {
   border-bottom: 3px solid var(--wire);
 }
 
-.toc-tag {
+/* Section menu, project menu and arrows, always on screen */
+.sheet-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -24px -48px 0;
+  padding: 12px 48px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sheet);
+  font-size: 0.875rem;
+}
+
+.sheet-bar .port {
+  margin-right: auto;
+  font-size: inherit;
+}
+
+.top-back {
   display: none;
 }
 
-/* Back to the list, or straight to another project */
-/* As wide as the chip with its pins, so each name fits on one line */
-.jump {
-  margin: 16px 0 0 -36px;
+.switcher {
+  display: flex;
 }
 
-.jump .port {
-  margin-bottom: 8px;
-  font-size: 0.875rem;
-  visibility: hidden;
+.picker {
+  position: relative;
 }
 
-.jump.past .port {
-  visibility: visible;
-}
-
-.jump summary {
+.picker summary,
+.step {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
   border: 1.5px solid var(--part-line);
   background: var(--part);
+  color: var(--text);
   font-weight: 600;
+  white-space: nowrap;
   list-style: none;
   cursor: pointer;
 }
 
-.jump summary::-webkit-details-marker {
+.step {
+  gap: 6px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.step:first-child { padding-left: 8px; }
+.step:last-child { padding-right: 8px; }
+
+.step:hover {
+  color: var(--wire);
+}
+
+.step-short {
   display: none;
 }
 
-.jump summary::after {
+.step:first-child { border-right: 0; }
+.step:last-child { border-left: 0; }
+
+.step svg {
+  width: 20px;
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.picker summary::after {
   content: "";
   width: 7px;
   height: 7px;
-  margin-top: -4px;
+  margin: -4px 0 0 auto;
   border: solid var(--wire);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
-.jump [open] summary::after {
+.picker[open] summary::after {
   margin-top: 4px;
   transform: rotate(-135deg);
 }
 
-.jump ul {
+.section-number {
+  min-width: 20px;
+  border-bottom: 3px solid var(--wire);
+  color: var(--wire);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.picker ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 272px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
   margin: 0;
   padding: 4px 0;
   border: 1.5px solid var(--part-line);
-  border-top: 0;
   background: var(--part);
   list-style: none;
 }
 
-.jump li a {
+.sections ul {
+  width: 208px;
+  counter-reset: pin;
+}
+
+.picker li a {
   display: block;
-  padding: 4px 12px;
+  padding: 6px 12px;
   color: var(--text);
   text-decoration: none;
 }
 
-.jump li a:hover,
-.jump [aria-current] {
+.sections li a {
+  counter-increment: pin;
+}
+
+.sections li a::before {
+  content: counter(pin);
+  display: inline-block;
+  width: 28px;
+  color: var(--muted);
+}
+
+.picker li a:hover,
+.picker .active,
+.picker [aria-current] {
   color: var(--wire);
 }
 
-.jump [aria-current] {
+.picker .active,
+.picker [aria-current] {
   font-weight: 600;
 }
 
-.jump-back {
+.picker-back {
   display: none;
 }
 
 .project-content > :first-child {
   margin-top: 0;
+}
+
+/* Jumping to a section stops below the header and the bar */
+@media (min-width: 1001px) {
+  .project-content h2 {
+    scroll-margin-top: 160px;
+  }
 }
 
 /* Sections are separated by a wire with a junction dot */
@@ -2403,125 +2489,97 @@ img {
     grid-template-columns: minmax(0, 720px);
   }
 
-  .side {
-    display: contents;
-  }
-
-  .toc,
-  .jump {
-    position: fixed;
-    z-index: 6;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    margin: 0;
-    font-size: 1rem;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s, visibility 0.15s;
-  }
-
   .toc {
-    right: 16px;
-  }
-
-  .jump {
-    left: 16px;
-  }
-
-  .toc.reading,
-  .jump.reading {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .jump .port {
     display: none;
   }
 
-  .jump summary {
-    gap: clamp(4px, 3vw, 12px);
-    min-height: 44px;
-    font-size: 0.875rem;
+  /* Along the bottom, in reach of a thumb. Menus open upward */
+  .sheet-bar {
+    position: fixed;
+    inset: auto 0 0;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
   }
 
-  /* Opens upward, above the tag */
-  .jump ul {
-    position: absolute;
+  .sheet-bar .port {
+    display: none;
+  }
+
+  .top-back {
+    display: inline-block;
+  }
+
+  .switcher {
+    position: relative;
+    order: -1;
+  }
+
+  .switcher .picker {
+    position: static;
+  }
+
+  .picker summary,
+  .step {
+    height: 44px;
+  }
+
+  /* The name sits under the arrow */
+  .step,
+  .step:first-child,
+  .step:last-child {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    width: 62px;
+    padding: 0;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .step:last-child {
+    flex-direction: column-reverse;
+  }
+
+  .picker ul {
+    top: auto;
     bottom: calc(100% + 8px);
-    left: 0;
-    width: 272px;
     max-width: calc(100vw - 32px);
     max-height: calc(100svh - 200px);
-    overflow-y: auto;
-    border-top: 1.5px solid var(--part-line);
   }
 
-  .jump li a {
+  .switcher ul {
+    right: auto;
+    left: 0;
+  }
+
+  .picker li a {
     padding: 10px 16px;
   }
 
-  .jump-back {
+  .picker-back {
     display: block;
     margin-bottom: 8px;
     border-bottom: 1px solid var(--line);
     font-weight: 600;
   }
 
-  .jump summary::after {
+  .picker summary::after {
     margin-top: 4px;
     transform: rotate(-135deg);
   }
 
-  .jump [open] summary::after {
+  .picker[open] summary::after {
     margin-top: -4px;
     transform: rotate(45deg);
   }
 
-  .toc p,
-  .toc ul {
-    display: none;
-  }
-
-  .toc.open ul {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 8px);
-    display: block;
-    width: 208px;
-    max-height: calc(100svh - 200px);
-    overflow-y: auto;
-  }
-
-  /* The pins sit inside the chip here, since text runs behind it */
-  .toc a {
-    padding: 10px 16px 10px 52px;
-  }
-
-  .toc a::before {
-    left: 0;
-    width: 36px;
-  }
-
-  .toc-tag {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1.5px solid var(--part-line);
-    background: var(--part);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .toc-number {
-    min-width: 20px;
-    border-bottom: 3px solid var(--wire);
-    color: var(--wire);
-    line-height: 1.3;
-    text-align: center;
+  /* Keeps the footer clear of the bar */
+  body:has(.sheet-bar) {
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
   }
 }
 
@@ -2810,6 +2868,30 @@ main figure a[href^="/images/"] {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Short names next to the arrows once the full ones don't fit */
+@media (max-width: 1240px) {
+  .step-name { display: none; }
+  .step-short { display: inline; }
+}
+
+/* Leaves room in the project bar for long section names */
+@media (max-width: 480px) {
+  .picker summary { gap: 8px; padding: 0 10px; }
+  .picker summary::after { display: none; }
+  .picker summary .all { display: none; }
+  .picker summary span::first-letter { text-transform: uppercase; }
+  .switcher summary > span { display: inline-block; }
+}
+
+@media (max-width: 374px) {
+  .sheet-bar { padding-inline: 8px; }
+  .picker summary { gap: 6px; padding: 0 7px; }
+}
+
+@media (max-width: 345px) {
+  .sheet-bar .step { width: 50px; font-size: 0.625rem; }
 }
 
 /* Leaves room between the cable labels for the traces */

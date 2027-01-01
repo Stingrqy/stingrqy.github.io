@@ -3,14 +3,15 @@ import { defineCollection, z } from "astro:content";
 const projects = defineCollection({
   schema: z.object({
     title: z.string(),
+    shortName: z.string(), // for the arrows on small screens
     description: z.string(),
-    tech: z.array(z.string()),
+    skills: z.array(z.string()),
     image: z.string().optional(),
     card: z.string().optional(), // whole picture for the Projects page, when the photo would be cropped
     // The main picture, shown at the top of the page
     photo: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
-    role: z.string(),
-    status: z.string(),
+    ownership: z.string(),
+    status: z.string(), // can include a link
     // The src link from an Altium 365 viewer embed code
     altium: z
       .string()

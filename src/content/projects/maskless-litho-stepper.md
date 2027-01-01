@@ -1,5 +1,6 @@
 ---
 title: "Maskless lithography stepper"
+shortName: "Litho"
 description: "Code that sends chip patterns from a computer to an FPGA, for a machine that prints them without a physical mask"
 image: "/images/litho/testMask.webp"
 card: "/images/litho/testMask.webp"
@@ -7,9 +8,9 @@ photo:
   src: "/images/litho/testMask.webp"
   alt: "Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"
   caption: "The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print"
-role: "FPGA and embedded engineer on a team of six, IEEE technical program"
+ownership: "The path from a computer to the FPGA, on a team of six"
 status: "Won Best Overall out of 10+ teams in a two-quarter program run by Northwestern's IEEE student branch"
-tech: ["SystemVerilog", "FPGA", "C++", "Python"]
+skills: ["FPGA design (SystemVerilog)", "embedded C++", "image processing (Python)"]
 importance: 4
 ---
 

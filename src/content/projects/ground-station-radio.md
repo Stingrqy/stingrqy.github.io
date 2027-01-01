@@ -1,14 +1,15 @@
 ---
 title: "LoRa telemetry link"
+shortName: "LoRa"
 description: "The radio link that sends live data from our 10,000 ft competition rocket to the ground. I wrote the code on both ends"
 image: "/images/payload/payload2026.webp"
 photo:
   src: "/images/payload/payload2026.webp"
   alt: "Hands holding a cylindrical rocket payload with circuit boards and a radio on top"
   caption: "An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration of the whole payload"
-role: "Telemetry software, NUSTARS Rocketry"
+ownership: "The code on both ends, for the payload and the ground station"
 status: "Flew in 2026 and sent live data for part of the flight. This year's rover radio builds on it"
-tech: ["Embedded C", "Python", "LoRa", "STM32"]
+skills: ["Wireless communication", "embedded C", "Python", "debugging in the field"]
 importance: 5
 ---
 

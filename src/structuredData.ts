@@ -53,8 +53,8 @@ export function projectData({ slug, data }: CollectionEntry<"projects">) {
     description: data.description,
     url: `${SITE}projects/${slug}/`,
     image: new URL(data.photo.src, SITE).href,
-    keywords: data.tech.join(", "),
-    creativeWorkStatus: data.status,
+    keywords: data.skills.join(", "),
+    creativeWorkStatus: data.status.replace(/<[^>]+>/g, ""),
     // Says I worked on it, not that I did all of it; the page says who did what
     contributor: { "@type": "Person", "@id": ME, name: "Nathan Wu", url: SITE },
   };

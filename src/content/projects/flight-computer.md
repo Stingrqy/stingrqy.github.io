@@ -1,5 +1,6 @@
 ---
 title: "Flight computer"
+shortName: "Flight"
 description: "The STM32H7 flight computer I designed for our rocketry team's competition rocket"
 image: "/images/flightComputer/firstBoard.webp"
 card: "/images/board/flightComputer.webp"
@@ -7,9 +8,9 @@ photo:
   src: "/images/flightComputer/firstBoard.webp"
   alt: "Green square circuit board with a large STM32 chip, GNSS module, patch antenna, and microSD socket"
   caption: "The first board. The empty BMI and 581 spots are the sensors that were out of stock"
-role: "Electrical Lead and board owner, NUSTARS Rocketry"
+ownership: "The whole board: schematic, layout, bring-up, and sensor firmware"
 status: "Flew in November 2026, and the second board is ordered"
-tech: ["Altium Designer", "STM32H7", "Embedded C", "CAN FD"]
+skills: ["PCB design (Altium)", "board bring-up", "sensor drivers in C", "debugging hardware"]
 importance: 1
 ---
 

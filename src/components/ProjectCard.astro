@@ -19,6 +19,6 @@ const { title, description, status, card, slug } = Astro.props;
     </span>
     <strong>{title}</strong>
     <span>{description}</span>
-    <span class="card-status">{status}</span>
+    <span class="card-status">{status.replace(/<[^>]+>/g, "")}</span>
   </a>
 </li>

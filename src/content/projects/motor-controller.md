@@ -1,5 +1,6 @@
 ---
 title: "Motor controller"
+shortName: "Motor"
 description: "The 24 V, 20 A peak motor controller inside our actuator at Kinetic Robotics"
 image: "/images/motorController/rev3.webp"
 card: "/images/board/motorController.webp"
@@ -7,9 +8,9 @@ photo:
   src: "/images/motorController/rev3.webp"
   alt: "Compact green circuit board with a USB-C port and one white connector"
   caption: "Revision 3, with USB-C and a single connector for the harness"
-role: "Co-founder, Kinetic Robotics"
+ownership: "The whole board, plus the firmware on top of ST's SDK"
 status: "On the third revision, and shipping test units to our first customer"
-tech: ["Altium Designer", "STM32G4", "Embedded C", "LTspice"]
+skills: ["Power electronics", "PCB design (Altium)", "circuit simulation (LTspice)", "board bring-up", "embedded C"]
 importance: 2
 ---
 

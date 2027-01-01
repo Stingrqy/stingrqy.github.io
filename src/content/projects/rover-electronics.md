@@ -1,5 +1,6 @@
 ---
 title: "Rover electronics"
+shortName: "Rover"
 description: "Five boards that run the rover in this year's rocket payload"
 image: "/images/rover/boardStack.webp"
 card: "/images/board/rover.webp"
@@ -7,9 +8,9 @@ photo:
   src: "/images/rover/boardStack.webp"
   alt: "CAD model of green circuit boards stacked between honeycomb rover wheels"
   caption: "The five boards in the rover CAD model"
-role: "Electrical Lead, NUSTARS Rocketry"
+ownership: "Splitting up the boards, their requirements, design reviews, and final layouts"
 status: "In progress. The layouts are done"
-tech: ["Altium Designer", "STM32", "CAN FD", "LoRa"]
+skills: ["System design", "PCB layout (Altium)", "design review", "leading a team"]
 importance: 3
 ---
 
