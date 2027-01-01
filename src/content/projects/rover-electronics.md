@@ -1,6 +1,6 @@
 ---
 title: "Rover electronics"
-description: "Five boards that run a rover after it lands in our rocket"
+description: "Five boards that run the rover in this year's rocket payload"
 image: "/images/rover/boardStack.webp"
 card: "/images/board/rover.webp"
 photo:
@@ -8,34 +8,38 @@ photo:
   alt: "CAD model of green circuit boards stacked between honeycomb rover wheels"
   caption: "The five boards in the rover CAD model"
 role: "Electrical Lead, NUSTARS Rocketry"
-status: "Layouts are done, but it hasn't flown yet"
+status: "In progress. The layouts are done"
 tech: ["Altium Designer", "STM32", "CAN FD", "LoRa"]
 importance: 3
 ---
 
 ## Overview
 
-Our rocket's payload is a rover that deploys after landing. I split its electronics into five 4-layer boards that communicate over CAN FD.
+This is our rocketry team's payload for this year, so it's very much in progress. It's a rover that deploys after the rocket lands, and its electronics are five 4-layer boards that talk to each other over CAN FD.
 
-I set the requirements for each board, reviewed the part choices and schematics, and finalized the layouts. Team members chose the parts and drew most of the schematics for every board except avionics.
+I split it into the five boards, set the requirements for each one, reviewed the parts and schematics, and finalized the layouts. Team members chose the parts and drew most of the schematics for every board except avionics.
 
 <figure>
 <a href="/images/rover/motorBoard.webp"><img src="/images/rover/motorBoard.webp" alt="3D render of a green motor driver board with a cutout on the left side"></a>
 <figcaption>The motor board. Sophia Bian chose the parts and drew the schematic. I reviewed it and did the layout</figcaption>
 </figure>
 
-## Why five boards
+## Specs
 
-- **Room for everyone:** we had a lot of new members, and splitting the design was easier than having 10 people work in the same PCB document. It also gave them more ownership of their boards.
-- **Easier debugging:** a problem on one board is easier to find, and a failed part is less likely to take everything else down with it.
-- **Fitting the space:** the payload has to fit a 4U CubeSat form factor, so the boards stack vertically.
-
-## Boards
-
-| Board | What it does |
+| Board | What's on it |
 |---|---|
-| Power | 3 buck converters, load switches, and current monitoring for the other four boards |
-| Avionics | Navigation sensors and logging, using the second [flight computer](/projects/flight-computer) |
-| Motor | Drives two brushless motors, with current sensing and overcurrent protection |
-| Telemetry | SX1262 LoRa radio with a matching network designed by our members |
-| Camera | Camera, SD card logging, and ultrasonic object detection |
+| Avionics | The second [flight computer](/projects/flight-computer) |
+| Power | 3 buck converters, load switches, current monitoring for the other four boards |
+| Motor | 2 brushless motor drivers with current sensing and overcurrent protection |
+| Telemetry | SX1262 LoRa radio |
+| Camera | Arducam, SD card, ultrasonic sensor |
+
+## Design
+
+We went with five boards because we had a lot of new members, and it was the easiest way to split up the work without having 10 people in the same PCB document. It also gave everyone more ownership of their board.
+
+It helps with debugging too, since if one part fails, it doesn't take all the rest with it. We also have to fit in a 4U CubeSat form factor, and separate boards can stack vertically.
+
+## Next steps
+
+The layouts are done, but the rover hasn't flown yet. I'll add pictures and test results here as we get them.
