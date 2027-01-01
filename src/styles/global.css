@@ -1330,13 +1330,16 @@ img {
   margin-top: 32px;
 }
 
-/* Centered between the facts and the edge of the sheet */
+/* Centered between the facts and the edge of the sheet, and against the
+   title and facts beside it */
 .project-photo {
   display: grid;
   grid-area: photo;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  align-content: center;
   justify-items: center;
+  position: relative;
+  top: 8px; /* there's more space under the facts than over the title */
   margin: 0;
 }
 
@@ -2628,6 +2631,10 @@ img {
   .project-top {
     grid-template: "title" "photo" "facts" / minmax(0, 1fr);
     margin-top: 24px;
+  }
+
+  .project-photo {
+    top: 0;
   }
 
   .project-photo img {

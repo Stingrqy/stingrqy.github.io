@@ -68,7 +68,8 @@ async function layOut(url: string) {
   watchChip(layer);
   watchInnerLayer(layer);
   restoreSlides(layer);
-  const images = [...layer.querySelectorAll("img")].map((image) => image.decode().catch(() => {}));
+  // Lazy pictures may never load (one is hidden on computers), so don't wait for them
+  const images = [...layer.querySelectorAll<HTMLImageElement>('img:not([loading="lazy"])')].map((image) => image.decode().catch(() => {}));
   await Promise.race([Promise.all(images), wait(500)]);
   return { layer, title };
 }
@@ -154,7 +155,8 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
   if (!goingHome) layer.style.clipPath = `inset(${-gap - 2}px 0 0)`;
 
   const slide: KeyframeAnimationOptions = {
-    duration: 1200 + Math.min(600, unscrolled * 0.6),
+    // Going home always takes the same time, however far down the page it starts
+    duration: 1200 + (goingHome ? 0 : Math.min(600, unscrolled * 0.6)),
     easing: "cubic-bezier(0.6, 0, 0.3, 1)",
     fill: "both",
   };
