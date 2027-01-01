@@ -7,28 +7,33 @@ photo:
   src: "/images/litho/testMask.webp"
   alt: "Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"
   caption: "The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print"
-role: "FPGA and embedded engineer, six-person IEEE team"
-status: "Won Best Overall out of 10+ teams at the IEEE design showcase. The projector part isn't built yet"
-tech: ["SystemVerilog", "FPGA", "C++", "SPI"]
+role: "FPGA and embedded engineer on a team of six, IEEE technical program"
+status: "Won Best Overall out of 10+ teams in a two-quarter program run by Northwestern's IEEE student branch"
+tech: ["SystemVerilog", "FPGA", "C++", "Python"]
 importance: 4
 ---
 
 ## Overview
 
-Our team set out to build a lithography machine that prints chip patterns with a digital projector instead of a physical mask. I wrote the software and firmware that move a mask image from a computer to the FPGA that would drive the projector.
+This was for a technical program run by Northwestern's IEEE student branch. Teams worked on a project for two quarters, then presented it at a showcase. Ours had six people, and we set out to build a lithography machine that prints chip patterns with a projector chip (DLP) instead of a physical mask. I worked on getting the patterns from a computer to the FPGA that would drive the projector.
+
+I wrote the Python scripts that slice up a KLayout mask, clean up the images, and send them to a Teensy. I also wrote the Teensy code that passes them on to the FPGA, and the FPGA's SPI and I2C modules. SPI carries the images, and I2C is for talking to the projector's controller.
+
+My teammates worked on the boards for the projector chip, its power, and the FPGA, along with the stepper motors, the optics, and the FPGA's video output.
 
 <ol class="chain">
 <li><strong>KLayout mask</strong><span>Sliced into 1280 x 720 tiles</span></li>
 <li><strong>Python</strong><span>Sends 512-&NoBreak;byte chunks</span></li>
 <li><strong>Teensy</strong><span>Checks and forwards over SPI</span></li>
-<li><strong>Artix-7 FPGA</strong><span>Receives and buffers</span></li>
-<li><strong>Projector</strong><span>Planned</span></li>
+<li><strong>FPGA</strong><span>Receives and buffers</span></li>
+<li><strong>Projector</strong><span>Not built</span></li>
 </ol>
 
 ## Specs
 
 | Item | Value |
 |---|---|
+| FPGA | Artix-7, on a Basys 3 dev board |
 | Image size | 1280 x 720, to match the projector chip |
 | Computer to Teensy | USB serial, 512-byte chunks, each acknowledged |
 | Teensy to FPGA | SPI at 20 MHz |
@@ -36,25 +41,29 @@ Our team set out to build a lithography machine that prints chip patterns with a
 | Error checking | CRC16 over the whole image |
 | FPGA modules | SPI, I2C, FIFO, and video output, in SystemVerilog |
 
-I wrote the SPI and I2C modules. A teammate wrote the video conversion.
+## Design
 
-## How it works
+The computer sends each image in chunks and waits for the Teensy to acknowledge every one before sending the next. At the end, the Teensy compares its CRC16 with the computer's. If they match, it passes the CRC16 to the FPGA to check too.
 
-1. A Python script slices the mask into tiles, and another stitches them back together so the result can be checked.
-2. The computer sends each image in chunks and waits for the Teensy to acknowledge every one.
-3. The Teensy runs a state machine that either forwards image data to the FPGA or sends commands to the projector controller.
-4. At the end, the Teensy compares its CRC16 with the computer's, then passes it to the FPGA for a second check.
+The Teensy can also switch from sending images to sending commands, so we could set up the projector's controller from the same computer.
 
-## What went wrong
+## Problems
 
-- **A full image doesn't fit in the Teensy's buffer.** I split it into chunks and updated the CRC16 as each chunk arrived.
-- **Command lengths vary.** An end byte could also appear inside the data, so the computer sends the length first.
-- **KLayout exports left black squares in the Siemens star.** I wrote a cleanup step that removes them before sending.
+A full image doesn't fit in the Teensy's buffer, so I couldn't just load it and check it at the end. I had to split it into chunks and update the CRC16 as each one came in.
+
+The projector's commands are all different lengths, and I couldn't use an end byte since the same byte could show up in the data. So the computer sends the length first.
+
+KLayout also kept leaving black squares in the middle of the Siemens star, and nothing I changed in the conversion got rid of them. I ended up writing a separate script that removes them before sending.
+
+## Results
+
+We got images going from the computer to the Teensy to the FPGA on real hardware. The whole machine was too big for two quarters and the budget we had, so we never ordered the projector board, and it hasn't printed anything.
+
+At the showcase, we presented how the whole system fits together, the stepper and optics, the patterns I made in KLayout, and the path the data takes. We won Best Overall out of 10+ teams.
 
 ## Next steps
 
-- Cancel a transfer that fails and tell the FPGA to discard the data
-- Connect the projector and print the test mask
+We got funding to keep working on it, and some of the team stayed to continue. It's now its own club inside IEEE that works on both chip fabrication and design. I'm not involved anymore, since I didn't think I'd have time for it on top of leading electrical at NUSTARS.
 
 ## Code
 
