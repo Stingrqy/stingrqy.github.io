@@ -5,6 +5,7 @@
   without a reload, which would show as a blink.
 */
 import { restoreSlides, watchChip, watchInnerLayer, watchParts } from "./board";
+import { watchHoles } from "./meadow";
 
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -193,6 +194,7 @@ async function follow(url: string, name: string, { push }: { push: boolean }) {
   root.style.minHeight = "";
   moving = false;
   prepare();
+  watchHoles();
   watchParts(); // only now, so parts light up in view instead of popping in lit
 }
 

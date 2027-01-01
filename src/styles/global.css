@@ -1921,6 +1921,36 @@ img {
   margin-top: 24px;
 }
 
+/* The easter egg along the bottom edge, and the two holes that start it */
+.meadow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 112px;
+  pointer-events: none;
+}
+
+.hole {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hole.right {
+  right: 12px;
+  left: auto;
+}
+
 /* Resume */
 .resume-head {
   display: flex;
