@@ -445,7 +445,16 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                 <text x="165" y="78" class="etched">SX1276</text>
                 <text x="165" y="98" class="etched small">LoRa</text>
                 {[83.5, 94.5, 105.5, 116.5].map((cy) => <rect x="80" y={cy - 3.5} width="18" height="7" class="pad" />)}
-                <path class="wave" d="M30 2a20 20 0 0 1 28 0M20 -9a34 34 0 0 1 48 0" />
+                <circle cx="216" cy="80" r="4" class="link-led" />
+                {/* A packet goes out through the antenna, and the reply comes back in */}
+                {["", "reply"].map((way) => (
+                  <>
+                    <path class:list={["packet", way]} d="M96 34H76V14H60V54H44V14H28V54H12V14" pathLength="1" />
+                    {[18, 30, 42].map((r, i) => (
+                      <path class:list={["wave", way]} style={`--i:${i}`} d={`M${44 - r * 0.72} ${12 - r * 0.69}A${r} ${r} 0 0 1 ${44 + r * 0.72} ${12 - r * 0.69}`} />
+                    ))}
+                  </>
+                ))}
               </svg>
               </>
             )}

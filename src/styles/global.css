@@ -702,17 +702,58 @@ img {
   border-radius: 8px;
 }
 
-.wave {
+/* While pointed at: a packet out, a reply back, and the LED blinks. Repeats every 2.8s */
+.wave,
+.packet {
+  --color: var(--trace-on);
   fill: none;
-  stroke: var(--trace-on);
+  stroke: var(--color);
   stroke-width: 4;
   stroke-linecap: round;
   opacity: 0;
-  transition: opacity 200ms var(--ease);
 }
 
-.part-radio:is(:hover, :focus-visible, .lit) .wave {
-  opacity: 1;
+.wave { transform-origin: 44px 12px; }
+.packet { stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 0.3 2; }
+.reply { --color: var(--robot); }
+.link-led { fill: #6c6963; }
+
+.part-radio:is(:hover, :focus-visible, .lit) {
+  .wave:not(.reply) { opacity: 1; } /* for reduced motion, which skips the rest */
+  .wave { animation: wave-out 2800ms calc(300ms + var(--i) * 130ms) ease-out infinite both; }
+  .wave.reply { animation: wave-in 2800ms calc(1300ms + (2 - var(--i)) * 130ms) ease-in infinite both; }
+  .packet { animation: packet-out 2800ms linear infinite both; }
+  .packet.reply { animation: packet-in 2800ms 1850ms linear infinite both; }
+  .link-led { animation: link-led 2800ms 2200ms infinite; }
+}
+
+@keyframes wave-out {
+  0% { opacity: 0; transform: scale(0.75); }
+  7% { opacity: 1; }
+  28%, 100% { opacity: 0; transform: scale(1.12); }
+}
+
+@keyframes wave-in {
+  0% { opacity: 0; transform: scale(1.12); }
+  12% { opacity: 1; }
+  24%, 100% { opacity: 0; transform: scale(0.75); }
+}
+
+@keyframes packet-out {
+  0% { opacity: 1; stroke-dashoffset: 0.3; }
+  15% { opacity: 1; stroke-dashoffset: -1; }
+  15.1%, 100% { opacity: 0; stroke-dashoffset: -1; }
+}
+
+@keyframes packet-in {
+  0% { opacity: 1; stroke-dashoffset: -1; }
+  13% { opacity: 1; stroke-dashoffset: 0.3; }
+  13.1%, 100% { opacity: 0; stroke-dashoffset: 0.3; }
+}
+
+@keyframes link-led {
+  0%, 14% { fill: #2bff8a; stroke: #0d9a4c; stroke-width: 4; }
+  20%, 100% { fill: #6c6963; stroke: transparent; stroke-width: 4; }
 }
 
 /* LED stand: the seven LEDs light up in turn */
