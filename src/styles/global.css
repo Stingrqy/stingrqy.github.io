@@ -788,6 +788,18 @@ img {
   width: 100%;
 }
 
+/* On the big board, About me's box overlaps the LED stand, so only what's drawn is clickable */
+@media (min-width: 901px) {
+  .lead[data-part="about"],
+  .lead[data-part="about"] svg {
+    pointer-events: none;
+  }
+
+  .lead[data-part="about"] :is(.lead-label, svg *) {
+    pointer-events: auto;
+  }
+}
+
 .leads > a:is(:hover, :focus-visible, .lit) .trace {
   stroke: var(--trace-on);
 }

@@ -146,11 +146,11 @@ const leads: Lead[] = [
     ],
   },
   {
-    name: "about", label: "About me", x: 790,
+    name: "about", label: "About me", x: 745,
     stubs: [715, 735].map((x) => ({ d: `M${x} 494V506`, via: [x, 506] })),
     buried: [
-      [[715, 506], [715, 531], [805, 621], [805, 1083], [756, 1132]],
-      [[735, 506], [735, 525], [820, 610], [820, 1102], [790, 1132]],
+      [[715, 506], [715, 531], [805, 621], [805, 1038], [711, 1132]],
+      [[735, 506], [735, 525], [820, 610], [820, 1057], [745, 1132]],
     ],
   },
   {
@@ -489,6 +489,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
             {name === "about" && (
               <>
                 {/* Series resistors on TX and RX, and a ground via */}
+                <rect x="-50" y="50" width="110" height="2150" fill="transparent" />
                 <path d="M-34 62V165M0 62V165M34 165V128" class="trace" />
                 <Resistor x={-34} y={98} text="330" upright />
                 <Resistor x={0} y={98} text="330" upright />
