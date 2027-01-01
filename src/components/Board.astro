@@ -28,10 +28,16 @@ interface Part {
   net: { route: Point[]; lines: number };
 }
 
+// The rocket's two visible fin tabs, drawn over the picture so that they can move
+const finTabs = [
+  { d: "M32 518L53 532L43 540L22 524Z", hinge: "32px 518px", swing: [-0.211, 1.158, 0.316, -1.737] },
+  { d: "M100 564L119 581L108 588L89 572Z", hinge: "100px 564px", swing: [-0.201, 1.103, 0.224, -1.233] },
+];
+
 const parts: Record<string, Part> = {
   "flight-computer": {
     label: "Flight computer",
-    note: "Flown November 2026",
+    note: "Flown on a test rocket, November 2026",
     x: 60, y: 60, w: 270, h: 265,
     art: "photo", image: "/images/board/flightComputer.webp",
     net: { route: [[400, 230], [375, 230], [345, 200], [300, 200]], lines: 6 },
@@ -45,7 +51,7 @@ const parts: Record<string, Part> = {
   },
   "ground-station-radio": {
     label: "LoRa telemetry link",
-    note: "Rocket to ground, both ends",
+    note: "Flew in our 2026 rocket payload",
     x: 60, y: 450, w: 240, h: 160,
     art: "radio",
     net: { route: [[400, 420], [370, 420], [345, 445], [345, 500], [315, 530], [280, 530]], lines: 4 },
@@ -224,7 +230,7 @@ const featured: { slug: string; w: number; h: number }[] = [
   { slug: "flight-computer", w: 240, h: 236 },
   { slug: "motor-controller", w: 290, h: 226 },
   { slug: "maskless-litho-stepper", w: 226, h: 226 },
-  { slug: "ground-station-radio", w: 196, h: 271 },
+  { slug: "ground-station-radio", w: 276, h: 216 },
 ];
 const PHONE = { width: 400, height: 1181, pitch: 7 };
 const phoneChip = { x: 52, y: 96, w: 296, h: 350 };
@@ -408,6 +414,56 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
           <span class="art">
             {art === "photo" && <img src={image} alt="" />}
 
+            {/* Zooms out to the coupler it sits in, then the rocket takes off and steers with its fin tabs */}
+            {slug === "flight-computer" && (
+              <svg viewBox="0 0 837 619" class="launch" aria-hidden="true">
+                <path class="streaks" pathLength="1" d="M820 120L330 474M700 60L210 414M560 20L70 374M800 260L400 549M420 10L90 248" />
+                <g class="launch-rocket">
+                  <image href="/images/board/rocket.webp" width="837" height="619" />
+                  {finTabs.map(({ d, hinge, swing: [a, b, c, e] }) => (
+                    <><path {d} class="tab-gap" /><path {d} class="fin-tab" style={`transform-origin:${hinge};--a:${a};--b:${b};--c:${c};--e:${e}`} /></>
+                  ))}
+                  <g transform="translate(65 557) rotate(-35.8)">
+                    <g class="flame">
+                      {/* Eight frames in one tall picture, seen through a one-frame window */}
+                      <svg x="-336" y="-75" width="340" height="150">
+                        <image href="/images/board/plume.webp" width="340" height="1200" class="plume" />
+                      </svg>
+                    </g>
+                  </g>
+                </g>
+                <g class="closeup">
+                  <clipPath id="closeup"><circle cx="650" cy="455" r="172" /></clipPath>
+                  <circle cx="650" cy="455" r="172" />
+                  <g clip-path="url(#closeup)">
+                    <g transform="translate(650 455) scale(2.3) translate(-78 -548)">
+                      <image href="/images/board/rocket.webp" width="837" height="619" />
+                      {finTabs.map(({ d, hinge, swing: [a, b, c, e] }) => (
+                        <><path {d} class="tab-gap" /><path {d} class="fin-tab" style={`transform-origin:${hinge};--a:${a};--b:${b};--c:${c};--e:${e}`} /></>
+                      ))}
+                    </g>
+                  </g>
+                  <circle cx="650" cy="455" r="172" class="rim" />
+                </g>
+              </svg>
+            )}
+
+            {/* The actuator slides onto its motor controller, and its output face spins */}
+            {slug === "motor-controller" && (
+              <svg viewBox="111 26 1733 1968" class="actuator" aria-hidden="true">
+                <image href="/images/board/actuator.webp" x="111" y="26" width="1733" height="1968" />
+                <clipPath id="output-face"><circle r="1" transform="matrix(223.25 -53.47 -53.47 304.49 658.8 821.9)" /></clipPath>
+                {/* Turned as a flat circle, and then tilted back to match the picture */}
+                <g transform="matrix(223.25 -53.47 -53.47 304.49 658.8 821.9)">
+                  <g class="output-face">
+                    <g transform={`matrix(0.004676 0.000821 0.000821 0.003428 0 0) translate(-658.8 -821.9)`}>
+                      <image href="/images/board/actuator.webp" x="111" y="26" width="1733" height="1968" clip-path="url(#output-face)" />
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            )}
+
             {art === "leds" && (
               <>
                 <img src={image} alt="" />
@@ -434,10 +490,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
             {art === "bell" && <img src={image} alt="" />}
 
             {art === "radio" && (
-              <>
-              {/* The phone slide has room for a photo of the payload instead */}
-              <img src="/images/board/payload.webp" alt="" class="for-phone payload" loading="lazy" />
-              <svg viewBox="0 0 240 160" class="for-wide" aria-hidden="true">
+              <svg viewBox="0 0 240 160" aria-hidden="true">
                 <path class="antenna" d="M96 34H76V14H60V54H44V14H28V54H12V14" />
                 <rect x="96" y="6" width="138" height="148" rx="6" class="can" />
                 <rect x="104" y="14" width="122" height="132" rx="3" class="can-lip" />
@@ -456,7 +509,6 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                   </>
                 ))}
               </svg>
-              </>
             )}
           </span>
           <span class="silk part-label"><strong>{label}</strong><span>{note}</span></span>

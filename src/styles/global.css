@@ -672,6 +672,170 @@ img {
   40%, 80% { transform: translateY(-6px) rotate(5deg); }
 }
 
+/* Flight computer: shrinks into the rocket's coupler, and the rocket takes off. It drifts
+   off course, steers back with its fin tabs, and flies away. */
+.art > .launch {
+  position: absolute;
+  top: 7.5%;
+  left: -6%;
+  width: 112%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.launch-rocket,
+.closeup,
+.flame,
+.streaks,
+.tab-gap {
+  opacity: 0;
+}
+
+.launch-rocket { transform-origin: 330px 368px; } /* the coupler */
+.streaks { fill: none; stroke: var(--trace); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.03 0.05; }
+/* How far a fin tab has swung on its hinge: 1 is all the way up */
+@property --swing {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.fin-tab {
+  fill: #6bb5ab;
+  stroke: #000;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transform: matrix(calc(1 + var(--swing) * var(--a)), calc(var(--swing) * var(--b)), calc(var(--swing) * var(--c)), calc(1 + var(--swing) * var(--e)), 0, 0);
+}
+
+.tab-gap { fill: #1c1b1a; }
+.closeup > circle { fill: var(--mask); }
+.closeup > .rim { fill: none; stroke: var(--pad); stroke-width: 7; }
+
+[data-part="flight-computer"] {
+  --runs: infinite;
+
+  .art > img { transform-origin: 38.2% 57.8%; }
+}
+
+[data-part="flight-computer"]:is(:hover, :focus-visible, .lit) {
+  z-index: 3; /* over the main chip, still under the header */
+
+  .art > img { animation: stow 6.1s var(--runs); }
+  .launch-rocket { animation: launch 6.1s var(--runs); }
+  .flame { animation: burn 6.1s var(--runs); }
+  .plume { animation: plume 380ms steps(8) infinite; }
+  .streaks { animation: streaks 6.1s var(--runs), rush 350ms linear infinite; }
+  .closeup { animation: closeup 6.1s var(--runs); }
+  .fin-tab { animation: steer 6.1s var(--runs); }
+  .tab-gap { animation: tab-gap 6.1s var(--runs); }
+}
+
+@keyframes stow {
+  0%, 3.9% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  16.4% { transform: rotate(-36deg) scale(0.07); opacity: 1; }
+  16.7%, 82.8% { transform: rotate(-36deg) scale(0.07); opacity: 0; }
+  82.9% { transform: scale(0.92); opacity: 0; animation-timing-function: ease-out; }
+  92%, 100% { transform: none; opacity: 1; }
+}
+
+@keyframes launch {
+  0%, 4.5% { transform: translate(0, 0) rotate(0deg) scale(2.6); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  16.4%, 17.4% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  18.2%, 19.8% { transform: translate(4px, 2px) rotate(0deg) scale(1); }
+  19%, 20.6% { transform: translate(-3px, -3px) rotate(0deg) scale(1); }
+  21.5% { transform: translate(0, 0) rotate(0deg) scale(1); animation-timing-function: ease-out; }
+  29.3% { transform: translate(28px, -20px) rotate(0deg) scale(1); animation-timing-function: ease-in-out; }
+  39.2%, 42.1% { transform: translate(28px, -20px) rotate(8deg) scale(1); animation-timing-function: ease-in-out; }
+  50% { transform: translate(28px, -20px) rotate(-3deg) scale(1); animation-timing-function: ease-in-out; }
+  56.9%, 61.8% { transform: translate(28px, -20px) rotate(0deg) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+  78.9% { transform: translate(2140px, -1543px) rotate(0deg) scale(1); opacity: 1; }
+  79%, 100% { transform: translate(2140px, -1543px) rotate(0deg) scale(1); opacity: 0; }
+}
+
+@keyframes burn {
+  0%, 17.4% { opacity: 0; transform: scale(0.2); }
+  19.8% { opacity: 1; transform: scale(0.75); }
+  29.3%, 61.8% { opacity: 1; transform: scale(1); }
+  69.7%, 78.9% { opacity: 1; transform: scale(1.5, 1.1); }
+  79%, 100% { opacity: 0; }
+}
+
+@keyframes plume {
+  to { transform: translateY(-1200px); }
+}
+
+@keyframes streaks {
+  0%, 24% { opacity: 0; }
+  30.3%, 64.4% { opacity: 1; }
+  74.9%, 100% { opacity: 0; }
+}
+
+@keyframes rush {
+  to { stroke-dashoffset: -0.08; }
+}
+
+@keyframes closeup {
+  0%, 28% { opacity: 0; }
+  32.3%, 58.9% { opacity: 1; }
+  61.8%, 100% { opacity: 0; }
+}
+
+/* Trailing edges up bring the nose back up, then a little down to stop the overshoot */
+@keyframes steer {
+  0%, 38.3% { --swing: 0; }
+  40%, 44.3% { --swing: 1; }
+  45.9%, 48.1% { --swing: -0.45; }
+  49.4%, 50.8% { --swing: 0.35; }
+  52.1%, 100% { --swing: 0; }
+}
+
+@keyframes tab-gap {
+  0%, 38.3% { opacity: 0; }
+  38.4%, 52% { opacity: 1; }
+  52.1%, 100% { opacity: 0; }
+}
+
+/* Motor controller: turns to face the back of the actuator, which slides on and spins */
+.art > .actuator {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-part="motor-controller"] { --runs: infinite; }
+
+[data-part="motor-controller"]:is(:hover, :focus-visible, .lit) {
+  .art > img { animation: mount-board 5.4s var(--runs); }
+  .actuator { animation: mount 5.4s var(--runs); }
+  .output-face { animation: spin-output 5.4s var(--runs); }
+}
+
+@keyframes mount-board {
+  0%, 3% { transform: translate(0, 0) matrix(1, 0, 0, 1, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
+  13% { transform: translate(28%, 0) matrix(0.418, -0.1, -0.1, 0.57, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
+  22% { transform: translate(4%, 0) matrix(0.418, -0.1, -0.1, 0.57, 0, 0); opacity: 1; }
+  23%, 82% { transform: translate(4%, 0) matrix(0.418, -0.1, -0.1, 0.57, 0, 0); opacity: 0; }
+  82.1% { transform: translate(0, 0) matrix(0.92, 0, 0, 0.92, 0, 0); opacity: 0; animation-timing-function: ease-out; }
+  91%, 100% { transform: translate(0, 0) matrix(1, 0, 0, 1, 0, 0); opacity: 1; }
+}
+
+/* Keeps moving the whole way in, so there is no wait before the two meet */
+@keyframes mount {
+  0%, 5% { transform: translateX(-32%); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  12% { opacity: 1; }
+  22%, 77% { transform: none; opacity: 1; }
+  83%, 100% { transform: none; opacity: 0; }
+}
+
+@keyframes spin-output {
+  0%, 22% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  74%, 100% { transform: rotate(1080deg); }
+}
+
 /* LoRa telemetry link: a shielded module with a printed antenna */
 .antenna {
   fill: none;
@@ -696,10 +860,6 @@ img {
 
 .part-radio svg {
   overflow: visible;
-}
-
-.payload {
-  border-radius: 8px;
 }
 
 /* While pointed at: a packet out, a reply back, and the LED blinks. Repeats every 2.8s */
@@ -2522,6 +2682,19 @@ img {
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+  }
+
+  /* These play once per visit to their slide, and stay inside it */
+  .reel :is([data-part="flight-computer"], [data-part="motor-controller"]) {
+    --runs: 1;
+    overflow: clip;
+  }
+
+  /* Smaller, so the exhaust has room. The coupler stays where the board shrinks to. */
+  .reel .launch {
+    top: 19%;
+    left: 5.3%;
+    width: 83.5%;
   }
 
   .reel::-webkit-scrollbar {
