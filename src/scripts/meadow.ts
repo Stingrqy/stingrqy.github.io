@@ -1,7 +1,7 @@
 /*
   Easter egg on About. Each click on a bottom mounting hole grows more grass and
   flowers along the edge of the board. Once it's full, chickens come out to eat it.
-  As a hint, one peeks out if nobody has clicked and the holes have been in view a bit.
+  As a hint, a small one flutters from the top left hole to the bottom left one soon after the page opens.
   All of it is original pixel art, drawn from the grids below.
 */
 import { minimize, pickName, ranked, showScores, type Score } from "./leaderboard";
@@ -14,8 +14,8 @@ const WALK = 42; // pixels a second
 const RUN = 320;
 const MAX_RUNNING = 100; // for autoclickers
 const SETTLED = 6; // seconds before a chicken counts for the leaderboard
-const PEEK_AFTER = 2000; // ms in view
-const PEEK = 2400; // ms it stays out
+const HINT_AFTER = 3000; // ms after the page opens
+const LOOK = 1500; // ms it looks around before jumping
 const REGROW = 15; // seconds
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,6 +24,8 @@ const BODY = `...........rr|..........rrrr|..........owwwo|.........owwwwwo|.oo.
 const POSES = {
   stand: `${BODY}|.....c...c|.....cc..cc`,
   step: `${BODY}|......c.c|.....cc.cc`,
+  up: `${BODY.replaceAll("s", "w")}|.....c...c|.....cc..cc`,
+  down: `${BODY}|.....c...c|.....cc..cc`,
   peck: "||||.oo|owwo|owwwo..ooo|owwwwooowwoo|.owwwwwwwwwwoorr|.owwssssswwwwwwrr|.owwwsssswwwwwwwo|..owwwwwwwwwwwewo|...oowwwwwoowwwwo|.....ooooo..orbbo|.....c...c....bb|.....cc..cc",
 };
 const BIRD = 18 * PX;
@@ -38,6 +40,12 @@ const SHARED = { r: "#d2483f", b: "#eda23c", k: "#2b3238", p: "#d9b45c" };
 
 // The robot's chip and its legs, and a visor around its eye: [x, y, color]
 const CHIP = [5, 6, 7].flatMap((x) => [[x, 5, "k"], [x, 6, "k"]] as const).concat([[5, 7, "p"], [7, 7, "p"]] as never);
+
+// A raised and a lowered wing, drawn over the body: [x, y, colors from there]
+const WINGS: Partial<Record<string, [number, number, string][]>> = {
+  up: [[3, 1, "oo"], [3, 2, "oso"], [3, 3, "osso"], [4, 4, "osso"], [4, 5, "osss"], [5, 6, "sss"], [5, 7, "ssss"], [5, 8, "ssss"], [6, 9, "ss"]],
+  down: [[3, 10, "osssss"], [3, 11, "osssso"], [4, 12, "ossso"], [5, 13, "osso"], [6, 14, "oo"]],
+};
 
 const GREENS = { g: "#7fae50", d: "#54803a", l: "#a5cc6b" };
 const GRASS = [
@@ -79,7 +87,8 @@ function birdSprite(kind: Kind, pose: Pose) {
   if (!birds.has(key)) {
     const visor = pose === "peck" ? [[13, 11, "k"], [15, 11, "k"]] : [[11, 4, "k"], [13, 4, "k"]];
     const extras = kind === "robot" ? [...CHIP, ...(visor as [number, number, string][])] : [];
-    birds.set(key, sprite(POSES[pose], { ...SHARED, ...FEATHERS[kind] }, extras));
+    const wing = (WINGS[pose] ?? []).flatMap(([x, y, colors]) => [...colors].map((color, i) => [x + i, y, color] as [number, number, string]));
+    birds.set(key, sprite(POSES[pose], { ...SHARED, ...FEATHERS[kind] }, [...extras, ...wing] as never));
   }
   return birds.get(key)!;
 }
@@ -146,7 +155,6 @@ class Meadow {
   gone: Score[] = []; // the best of the ones that ran off
   small = false; // the leaderboard, minimized
   scored = 0; // when it was last updated
-  peek?: { kind: Kind; right: boolean; since: number };
   width = 0; // of the board. Everything is measured from its left edge
   side = 0; // from the board to the side of the screen
   height = 0;
@@ -304,12 +312,6 @@ class Meadow {
     requestAnimationFrame(this.frame);
   }
 
-  peekOut() {
-    if (this.stage > 0 || this.peek) return;
-    this.peek = { kind: pickKind(), right: Math.random() < 0.5, since: performance.now() };
-    this.start();
-  }
-
   clamp(x: number) {
     return Math.max(14, Math.min(this.width - BIRD - 14, x));
   }
@@ -332,11 +334,10 @@ class Meadow {
     this.chickens = this.chickens.filter(({ state, x }) =>
       state !== "leave" || (x > -this.side - BIRD && x < this.width + this.side));
     this.chickens.forEach((chicken) => this.move(chicken, now, passed));
-    if (this.peek && now > this.peek.since + PEEK) this.peek = undefined;
     this.updateScores(now, passed);
     this.draw(now);
 
-    this.running = growing || this.peek !== undefined || this.chickens.length > 0;
+    this.running = growing || this.chickens.length > 0;
     if (this.running) requestAnimationFrame(this.frame);
   };
 
@@ -385,32 +386,9 @@ class Meadow {
 
   draw(now: number) {
     this.pen.clearRect(-this.side, 0, this.width + 2 * this.side, this.height);
-    this.drawPeek(now);
     this.drawPlants(false);
     this.chickens.forEach((chicken) => this.drawChicken(chicken, now));
     this.drawPlants(true);
-  }
-
-  /* Just a head: up out of the hole, a look each way, and back down */
-  drawPeek(now: number) {
-    if (!this.peek) return;
-    const { kind, right, since } = this.peek;
-    const time = now - since;
-    const hole = right ? this.width - HOLE : HOLE;
-    const middle = this.height - HOLE;
-    const out = Math.max(0, Math.min(1, time / 220, (PEEK - time) / 160));
-    const lookingBack = time > 900 && time < 1600;
-    this.pen.save();
-    // Hidden behind the lower half of the ring
-    this.pen.beginPath();
-    this.pen.rect(hole - 40, 0, 80, middle);
-    this.pen.moveTo(hole + 10.5, middle);
-    this.pen.arc(hole, middle, 10.5, 0, Math.PI);
-    this.pen.clip();
-    this.pen.translate(hole, Math.round(middle + 12 - 36 * out));
-    if (right !== lookingBack) this.pen.scale(-1, 1);
-    this.pen.drawImage(birdSprite(kind, "stand"), 9, 0, 8, 12, -3.5 * PX, 0, 8 * PX, 12 * PX);
-    this.pen.restore();
   }
 
   drawPlants(front: boolean) {
@@ -486,18 +464,113 @@ document.addEventListener("click", (event) => {
   if (hole) meadowBy(hole).click(hole.classList.contains("right"));
 });
 
-let timer = 0;
-const inView = new IntersectionObserver(([entry]) => {
-  clearTimeout(timer);
-  if (entry.isIntersecting) timer = window.setTimeout(() => meadowBy(entry.target).peekOut(), PEEK_AFTER);
-}, { threshold: 1 });
+/*
+  A small chicken looks out of the top left hole, hops out, flutters down to the
+  ground, and hops into the bottom left hole
+*/
+function flutter(board: HTMLElement) {
+  board.querySelector(".falling-chicken")?.remove();
+  const canvas = document.createElement("canvas");
+  const pen = canvas.getContext("2d")!;
+  const scale = devicePixelRatio || 1;
+  const size = 2; // a pixel of the drawing. The ones in the meadow are 3
+  const left = 24; // room around the board's corner
+  const above = 60;
+  const width = 180;
+  const ground = board.offsetHeight;
+  canvas.className = "falling-chicken";
+  canvas.ariaHidden = "true";
+  canvas.width = width * scale;
+  canvas.height = (ground + above) * scale;
+  canvas.style.height = `${ground + above}px`;
+  board.append(canvas);
 
-/* Both holes are level, so watching one is enough. Called again when a page is swapped in. */
+  const kind = pickKind();
+  const gravity = 1500; // px/s²
+  const jump = 300; // px/s
+  const rise = jump / gravity; // seconds
+  const top = HOLE + 18 - (jump * rise) / 2; // its feet, at the top of the jump
+  const fall = 210; // px/s
+  const slow = 0.3; // seconds to get up to that speed
+  const glide = (ground - top) / fall + slow;
+  const turns = Math.round(glide / 1.4);
+  const landing = HOLE + 52;
+  const hop = 430; // px/s
+  const swayed = (t: number) => {
+    const part = Math.min(1, t / glide);
+    return HOLE + (landing - HOLE) * part * part * (3 - 2 * part) + 18 * Math.sin(part * turns * 2 * Math.PI) * Math.sin(part * Math.PI);
+  };
+
+  // Hides what is behind the lower half of a hole's ring
+  const behind = (hole: number) => {
+    pen.beginPath();
+    pen.rect(-left, -above, width, hole + above);
+    pen.moveTo(HOLE + 10.5, hole);
+    pen.arc(HOLE, hole, 10.5, 0, Math.PI);
+    pen.clip();
+  };
+  const bird = (pose: Pose, x: number, feet: number, facingLeft = false) => {
+    const art = birdSprite(kind, pose);
+    pen.translate(Math.round(x), Math.round(feet - 16 * size));
+    if (facingLeft) pen.scale(-1, 1);
+    pen.drawImage(art, -9 * size, 0, art.width * size, art.height * size);
+  };
+
+  let since = 0;
+  const frame = (now: number) => {
+    since ||= now;
+    const time = now - since;
+    const flap: Pose = Math.floor(time / 110) % 2 ? "up" : "down";
+    let t = (time - LOOK) / 1000; // since it jumped
+    // Left for another page, which keeps this one to come back to
+    if (!canvas.isConnected) return canvas.remove();
+
+    pen.setTransform(scale, 0, 0, scale, left * scale, above * scale);
+    pen.imageSmoothingEnabled = false;
+    pen.clearRect(-left, -above, width, ground + above);
+    pen.save();
+    if (t < 0) {
+      // Just a head, and a look each way
+      behind(HOLE);
+      pen.translate(HOLE, Math.round(HOLE + 12 - 26 * Math.min(1, time / 220)));
+      if (time > 600 && time < 1100) pen.scale(-1, 1);
+      pen.drawImage(birdSprite(kind, "stand"), 9, 0, 8, 12, -3.5 * size, 0, 8 * size, 12 * size);
+    } else if (t < rise) {
+      // The head starts where it was, and the body ends up centered on the hole
+      behind(HOLE);
+      bird(flap, HOLE - 3.5 * size * (1 - t / rise), HOLE + 18 - jump * t + (gravity * t * t) / 2);
+    } else if ((t -= rise) < glide) {
+      const feet = top + fall * (t - slow * (1 - Math.exp(-t / slow)));
+      const bob = 3 * Math.sin((time / 110) * Math.PI);
+      bird(flap, swayed(t), Math.min(ground, feet + bob), swayed(t + 0.02) < swayed(t));
+    } else if ((t -= glide) < 0.8) {
+      // Catches its breath, then turns to the hole
+      bird("stand", landing, ground, t > 0.45);
+    } else {
+      t -= 0.8;
+      const over = hop / gravity; // when it's highest, and right above the hole
+      const feet = ground - hop * t + (gravity * t * t) / 2;
+      if (t > over) behind(ground - HOLE);
+      if (feet > ground + 12) return canvas.remove();
+      bird(t < over ? "up" : "step", landing + (HOLE - landing) * Math.min(1, t / over), feet, true);
+    }
+    pen.restore();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+let timer = 0;
+
+/* Shows the hint, unless someone already found the meadow. Called again when a page is swapped in. */
 export function watchHoles() {
-  inView.disconnect();
   clearTimeout(timer);
   const hole = document.querySelector("body > main .meadow-hole");
-  if (hole && !calm.matches) inView.observe(hole);
+  if (!hole || calm.matches) return;
+  timer = window.setTimeout(() => {
+    if (document.hidden) document.addEventListener("visibilitychange", watchHoles, { once: true });
+    else if (hole.isConnected && !meadowBy(hole).stage) flutter(hole.parentElement!);
+  }, HINT_AFTER);
 }
 
 restoreMeadow(document);

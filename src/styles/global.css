@@ -1956,6 +1956,15 @@ img {
   pointer-events: none;
 }
 
+/* The chicken that flutters from the top left hole to the bottom left one */
+.falling-chicken {
+  position: absolute;
+  top: -60px;
+  left: -24px;
+  width: 180px;
+  pointer-events: none;
+}
+
 .meadow-hole {
   position: absolute;
   bottom: 12px;
