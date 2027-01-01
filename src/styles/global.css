@@ -19,6 +19,7 @@
   --hole: #b7b4af;
   --silk: #26231e;
   --stitch: rgba(38, 35, 30, 0.12);
+  --robot: #0f6b5c;
 
   /* Telemetry display and lithography chip */
   --module: #9fb3c8;
@@ -63,6 +64,7 @@
   --hole: #1b1a18;
   --silk: #f4f2ee;
   --stitch: rgba(244, 242, 238, 0.1);
+  --robot: #4df0d0;
 
   --module: #1d3b5c;
   --screen: #0c0c0c;
@@ -1949,6 +1951,115 @@ img {
 .meadow-hole.right {
   right: 12px;
   left: auto;
+}
+
+/* Slides down from behind the header (leaderboard.ts) */
+.leaderboard {
+  position: fixed;
+  right: max(24px, 50vw - 600px);
+  z-index: 4;
+  width: 384px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--pad);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--mask);
+  color: var(--silk);
+  visibility: hidden;
+  transform: translateY(-110%);
+  transition: transform 500ms var(--ease), visibility 0s 500ms;
+}
+
+.leaderboard.open {
+  visibility: visible;
+  transform: none;
+  transition: transform 500ms var(--ease);
+}
+
+/* It would slide along with the page otherwise */
+.moving .leaderboard {
+  visibility: hidden;
+  transition: none;
+}
+
+.leaderboard h2 {
+  margin: 0 40px 4px 0;
+  font-size: 1rem;
+  line-height: 32px;
+}
+
+.leaderboard button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.leaderboard svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard :is(th, td) {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.leaderboard th {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.leaderboard :is(th, td):first-child {
+  width: 24px;
+  text-align: left;
+}
+
+.leaderboard :is(th, td):nth-child(2) {
+  text-align: left;
+  white-space: normal; /* long names wrap on small phones */
+}
+
+.leaderboard td {
+  border-top: 1px solid var(--line);
+}
+
+.leaderboard .robot td:nth-child(2) {
+  color: var(--robot);
+}
+
+.leaderboard .gone {
+  opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+  .leaderboard {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
 }
 
 /* Resume */

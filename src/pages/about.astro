@@ -40,5 +40,17 @@ import WiredBoard from "../components/WiredBoard.astro";
     <canvas class="meadow" aria-hidden="true"></canvas>
     <button type="button" class="meadow-hole" aria-label="Mounting hole, bottom left"></button>
     <button type="button" class="meadow-hole right" aria-label="Mounting hole, bottom right"></button>
+    <section class="leaderboard" aria-label="Chicken leaderboard">
+      <h2>Chicken leaderboard</h2>
+      <button type="button" aria-label="Close leaderboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <table>
+        <thead>
+          <tr><th aria-label="Rank">#</th><th>Name</th><th>Time here</th><th>Grass eaten</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
   </WiredBoard>
 </Layout>

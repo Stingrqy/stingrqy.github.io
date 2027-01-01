@@ -4,6 +4,8 @@
   As a hint, one peeks out if nobody has clicked and the holes have been in view a bit.
   All of it is original pixel art, drawn from the grids below.
 */
+import { pickName, ranked, showScores, type Score } from "./leaderboard";
+
 const PX = 3; // size of one pixel of the art
 const STAGES = [0.1, 0.3, 0.5, 1]; // share of the plants showing after each click
 const ROBOT_CHANCE = 0.1;
@@ -11,6 +13,7 @@ const HOLE = 34; // from the board's edges to the middle of a hole
 const WALK = 42; // pixels a second
 const RUN = 320;
 const MAX_RUNNING = 100; // for autoclickers
+const SETTLED = 6; // seconds before a chicken counts for the leaderboard
 const PEEK_AFTER = 2000; // ms in view
 const PEEK = 2400; // ms it stays out
 const REGROW = 15; // seconds
@@ -100,6 +103,9 @@ interface Chicken {
   from: number;
   to: number;
   food?: Plant;
+  age: number; // seconds on the board
+  eaten: number;
+  name?: string; // given once it has settled
 }
 
 const pick = <T>(list: readonly T[], random = Math.random) => list[Math.floor(random() * list.length)];
@@ -119,7 +125,9 @@ const KEY = "meadow";
 interface Saved {
   seed: number;
   stage: number;
-  chickens: [Kind, number][];
+  chickens: [kind: Kind, x: number, age?: number, eaten?: number, name?: string][];
+  gone?: Score[];
+  closed?: boolean;
 }
 
 function load(): Saved | null {
@@ -135,6 +143,9 @@ class Meadow {
   stage = 0;
   plants: Plant[] = [];
   chickens: Chicken[] = [];
+  gone: Score[] = []; // the best of the ones that ran off
+  closed = false; // the leaderboard, until the next click on a hole
+  scored = 0; // when it was last updated
   peek?: { kind: Kind; right: boolean; since: number };
   width = 0; // of the board. Everything is measured from its left edge
   side = 0; // from the board to the side of the screen
@@ -172,13 +183,16 @@ class Meadow {
     addEventListener("resize", redraw);
   }
 
-  restore({ stage, chickens }: Saved) {
+  restore({ stage, chickens, gone = [], closed = false }: Saved) {
     const now = performance.now();
     this.stage = stage;
     for (const plant of this.plants) {
       if (plant.rank < STAGES[stage - 1]) Object.assign(plant, { grown: 1, starts: now - 5000 });
     }
-    this.chickens = chickens.slice(-this.limit).map(([kind, x]) => ({
+    this.gone = gone;
+    this.closed = closed;
+    this.chickens = chickens.slice(-this.limit).map(([kind, x, age = 0, eaten = 0, name]) => ({
+      age, eaten, name: name ?? undefined,
       kind, x: this.clamp(x), left: Math.random() < 0.5, state: "rest",
       since: now, until: now + between(200, 1500), from: 0, to: 0,
     }));
@@ -189,9 +203,9 @@ class Meadow {
     if (!this.stage) return;
     const chickens = this.chickens
       .filter(({ state }) => state !== "leave")
-      .map(({ kind, state, x, to }) => [kind, Math.round(state === "hop" ? to : x)]);
+      .map(({ kind, state, x, to, age, eaten, name }) => [kind, Math.round(state === "hop" ? to : x), Math.round(age), eaten, name]);
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ seed: this.seed, stage: this.stage, chickens }));
+      sessionStorage.setItem(KEY, JSON.stringify({ seed: this.seed, stage: this.stage, chickens, gone: this.gone, closed: this.closed }));
     } catch {} // storage can be blocked
   }
 
@@ -217,6 +231,7 @@ class Meadow {
   click(right: boolean) {
     const now = performance.now();
     const hole = right ? this.width - HOLE : HOLE;
+    this.closed = false;
     if (this.stage < STAGES.length) {
       const share = STAGES[this.stage++];
       for (const plant of this.plants) {
@@ -231,13 +246,14 @@ class Meadow {
       if (staying.length >= this.limit) {
         const [oldest] = staying;
         if (oldest.state === "hop") oldest.x = oldest.to;
+        if (oldest.name) this.gone.push({ ...this.score(oldest), gone: true });
         Object.assign(oldest, { state: "leave", since: now, left: oldest.x + BIRD / 2 < this.width / 2 });
       }
       const running = this.chickens.filter(({ state }) => state === "leave");
       if (running.length > MAX_RUNNING) this.chickens.splice(this.chickens.indexOf(running[0]), 1);
       const from = hole - BIRD / 2;
       const to = this.clamp(right ? from - between(50, 90) : from + between(50, 90));
-      this.chickens.push({ kind: pickKind(), x: from, left: right, state: "hop", since: now, until: now + 800, from, to });
+      this.chickens.push({ kind: pickKind(), x: from, left: right, state: "hop", since: now, until: now + 800, from, to, age: 0, eaten: 0 });
     }
 
     if (calm.matches) {
@@ -251,6 +267,33 @@ class Meadow {
     } else {
       this.start();
     }
+  }
+
+  score({ name, kind, age, eaten }: Chicken): Score {
+    return { name: name!, robot: kind === "robot", age, eaten };
+  }
+
+  /* Slides in once the board is full and everyone on it has settled, then stays
+     up through new arrivals. Only chickens that settled are on it. */
+  updateScores(now: number, passed: number) {
+    const panel = this.canvas.parentElement!.querySelector<HTMLElement>(".leaderboard");
+    if (!panel || !panel.closest("body > main")) return;
+    const staying = this.chickens.filter(({ state }) => state !== "leave");
+    for (const chicken of staying) {
+      chicken.age += passed;
+      if (chicken.name || chicken.age < SETTLED) continue;
+      const taken = [...staying, ...this.gone].flatMap(({ name }) => name ?? []);
+      chicken.name = pickName(chicken.kind === "robot", taken);
+    }
+    const settled = staying.filter(({ name }) => name);
+    // Each new chicken takes the place of the lowest one that ran off
+    this.gone = ranked(this.gone).slice(0, this.limit - settled.length);
+    const open = panel.classList.contains("open");
+    if (this.closed) return panel.classList.remove("open");
+    if (!open && settled.length < this.limit) return;
+    if (open && now - this.scored < 250) return;
+    this.scored = now;
+    showScores(panel, ranked([...settled.map((chicken) => this.score(chicken)), ...this.gone]));
   }
 
   start() {
@@ -289,6 +332,7 @@ class Meadow {
       state !== "leave" || (x > -this.side - BIRD && x < this.width + this.side));
     this.chickens.forEach((chicken) => this.move(chicken, now, passed));
     if (this.peek && now > this.peek.since + PEEK) this.peek = undefined;
+    this.updateScores(now, passed);
     this.draw(now);
 
     this.running = growing || this.peek !== undefined || this.chickens.length > 0;
@@ -315,7 +359,11 @@ class Meadow {
         chicken.x = chicken.to;
         Object.assign(chicken, { state: "rest", since: now, until: now + between(300, 900) });
       } else if (chicken.state === "eat") {
-        if (chicken.food) chicken.food.grown = Math.min(chicken.food.grown, 0.3);
+        // Two can go for the same plant, but only the first gets to eat it
+        if (chicken.food && chicken.food.grown > 0.9) {
+          chicken.food.grown = 0.3;
+          chicken.eaten++;
+        }
         Object.assign(chicken, { state: "rest", since: now, until: now + between(500, 2200), food: undefined });
       } else {
         this.findFood(chicken, now);
@@ -427,6 +475,7 @@ export function restoreMeadow(scope: ParentNode) {
 addEventListener("pagehide", () => current?.save());
 
 document.addEventListener("click", (event) => {
+  if ((event.target as Element).closest(".leaderboard button") && current) current.closed = true;
   const hole = (event.target as Element).closest(".meadow-hole");
   if (hole) meadowBy(hole).click(hole.classList.contains("right"));
 });
