@@ -1284,6 +1284,13 @@ img {
   font-size: 1.125rem;
 }
 
+.card small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 .card > span:not(.card-picture) {
   display: block;
   font-size: 0.9375rem;
@@ -1372,6 +1379,12 @@ img {
   margin: 16px 0;
   color: var(--muted);
   font-size: 1.125rem;
+}
+
+.read-time {
+  margin: -8px 0 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .project-facts {
@@ -1493,6 +1506,16 @@ img {
 .sheet-bar .port {
   margin-right: auto;
   font-size: inherit;
+}
+
+/* How much of the write-up has been read, along the edge of the bar */
+.progress {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  background: var(--wire);
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 .top-back {
@@ -2693,6 +2716,10 @@ img {
 
   .sheet-bar .port {
     display: none;
+  }
+
+  .progress {
+    inset: -2px 0 auto;
   }
 
   .top-back {

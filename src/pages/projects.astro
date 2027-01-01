@@ -3,6 +3,7 @@ import Layout from "../components/Layout.astro";
 import WiredBoard from "../components/WiredBoard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getCollection } from "astro:content";
+import { readTime } from "../readTime";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => a.data.importance - b.data.importance
@@ -19,7 +20,7 @@ const projects = (await getCollection("projects")).sort(
 
     <ul class="cards">
       {projects.map((project) => (
-        <ProjectCard {...project.data} slug={project.slug} />
+        <ProjectCard {...project.data} slug={project.slug} time={readTime(project.body)} />
       ))}
     </ul>
   </WiredBoard>

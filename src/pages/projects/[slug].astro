@@ -6,6 +6,7 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
 import { projectData } from "../../structuredData";
+import { readTime } from "../../readTime";
 
 type ProjectEntry = CollectionEntry<"projects">;
 
@@ -87,6 +88,7 @@ const after = next ?? projects[0];
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </a>
       </nav>
+      <span class="progress" aria-hidden="true"></span>
     </div>
 
     <a class="port port-back top-back" href="/projects">Back to projects</a>
@@ -95,6 +97,7 @@ const after = next ?? projects[0];
       <header>
         <h1>{title}</h1>
         <p class="project-lede">{description}</p>
+        <p class="read-time">{readTime(project.body)}</p>
       </header>
 
       <figure class="project-photo">
@@ -149,6 +152,19 @@ const after = next ?? projects[0];
 
   <script>
     const pickers = [...document.querySelectorAll<HTMLDetailsElement>(".picker")];
+
+    // Fills up as the write-up is read, and is full once its end is on screen
+    const progress = document.querySelector<HTMLElement>(".progress")!;
+    const article = document.querySelector(".project-content")!;
+    const fill = () => {
+      const end = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+      const done = end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 1;
+      progress.style.transform = `scaleX(${done})`;
+    };
+    addEventListener("scroll", fill, { passive: true });
+    new ResizeObserver(fill).observe(document.body); // pictures loading move the end
+    addEventListener("resize", fill);
+    fill();
 
     // Highlight the current section in the chip and the menu, and name it on the menu
     const sections = document.querySelector<HTMLDetailsElement>(".sections");

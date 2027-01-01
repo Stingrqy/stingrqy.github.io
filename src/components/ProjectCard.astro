@@ -7,9 +7,10 @@ interface Props {
   status: string;
   card?: string;
   slug: string;
+  time: string;
 }
 
-const { title, description, status, card, slug } = Astro.props;
+const { title, description, status, card, slug, time } = Astro.props;
 ---
 
 <li>
@@ -17,7 +18,7 @@ const { title, description, status, card, slug } = Astro.props;
     <span class:list={["card-picture", slug, { whole: card }]}>
       <img src={`/thumbs/${slug}.webp`} alt="" loading="lazy" />
     </span>
-    <strong>{title}</strong>
+    <strong>{title} <small>({time})</small></strong>
     <span>{description}</span>
     <span class="card-status">{status.replace(/<[^>]+>/g, "")}</span>
   </a>
