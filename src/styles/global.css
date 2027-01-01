@@ -20,6 +20,19 @@
   --silk: #26231e;
   --stitch: rgba(38, 35, 30, 0.12);
 
+  /* Telemetry display and lithography chip */
+  --module: #9fb3c8;
+  --screen: #fffdf7;
+  --screen-text: #1f1d19;
+  --screen-rule: rgba(31, 29, 25, 0.14);
+  --screen-state: #94530f;
+  --curve: #b8702a;
+  --rocket: #5c3812;
+  --package: #c9c4ba;
+  --cavity: #e6dfd0;
+  --bond: #b98f3c;
+  --die-edge: #a39d91;
+
   /* Schematic sheet, in the colors of an Altium schematic */
   --sheet: #fffdf7;
   --grid: rgba(60, 50, 30, 0.07);
@@ -50,6 +63,18 @@
   --hole: #1b1a18;
   --silk: #f4f2ee;
   --stitch: rgba(244, 242, 238, 0.1);
+
+  --module: #1d3b5c;
+  --screen: #0c0c0c;
+  --screen-text: #f4f2ee;
+  --screen-rule: rgba(244, 242, 238, 0.14);
+  --screen-state: #f2a854;
+  --curve: #f2a854;
+  --rocket: #fff3dc;
+  --package: #3b3936;
+  --cavity: #54483a;
+  --bond: #d8b25e;
+  --die-edge: #8d8a86;
 
   --sheet: #211f1c;
   --grid: rgba(244, 242, 238, 0.04);
@@ -526,7 +551,7 @@ img {
   border-radius: 8px;
   background:
     radial-gradient(circle, var(--pad) 3px, transparent 3.5px) 50% 1px / 16px 9px repeat-x,
-    #1d3b5c;
+    var(--module);
 }
 
 .glass {
@@ -534,7 +559,7 @@ img {
   height: 100%;
   padding: 2%;
   border-radius: 3px;
-  background: #0c0c0c;
+  background: var(--screen);
 }
 
 .glass svg {
@@ -544,21 +569,21 @@ img {
 }
 
 .glass text {
-  fill: #f4f2ee;
+  fill: var(--screen-text);
   font: 500 17px var(--sans);
   font-variant-numeric: tabular-nums;
 }
 
 .glass .big { font-size: 38px; font-weight: 600; }
 .glass .unit { font-size: 18px; font-weight: 500; }
-.glass .state { fill: #f2a854; font-weight: 600; text-anchor: end; }
+.glass .state { fill: var(--screen-state); font-weight: 600; text-anchor: end; }
 .glass .speed { text-anchor: end; }
-.rule { stroke: rgba(244, 242, 238, 0.14); }
-.rocket { fill: #fff3dc; }
+.rule { stroke: var(--screen-rule); }
+.rocket { fill: var(--rocket); }
 
 .flown {
   fill: none;
-  stroke: #f2a854;
+  stroke: var(--curve);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -568,18 +593,18 @@ img {
 .part-die .art {
   display: grid;
   place-items: center;
-  border: calc(var(--u) * 14) solid #3b3936;
+  border: calc(var(--u) * 14) solid var(--package);
   border-radius: 6px;
   background:
-    repeating-linear-gradient(90deg, #d8b25e 0 3px, transparent 3px 9px) center / 82% 100% no-repeat,
-    repeating-linear-gradient(0deg, #d8b25e 0 3px, #54483a 3px 9px);
+    repeating-linear-gradient(90deg, var(--bond) 0 3px, transparent 3px 9px) center / 82% 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--bond) 0 3px, var(--cavity) 3px 9px);
 }
 
 .die {
   width: 78%;
   height: 78%;
   overflow: hidden;
-  border: 1px solid #8d8a86;
+  border: 1px solid var(--die-edge);
   background: #000;
 }
 
