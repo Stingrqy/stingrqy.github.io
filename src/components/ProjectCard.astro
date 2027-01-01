@@ -1,29 +1,24 @@
 ---
-/* One row of the list on the Projects page */
-import TelemetryScreen from "./TelemetryScreen.astro";
+/* One project on the Projects page */
 
 interface Props {
   title: string;
   description: string;
   status: string;
-  tech?: string[];
-  image?: string;
+  card?: string;
   slug: string;
 }
 
-const { title, description, status, tech = [], image, slug } = Astro.props;
+const { title, description, status, card, slug } = Astro.props;
 ---
 
 <li>
-  <a href={`/projects/${slug}`} class="parts-row">
-    <span class="parts-image">
-      {/* The dashboard's own picture is too detailed to read this small */}
-      {slug === "ground-station-data-vis"
-        ? <span class="glass"><TelemetryScreen /></span>
-        : image && <img src={`/thumbs/${slug}.webp`} alt="" loading="lazy" />}
+  <a href={`/projects/${slug}`} class="card">
+    <span class:list={["card-picture", slug, { whole: card }]}>
+      <img src={`/thumbs/${slug}.webp`} alt="" loading="lazy" />
     </span>
-    <span class="parts-name"><strong>{title}</strong><span>{description}</span></span>
-    <span class="parts-skills">{tech.join(", ")}</span>
-    <span class="parts-status">{status}</span>
+    <strong>{title}</strong>
+    <span>{description}</span>
+    <span class="card-status">{status}</span>
   </a>
 </li>

@@ -1,14 +1,15 @@
 ---
 title: "Rocket telemetry visualization"
-description: "Python-based ground station for live visualization and logging of rocket flight telemetry"
+description: "A Python dashboard that plots and logs our rocket's data live"
 image: "/images/datavis/dashboardFinal.png"
+card: "/images/datavis/dashboardFinal.png"
 photo:
   src: "/images/datavis/dashboardFinal.png"
   alt: "Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"
   caption: "The current 16-metric dashboard, shown with test data"
 role: "Dashboard software, NUSTARS Rocketry"
-status: "Working, with updates in progress"
-tech: ["Python", "STM32", "UART", "Matplotlib", "Embedded C"]
+status: "It works, and I'm still adding to it"
+tech: ["Python", "Matplotlib", "Embedded C", "UART"]
 importance: 6
 ---
 

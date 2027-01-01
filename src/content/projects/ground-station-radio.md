@@ -1,14 +1,14 @@
 ---
 title: "LoRa telemetry link"
-description: "Radio software for both ends of a 10,000 ft competition rocket's live telemetry, on a Raspberry Pi 5 and an STM32"
+description: "The radio link that sends live data from our 10,000 ft competition rocket to the ground. I wrote the code on both ends"
 image: "/images/payload/payload2026.webp"
 photo:
   src: "/images/payload/payload2026.webp"
   alt: "Hands holding a cylindrical rocket payload with circuit boards and a radio on top"
   caption: "An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration"
 role: "Telemetry software, NUSTARS Rocketry"
-status: "Flown, with a mid-flight dropout. Range not fully tested"
-tech: ["RF", "Embedded C", "Python", "LoRa", "SPI"]
+status: "Flew, but cut out mid-flight. We still need to test the full range"
+tech: ["Embedded C", "Python", "LoRa", "STM32"]
 importance: 5
 ---
 

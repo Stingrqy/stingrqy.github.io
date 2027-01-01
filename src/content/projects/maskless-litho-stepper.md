@@ -1,14 +1,15 @@
 ---
 title: "Maskless lithography stepper"
-description: "FPGA modules and microcontroller firmware that stream mask images from a computer to an FPGA, built for a maskless lithography system. Won Best Overall among 10+ teams at the annual IEEE design showcase"
+description: "Code that sends chip patterns from a computer to an FPGA, for a machine that prints them without a physical mask"
 image: "/images/litho/testMask.webp"
+card: "/images/litho/testMask.webp"
 photo:
   src: "/images/litho/testMask.webp"
   alt: "Test mask with line patterns labeled from 1.2 down to .25, a Siemens star, dot arrays, and corner markers"
   caption: "The test mask I designed in KLayout. The lines go from 1.2 µm down to 0.25 µm wide, to find the smallest feature the system could print"
 role: "FPGA and embedded engineer, six-person IEEE team"
-status: "Computer to FPGA link tested on hardware. Projector stage not built"
-tech: ["SystemVerilog", "FPGA", "C++", "SPI", "I2C"]
+status: "Won Best Overall out of 10+ teams at the IEEE design showcase. The projector part isn't built yet"
+tech: ["SystemVerilog", "FPGA", "C++", "SPI"]
 importance: 4
 ---
 

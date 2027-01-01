@@ -1,14 +1,15 @@
 ---
 title: "LED stand"
-description: "My first custom PCB, an STM32 board designed to drive seven NeoPixel LEDs over PWM, laid out in Altium"
+description: "My first custom PCB, an STM32 board for seven NeoPixel LEDs"
 image: "/images/ledStand/LEDStandPCB.png"
+card: "/images/ledStand/LEDStandHero.webp"
 photo:
   src: "/images/ledStand/LEDStandPCB.png"
   alt: "PCB layout with seven LEDs along the top and a USB-C connector at the bottom"
   caption: "PCB layout, Rev 1.0"
 role: "Personal learning project"
-status: "Layout finished, not assembled yet"
-tech: ["STM32", "Embedded C", "Altium Designer", "PCB Design", "PWM"]
+status: "Layout is done, but I haven't assembled it yet"
+tech: ["Altium Designer", "STM32", "PWM"]
 importance: 7
 ---
 

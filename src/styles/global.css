@@ -1147,68 +1147,122 @@ img {
 }
 
 /* Projects page */
-.parts-head,
-.parts-row {
+.cards {
   display: grid;
-  grid-template-columns: 200px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
-  align-items: center;
-  gap: 24px;
-}
-
-.parts-head {
-  margin-top: 40px;
-  padding-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.parts-list {
-  margin: 0 0 48px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 32px;
+  margin: 40px 0 48px;
   padding: 0;
-  border-top: 1.5px solid var(--text);
   list-style: none;
 }
 
-.parts-row {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+.card {
+  display: block;
   color: var(--text);
   text-decoration: none;
-  transition: background-color 150ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.parts-row:hover {
-  background: var(--part);
+.card-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--silk) 7%, transparent);
+  overflow: hidden;
+  transition: border-color 150ms var(--ease);
 }
 
-.parts-image img {
+.card-picture img {
   width: 100%;
-  height: 132px;
-  border: 1px solid var(--line);
+  height: 100%;
+  border-radius: 0;
   object-fit: cover;
 }
 
-.parts-image .glass {
-  height: 132px;
-  padding: 8px;
-  border-radius: 8px;
+.card-picture.whole img {
+  padding: 10%;
+  object-fit: contain;
 }
 
-.parts-name strong {
+/* Match the picture's own background */
+.card-picture.maskless-litho-stepper {
+  background: #000;
+}
+
+.card-picture.ground-station-data-vis {
+  background: #fff;
+}
+
+/* The render stops at the sides, so it runs to the edges */
+.card-picture.rover-electronics img {
+  padding: 0;
+}
+
+.card-picture.ground-station-data-vis img {
+  padding: 3%;
+}
+
+/* Center the payload instead of the antennas */
+.card-picture.ground-station-radio img {
+  object-position: 50% 78%;
+}
+
+.card strong {
   display: block;
   margin-bottom: 4px;
   font-size: 1.125rem;
 }
 
-.parts-row:hover strong {
-  color: var(--wire);
+.card > span:not(.card-picture) {
+  display: block;
+  font-size: 0.9375rem;
 }
 
-.parts-name span,
-.parts-skills,
-.parts-status {
+.card > .card-status {
+  margin-top: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+}
+
+.card:focus-visible .card-picture,
+.card:active .card-picture {
+  border-color: var(--pad);
+}
+
+@media (hover: hover) {
+  .card:hover .card-picture {
+    border-color: var(--pad);
+  }
+
+  .card:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--pad);
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+
+  .card-picture.whole {
+    aspect-ratio: 4 / 3;
+  }
+
+  .card-picture.whole img {
+    padding: 6%;
+  }
 }
 
 /* Project pages */
@@ -2158,23 +2212,6 @@ img {
     padding-bottom: 0;
   }
 
-  .parts-head {
-    display: none;
-  }
-
-  .parts-list {
-    margin-top: 32px;
-  }
-
-  .parts-row {
-    grid-template-columns: 160px minmax(0, 1fr);
-    align-items: start;
-    gap: 8px 20px;
-  }
-
-  .parts-image {
-    grid-row: span 3;
-  }
 }
 
 @media (max-width: 1000px) {
@@ -2378,14 +2415,6 @@ img {
     border-left: 0;
   }
 
-  .parts-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .parts-image :is(img, .glass) {
-    height: 180px;
-  }
-
   .gallery,
   .gallery.three {
     grid-template-columns: minmax(0, 1fr);
@@ -2423,8 +2452,7 @@ main figure a[href^="/images/"] {
 }
 
 .project-photo img,
-.project-content img,
-.parts-image img {
+.project-content img {
   border-radius: 8px;
 }
 

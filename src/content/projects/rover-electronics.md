@@ -1,14 +1,15 @@
 ---
 title: "Rover electronics"
-description: "Five modular boards on CAN FD for a rover that deploys from a rocket after landing"
+description: "Five boards that run a rover after it lands in our rocket"
 image: "/images/rover/boardStack.webp"
+card: "/images/board/rover.webp"
 photo:
   src: "/images/rover/boardStack.webp"
   alt: "CAD model of green circuit boards stacked between honeycomb rover wheels"
   caption: "The five boards in the rover CAD model"
 role: "Electrical Lead, NUSTARS Rocketry"
-status: "Layouts finalized. Not flown yet"
-tech: ["Altium Designer", "STM32", "CAN FD", "LoRa", "PCB Layout"]
+status: "Layouts are done, but it hasn't flown yet"
+tech: ["Altium Designer", "STM32", "CAN FD", "LoRa"]
 importance: 3
 ---
 

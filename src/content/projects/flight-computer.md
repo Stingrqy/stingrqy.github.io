@@ -1,14 +1,15 @@
 ---
 title: "Flight computer"
-description: "STM32H7 avionics board for a student rocket, flown in November 2026 while logging sensor data at 100 Hz"
+description: "The STM32H7 flight computer I designed for our rocketry team's competition rocket"
 image: "/images/flightComputer/firstBoard.webp"
+card: "/images/board/flightComputer.webp"
 photo:
   src: "/images/flightComputer/firstBoard.webp"
   alt: "Green square circuit board with a large STM32 chip, GNSS module, patch antenna, and microSD socket"
   caption: "The first board. The empty BMI and 581 spots are the sensors that were out of stock"
 role: "Electrical Lead and board owner, NUSTARS Rocketry"
-status: "First board flown November 2026. Second board ordered"
-tech: ["Altium Designer", "STM32H7", "Embedded C", "SPI", "UART", "CAN FD"]
+status: "Flew in November 2026, and the second board is ordered"
+tech: ["Altium Designer", "STM32H7", "Embedded C", "CAN FD"]
 importance: 1
 ---
 

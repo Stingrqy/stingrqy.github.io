@@ -17,10 +17,7 @@ const projects = (await getCollection("projects")).sort(
     <h1>Projects</h1>
     <p class="project-lede">All the projects I've worked on so far</p>
 
-    <div class="parts-head" aria-hidden="true">
-      <span>Project</span><span></span><span>Skills</span><span>Status</span>
-    </div>
-    <ul class="parts-list">
+    <ul class="cards">
       {projects.map((project) => (
         <ProjectCard {...project.data} slug={project.slug} />
       ))}

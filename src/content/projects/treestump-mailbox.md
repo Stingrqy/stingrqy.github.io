@@ -1,14 +1,14 @@
 ---
 title: "Tree stump mailbox"
-description: "Mailbox for the Morton Arboretum's Peter Rabbit Garden that rings a bell when a child drops in a letter"
+description: "A mailbox for kids at the Morton Arboretum that rings a bell when they drop in a letter"
 image: "/images/mailbox/finishedStump.webp"
 photo:
   src: "/images/mailbox/finishedStump.webp"
   alt: "Finished tree stump mailbox with letter slots at different heights"
   caption: "Finished prototype"
 role: "Designed and built the mailbox, on a team of four"
-status: "Prototype finished, Fall 2025"
-tech: ["Arduino", "C++", "Break-Beam Sensors", "Servo", "Prototyping"]
+status: "Finished the prototype in Fall 2025"
+tech: ["Arduino", "C++", "Break-beam sensors", "Servo"]
 ---
 
 ## Overview

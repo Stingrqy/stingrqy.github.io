@@ -6,8 +6,8 @@ import { imagePaths } from "../../projectImage";
 export const getStaticPaths = imagePaths;
 
 export const GET: APIRoute = async ({ props }) => {
-  const image = await sharp(props.image)
-    .resize({ width: 720, withoutEnlargement: true })
+  const image = await sharp(props.card)
+    .resize({ width: 800, withoutEnlargement: true })
     .webp({ quality: 75 })
     .toBuffer();
   return new Response(new Uint8Array(image));

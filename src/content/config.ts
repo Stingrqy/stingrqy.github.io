@@ -6,6 +6,7 @@ const projects = defineCollection({
     description: z.string(),
     tech: z.array(z.string()),
     image: z.string().optional(),
+    card: z.string().optional(), // whole picture for the Projects page, when the photo would be cropped
     // The main picture, shown at the top of the page
     photo: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
     role: z.string(),

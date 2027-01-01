@@ -1,14 +1,15 @@
 ---
 title: "Motor controller"
-description: "24 V, 20 A peak brushless motor controller for a robot actuator, now on its third revision"
+description: "The 24 V, 20 A peak motor controller inside our actuator at Kinetic Robotics"
 image: "/images/motorController/rev3.webp"
+card: "/images/board/motorController.webp"
 photo:
   src: "/images/motorController/rev3.webp"
   alt: "Compact green circuit board with a USB-C port and one white connector"
   caption: "Revision 3, with USB-C and a single connector for the harness"
 role: "Co-founder, Kinetic Robotics"
-status: "Third revision. Test units shipping to a first customer"
-tech: ["Altium Designer", "STM32G4", "Embedded C", "CAN", "LTspice"]
+status: "On the third revision, and shipping test units to our first customer"
+tech: ["Altium Designer", "STM32G4", "Embedded C", "LTspice"]
 importance: 2
 ---
 
