@@ -222,6 +222,7 @@ const featured: { slug: string; w: number; h: number }[] = [
   { slug: "flight-computer", w: 240, h: 236 },
   { slug: "motor-controller", w: 290, h: 226 },
   { slug: "maskless-litho-stepper", w: 226, h: 226 },
+  { slug: "ground-station-radio", w: 285, h: 190 },
 ];
 const PHONE = { width: 400, height: 1181, pitch: 7 };
 const phoneChip = { x: 52, y: 96, w: 296, h: 350 };
@@ -229,7 +230,7 @@ const demux = { x: 136, y: 506, w: 128, h: 46 };
 const slot = { x: 28, y: 636, w: 344, h: 376 };
 const demuxLines = featured.map((_, i): { route: Point[] } => {
   const side = i - (featured.length - 1) / 2;
-  const [from, to] = [200 + side * 38, 200 + side * 91];
+  const [from, to] = [200 + side * 38, 200 + side * 72];
   const bottom = demux.y + demux.h;
   return { route: side === 0
     ? [[200, bottom], [200, slot.y]]
@@ -478,7 +479,8 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
           </svg>
         </a>
         {name === "projects" && (
-          <a class="usb" href="/resume/" data-part="resume" data-follow aria-label="Resume">
+          <a class="usb" href="/resume/" data-part="resume" data-follow>
+            <span class="silk lead-label"><strong>Resume</strong></span>
             <svg viewBox="0 0 140 2040" aria-hidden="true">
               <defs>
                 <linearGradient id="steel">
@@ -492,7 +494,11 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
                 <rect x="32" y="60" width="76" height="50" rx="4" fill="url(#steel)" />
                 <rect x="60" y="176" width="20" height="28" rx="5" class="mold" />
                 <rect x="16" y="98" width="108" height="86" rx="14" class="mold" />
-                <text x="70" y="147">Resume</text>
+                <g class="trident">
+                  <path d="M70 164V122M70 154L58 145V138M70 148L82 139V132" />
+                  <path d="M70 114l6 10H64zM54 130h8v8h-8z" />
+                  <circle cx="82" cy="129" r="4" /><circle cx="70" cy="166" r="5" />
+                </g>
               </g>
               <rect x="14" y="10" width="112" height="66" rx="7" fill="url(#steel)" />
               <path d="M34 26v18M106 26v18" stroke="#8d8a85" stroke-width="5" stroke-linecap="round" />

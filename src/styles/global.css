@@ -412,9 +412,9 @@ img {
 
 /* The demux on the phone board: the line it is switched to stays lit, and the two
    select lines show that project's number in binary */
-:is([data-slide="0"] [data-line="0"], [data-slide="1"] [data-line="1"], [data-slide="2"] [data-line="2"]).demux-line,
-[data-slide="1"] .select:nth-of-type(3),
-[data-slide="2"] .select:nth-of-type(5) {
+:is([data-slide="0"] [data-line="0"], [data-slide="1"] [data-line="1"], [data-slide="2"] [data-line="2"], [data-slide="3"] [data-line="3"]).demux-line,
+:is([data-slide="1"], [data-slide="3"]) .select:nth-of-type(3),
+:is([data-slide="2"], [data-slide="3"]) .select:nth-of-type(5) {
   --trace: var(--trace-on);
 }
 
@@ -802,7 +802,7 @@ img {
   font-size: max(14px, calc(var(--u) * 19));
 }
 
-.lead:hover strong {
+.leads > a:hover strong {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -910,6 +910,9 @@ img {
   left: calc(var(--u) * 330);
   width: calc(var(--u) * 140);
   border-radius: 12px;
+  color: var(--silk);
+  line-height: 1.3;
+  text-decoration: none;
 }
 
 .usb svg {
@@ -946,12 +949,20 @@ img {
   stroke: #5c574f;
 }
 
-.usb text {
-  fill: #f4f2ee;
-  font-family: var(--sans);
-  font-size: 21px;
-  font-weight: 600;
-  text-anchor: middle;
+/* On the board beside the plug, level with the other cables' labels */
+.usb .lead-label {
+  top: calc(var(--u) * -8);
+  left: calc(100% - var(--u) * 2);
+}
+
+.trident {
+  fill: #b4b1ab;
+}
+
+.trident path:first-child {
+  fill: none;
+  stroke: #b4b1ab;
+  stroke-width: 3;
 }
 
 /* The board behind Projects, About and Contact (WiredBoard.astro) */
@@ -1137,27 +1148,33 @@ img {
   padding-bottom: 32px;
 }
 
+/* Spans whole zones of the border: the sheet number takes the last one and the title
+   an odd number before it, so both are centered on a zone's number */
 .title-block {
+  --zones: 2;
+  --edge: 49.5px; /* the sheet's padding and frame */
   display: grid;
   flex: none;
-  grid-template-columns: 1fr auto;
-  width: 380px;
-  margin: 0 -48px 0 0;
+  grid-template-columns: minmax(0, 1fr) calc(100% / var(--zones));
+  width: calc((100% + 2 * var(--edge)) * var(--zones) / 6);
+  margin: 0 calc(-1 * var(--edge)) 0 0;
   border: solid var(--text);
-  border-width: 1.5px 0 0 1.5px;
+  border-width: 1.5px 1.5px 0;
   background: var(--sheet);
+  text-align: center;
 }
 
 .title-block div {
-  padding: 8px 16px;
+  padding: 8px 4px;
 }
 
 .title-block div:first-child {
-  grid-column: 1 / -1;
   border-bottom: 1px solid var(--text);
 }
 
 .title-block div:last-child {
+  grid-area: 1 / 2 / span 2;
+  align-content: center;
   border-left: 1px solid var(--text);
 }
 
@@ -1169,6 +1186,7 @@ img {
 .title-block dd {
   margin: 0;
   font-weight: 500;
+  text-wrap: balance;
 }
 
 /* Projects page */
@@ -1302,9 +1320,19 @@ img {
   margin-top: 32px;
 }
 
+/* Centered between the facts and the edge of the sheet */
 .project-photo {
+  display: grid;
   grid-area: photo;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
   margin: 0;
+}
+
+.project-photo figcaption {
+  text-align: center;
+  text-wrap: balance;
 }
 
 .project-photo img {
@@ -2300,7 +2328,7 @@ img {
     margin-left: -4.5px;
   }
 
-  .lead .lead-label {
+  .leads .lead-label {
     position: static;
     display: block;
     height: 40px;
@@ -2313,7 +2341,10 @@ img {
 
   .usb {
     width: 68px;
-    margin-top: 115px;
+  }
+
+  .usb svg {
+    margin-top: 75px;
   }
 
   .wide + .footer {
@@ -2327,6 +2358,16 @@ img {
 }
 
 @media (max-width: 1000px) {
+  .sheet-end {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .title-block {
+    --zones: 4;
+    align-self: flex-end;
+  }
+
   .project-body {
     grid-template-columns: minmax(0, 720px);
   }
@@ -2568,16 +2609,13 @@ img {
   }
 
   .sheet-end {
-    flex-direction: column;
-    align-items: stretch;
     gap: 8px;
     margin-top: 48px;
   }
 
   .title-block {
-    width: auto;
-    margin: 0 -16px;
-    border-left: 0;
+    --zones: 6;
+    --edge: 17.5px;
   }
 
   .gallery,
