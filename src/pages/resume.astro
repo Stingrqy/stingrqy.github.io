@@ -10,9 +10,9 @@ const skills = [
   { name: "Programming", list: ["C", "C++", "Python", "SystemVerilog", "MATLAB", "Git/GitHub"] },
 ];
 
-const link = (slug: string, text: string) => `<a href="/projects/${slug}">${text}</a>`;
+const link = (slug: string, text: string) => `<a href="/projects/${slug}" target="_blank">${text}</a>`;
 
-const jobs = [
+const jobs: { role: string; dates: string; place: string; url?: string; where: string; points: string[] }[] = [
   {
     role: "Incoming Avionics Intern, Starship",
     dates: "Summer 2027",
@@ -24,6 +24,7 @@ const jobs = [
     role: "Electrical Lead",
     dates: "June 2026 – Present",
     place: "NUSTARS Rocketry Team",
+    url: "https://nustars.org/",
     where: "Evanston, IL",
     points: [
       `Owned the design of the team’s ${link("flight-computer", "STM32H7 flight computer")} end to end, from schematic and layout through bring-up, debugging, and sensor firmware, with redundant IMUs and barometers over SPI and GNSS over UART`,
@@ -37,6 +38,7 @@ const jobs = [
     role: "Electrical Subteam Member",
     dates: "Sep. 2025 – June 2026",
     place: "NUSTARS Rocketry Team",
+    url: "https://nustars.org/",
     where: "Evanston, IL",
     points: [
       `Wrote ${link("ground-station-radio", "LoRa telemetry software")} on Raspberry Pi (rocket) and STM32 (ground station) to packetize, transmit, and validate live flight data for a 10,000 ft competition rocket`,
@@ -47,19 +49,21 @@ const jobs = [
     role: "Co-founder",
     dates: "Jan. 2026 – Present",
     place: "Kinetic Robotics",
+    url: "https://kineticrobotic.com/",
     where: "Evanston, IL",
     points: [
       `Developed a 4-layer ${link("motor-controller", "BLDC motor driver")} through three revisions of schematic and layout in Altium, using an STM32G4 with integrated gate driver (24 V, 20 A peak) for a 20 N·m peak quasi-direct-drive (QDD) actuator`,
       "Routed impedance-controlled CAN and USB differential pairs and high-current switching paths over a continuous ground plane, selecting parts stocked by the assembly house for PCB assembly (PCBA)",
       "Wrote embedded C firmware for a CAN driver, UART command interface, and position, velocity, and torque modes on top of ST’s field-oriented control (FOC) SDK",
       "Tested and debugged CAN communication, control-loop timing, and bus voltage transients with oscilloscopes, and simulated soft-start and reverse-polarity circuits in LTspice before integration",
-      "Won $10,000 from The Garage’s Jumpstart program and landed a first paying customer, now shipping test units",
+      "Won $10,000 from <a target='_blank' rel='noopener noreferrer' href='https://www.thegarage.northwestern.edu/programs/jumpstart'>The Garage’s Jumpstart program</a> and landed a first paying customer, now shipping test units",
     ],
   },
   {
     role: "FPGA and Embedded Systems Engineer",
     dates: "Jan. 2026 – June 2026",
     place: "Northwestern University IEEE Student Branch",
+    url: "https://www.ieeenu.org/",
     where: "Evanston, IL",
     points: [
       "Won Best Overall among 10+ engineering teams at the annual IEEE design showcase",
@@ -71,6 +75,7 @@ const jobs = [
     role: "Electrical Engineer Intern",
     dates: "June 2024 – Aug. 2024",
     place: "MIT Sea Grant Lab",
+    url: "https://seagrant.mit.edu/",
     where: "Cambridge, MA",
     points: [
       "Developed an underwater optical communication system enabling real-time wireless data transfer between a surface station and an untethered remotely operated vehicle (ROV) over 5+ meters",
@@ -137,13 +142,13 @@ const jobs = [
       <section>
         <h2>Experience</h2>
         <ol class="jobs">
-          {jobs.map(({ role, dates, place, where, points }) => (
+          {jobs.map(({ role, dates, place, url, where, points }) => (
             <li>
               <div class="job-head">
                 <h3>{role}</h3>
                 <span>{dates}</span>
               </div>
-              <p class="job-place">{place}, {where}</p>
+              <p class="job-place">{url ? <a href={url} target="_blank" rel="noopener noreferrer">{place}</a> : place}, {where}</p>
               {points.length > 0 && <ul>{points.map((point) => <li set:html={point} />)}</ul>}
             </li>
           ))}

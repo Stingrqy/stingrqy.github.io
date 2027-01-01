@@ -9,7 +9,7 @@ photo:
   alt: "Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"
   caption: "The current 16-metric dashboard, shown with test data"
 ownership: "The whole dashboard"
-status: "Working, and we're building an overhauled version for this year's payload, the <a href='/projects/rover-electronics'>rover</a>"
+status: "Working, and we're building an overhauled version for this year's payload, the <a href='/projects/rover-electronics' target='_blank'>rover</a>"
 skills: ["Python", "live data visualization (Matplotlib)", "serial communication"]
 importance: 6
 ---
@@ -18,7 +18,7 @@ importance: 6
 
 This is the Python dashboard our team uses to watch the rocket's data live. It plots the flight, shows which sensors are connected, and logs everything to a CSV. The data comes from the [LoRa telemetry link](/projects/ground-station-radio), which I also made.
 
-The flight animation on the home page uses made-up sample data.
+The flight animation on the [home page](/) uses made-up sample data.
 
 <ol class="chain">
 <li><strong>Sensors</strong><span>On the payload</span></li>
@@ -73,28 +73,28 @@ The first version had three live plots for altitude, orientation, and velocity. 
 </figure>
 </div>
 
-We tested it with made-up data sent from the payload's Raspberry Pi to the ground station's STM32 over LoRa, so we were testing both the link and the dashboard.
+We tested it with made-up data sent from the payload's Raspberry Pi to the ground station's STM32 over [LoRa](/projects/ground-station-radio), which tested both the link and the dashboard.
 
-It worked well, but we wanted it to show more information. For our second rendition, we added sensor status, with five lights that turn green or red for the two altimeters, the current sensor, the VN200, and the camera. This lets us see right away if something isn't connected.
+It worked well, but we wanted it to show more information. For our second rendition, we added sensor status, with five lights for the two altimeters, the current sensor, the VN200, and the camera. They're green when something is connected and red when it isn't.
 
 <figure>
 <a href="/images/datavis/dashboardFinal.png"><img src="/images/datavis/dashboardFinal.png" alt="Current dashboard, with the same three plots, five green sensor lights, and a wider panel of numbers"></a>
 <figcaption>The current version, with all 16 metrics on test data</figcaption>
 </figure>
 
-Since our payload was designed for roll control, we wanted to focus on that as well, so yaw, pitch, and roll have their own numbers at the top. We also added the change in longitude and latitude, signal strength, and time since startup, and kept velocity because it's useful to see during a flight.
+Our payload was designed for roll control and we wanted to focus on that as well, which is why yaw, pitch, and roll have their own numbers at the top. We also added the change in longitude and latitude, signal strength, and time since startup, and kept velocity because it's useful to see during a flight.
 
-The first version sent everything as 16-bit integers, which drops the decimals. We switched to floats and doubles, which matters most for GPS.
+The first version sent everything as 16-bit integers, which drops the decimals. We switched to floats and doubles to keep them, mainly for GPS.
 
 ## Results
 
 Whenever we had a link, the graphs updated at around 2 Hz and we could see the whole packet.
 
-However, the Matplotlib window needed a link to open at all, and when we lost the link, it froze and we had to force quit it. It should be able to open without an STM32 sending it data, which would help with debugging, and it should explicitly show when there's no link.
+The Matplotlib window needed a link to open at all, though, and when we lost the link, it froze and we had to force quit it. It should be able to open without an STM32 sending it data, which would help with debugging, and it should explicitly show when there's no link.
 
 ## Next steps
 
-This version is finished, and we're building on it for this year's payload. Besides fixing the freezing, I want to add a small 3D model of the rocket that rotates with the real one, then switches to the payload when it deploys.
+This version is finished, and we're building on it for [this year's payload](/projects/rover-electronics). Besides fixing the freezing, I want to add a small 3D model of the rocket that rotates with the real one, then switches to the payload when it deploys. I also want to add a map that shows its route from the GPS data, and improve the aesthetics a lot.
 
 ## Code
 

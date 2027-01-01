@@ -3405,3 +3405,58 @@ main figure a[href^="/images/"] {
     margin-inline: -24px;
   }
 }
+
+/* The preview shown while hovering over a link (linkPreview.ts) */
+.link-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 300px;
+  padding-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--mask);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 150ms var(--ease), visibility 150ms;
+
+  &.shown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--surface);
+  }
+
+  img[hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+    padding: 0 16px;
+    color: var(--muted);
+  }
+
+  .link-preview-title {
+    padding-top: 12px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .link-preview-site:empty {
+    display: none;
+  }
+}

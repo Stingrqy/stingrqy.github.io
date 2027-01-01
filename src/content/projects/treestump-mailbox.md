@@ -15,7 +15,7 @@ importance: 7
 
 ## Overview
 
-The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's Design Thinking and Communication class, our team prototyped a storage console and this mailbox. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings.
+The [Morton Arboretum](https://mortonarb.org/) in Lisle, IL is adding a Peter Rabbit area to its Children's Garden and wanted a station where kids can write letters to Peter Rabbit. For Northwestern's [Design Thinking and Communication](https://design.northwestern.edu/programs/take-design-course/design-thinking-communication/index.html) class, our team prototyped a storage console and this mailbox. I designed and built the mailbox, including the electronics, code, and tree stump. When a letter goes in, a bell rings.
 
 <div class="gallery three">
 <figure>
@@ -51,13 +51,13 @@ The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children'
 
 ## Design
 
-The biggest decision was how to reliably detect a falling letter. I first considered an ultrasonic sensor, or something purely mechanical, like a string that rings a bell when a letter hits it. I had used infrared break-beam sensors in FIRST Robotics (FRC), and they're small and accurate, so I chose those.
+The biggest decision was how to reliably detect a falling letter. I first considered an ultrasonic sensor, or something purely mechanical, like a string that rings a bell when a letter hits it. I chose infrared break-beam sensors, which I had used in [FIRST Robotics (FRC)](https://www.firstinspires.org/programs/frc/), because they're small and accurate.
 
-We wanted more than one opening. Kids can choose from several slots at different heights, which is more fun, but it also means letters come in from many directions. Covering the whole inside of the trunk would have taken too many sensors, so I designed a funnel with two angled panels that flattens the letters before they go through the gap.
+We wanted more than one opening. It's more fun for kids to choose from several slots at different heights, but then letters come in from many directions. Covering the whole inside of the trunk would have taken too many sensors. I designed a funnel with two angled panels that flattens the letters before they go through the gap. The gap is 9 inches wide, which is the longest an envelope can be plus some margin.
 
-The sensors are at most 5 inches apart, and the short side of the smallest envelope is 5.75 inches, so a letter can't fall between two beams. We also expected that kids might put dirt or other objects inside to ring the bell. Using only a few beams makes it less likely that something small sets it off.
+The sensors are at most 5 inches apart, and the short side of the smallest envelope is 5.75 inches, so a letter can't fall between two beams. We expected that kids might put dirt or other objects inside to ring the bell. Using only a few beams makes it less likely that something small sets it off.
 
-When a beam breaks, the Arduino sweeps a servo that hits the bell. The code only looks for a beam going from unbroken to broken, so a stuck letter rings it once instead of repeatedly. The servo is held in place with zip ties and hot glue so it doesn't move when it hits. The bell is also zip tied, with nothing touching the metal part that rings, so it stays loud.
+When a beam breaks, the Arduino sweeps a servo that hits the bell. The code only looks for a beam going from unbroken to broken, so a stuck letter rings it once instead of repeatedly. The servo is held in place with zip ties and hot glue so it doesn't move when it hits. The bell is zip tied with nothing touching the metal part that rings, which keeps it loud.
 
 The letters land in a basket that staff can take out through a door in the stump. The stump itself is cardboard and carved expanding foam.
 
@@ -65,15 +65,15 @@ The letters land in a basket that staff can take out through a door in the stump
 
 The slots have hinged flaps to help keep water out, and the hinges often fell off because the hot glue wasn't strong enough to hold them.
 
-Additionally, the expanding foam didn't look that similar to a real tree stump. We were following <a href="https://www.youtube.com/watch?v=Y5osyYTR_vs" target="_blank" rel="noopener noreferrer">this tutorial</a>, but my artistic talents weren't up to par, and the stump ended up looking a lot worse than the one in the video.
+The expanding foam didn't look that similar to a real tree stump. We were following <a href="https://www.youtube.com/watch?v=Y5osyYTR_vs" target="_blank" rel="noopener noreferrer">this tutorial</a>, but my artistic talents weren't up to par, and the stump ended up looking a lot worse than the one in the video.
 
 ## Results
 
-The Arboretum's staff really liked it and enjoyed putting letters through the stump. The Arboretum is far from campus, so we weren't able to have kids test it. After the class, they took it back to the Arboretum.
+The Arboretum's staff really liked it and enjoyed putting letters through the stump. The Arboretum is far from campus, and we weren't able to have kids test it. After the class, they took it back to the Arboretum.
 
 ## Next steps
 
-Before it goes outside, the flaps need to be tested so fingers can't get caught, and the whole thing needs to be tested for water and battery life. We recommended painted concrete for the final version, since the Arboretum already uses it in the garden.
+Before it goes outside, the flaps need to be tested so fingers can't get caught, and the whole thing needs to be tested for battery life and Chicago's harsh weather. We recommended painted concrete for the final version, since the Arboretum already uses it in the garden.
 
 ## Code
 

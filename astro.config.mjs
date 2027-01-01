@@ -15,6 +15,18 @@ function lazyImages() {
   };
 }
 
+/* Opens links in a project's text in a new tab, except ones to its own images */
+function newTabLinks() {
+  const visit = (node) => {
+    if (node.tagName === "a" && !/^(#|\/images\/)/.test(node.properties.href)) {
+      node.properties.target = "_blank";
+      node.properties.rel = "noopener noreferrer";
+    }
+    node.children?.forEach(visit);
+  };
+  return visit;
+}
+
 export default defineConfig({
   site: "https://stingrqy.github.io",
   // Keep styles and scripts inside each page. As separate files their names change
@@ -22,6 +34,6 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   vite: { build: { assetsInlineLimit: 32768 } },
   markdown: {
-    rehypePlugins: [lazyImages],
+    rehypePlugins: [lazyImages, newTabLinks],
   },
 });

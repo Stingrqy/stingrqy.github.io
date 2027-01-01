@@ -16,9 +16,9 @@ importance: 3
 
 ## Overview
 
-This was for a technical program run by Northwestern's IEEE student branch. Teams worked on a project for two quarters, then presented it at a showcase. Ours had six people, and we set out to build a lithography machine that prints chip patterns with a projector chip (DLP) instead of a physical mask. I worked on getting the patterns from a computer to the FPGA that would drive the projector.
+This was for a technical program run by [Northwestern's IEEE student branch](https://www.ieeenu.org/). Teams worked on a project for two quarters, then presented it at a showcase. Ours had six people, and we set out to build a lithography machine that prints chip patterns with a projector chip (DLP) instead of a physical mask. I worked on getting the patterns from a computer to the FPGA that would drive the projector.
 
-I wrote the Python scripts that slice a KLayout mask into tiles, clean up the images, and send them to a Teensy. I also wrote the Teensy code that passes them on to the FPGA, and the FPGA's SPI and I2C modules. SPI carries the images, and I2C is for communicating with the projector's controller.
+I wrote the Python scripts that slice a [KLayout](https://www.klayout.de/) mask into tiles, clean up the images, and send them to a Teensy. Then I wrote the Teensy code that passes them on to the FPGA, and the FPGA's SPI and I2C modules. SPI carries the images, and I2C is for communicating with the projector's controller.
 
 My teammates worked on the boards for the projector chip, its power, and the FPGA, along with the stepper motors, the optics, and the FPGA's video output.
 
@@ -46,25 +46,25 @@ My teammates worked on the boards for the projector chip, its power, and the FPG
 
 The computer sends each image in chunks and waits for the Teensy to acknowledge every one before sending the next. At the end, the Teensy compares its CRC16 with the computer's. If they match, it passes the CRC16 to the FPGA to check too.
 
-The Teensy can also switch from sending images to sending commands, so we could set up the projector's controller from the same computer.
+The Teensy can also switch from sending images to sending commands, which let us set up the projector's controller from the same computer.
 
 ## Problems
 
-A full image doesn't fit in the Teensy's buffer, so I couldn't load the whole image and check it at the end. Instead, I split it into chunks and updated the CRC16 as each one arrived.
+A full image doesn't fit in the Teensy's buffer. Instead of loading the whole image and checking it at the end, I split it into chunks and updated the CRC16 as each one arrived.
 
 The projector's commands are all different lengths, and I couldn't use an end byte since the same byte could show up in the data. So the computer sends the length first.
 
-KLayout also left black squares in the middle of the Siemens star, and nothing I changed in the conversion removed them. I wrote a separate script that removes them before sending.
+KLayout left black squares in the middle of the Siemens star, and nothing I changed in the conversion removed them. I wrote a separate script that removes them before sending.
 
 ## Results
 
-We successfully sent images from the computer to the Teensy to the FPGA on real hardware. The full machine was too large for two quarters and our budget, so we never ordered the projector board, and it hasn't printed anything.
+We sent images from the computer to the Teensy to the FPGA on real hardware. The full machine was too large for two quarters and our budget. We never ordered the projector board, and it hasn't printed anything.
 
 At the showcase, we presented how the whole system fits together, the stepper and optics, the patterns I made in KLayout, and the path the data takes. We won Best Overall out of 10+ teams.
 
 ## Next steps
 
-We received funding to keep working on it, and some of the team stayed to continue. It's now its own club inside IEEE that works on both chip fabrication and design. I'm no longer involved, since I didn't think I'd have enough time for it while leading electrical at NUSTARS and working on my startup.
+We received funding to keep working on it, and some of the team stayed to continue. It's now its own club inside IEEE that works on both chip fabrication and design. I'm no longer involved, since I didn't think I'd have enough time for it while leading electrical at [NUSTARS](https://nustars.org/) and working on [my startup](https://kineticrobotic.com/).
 
 ## Code
 

@@ -50,11 +50,11 @@ This was my first PCB. It's an STM32 board designed to light seven NeoPixel LEDs
 
 ## What I learned
 
-This project taught me how to use Altium, along with via stitching, PCB stackup, and designing a board for manufacturing. I also learned the basics of impedance matching, including how it works and why it's needed.
+This project taught me how to use Altium, along with via stitching, PCB stackup, and designing a board for manufacturing. I learned the basics of impedance matching, including how it works and why it's needed.
 
-Laying out the buck converter taught me which current paths need to stay short and what to prioritize in the layout. I also followed a tutorial on driving NeoPixels with PWM and direct memory access (DMA), though I haven't tested it on hardware.
+Laying out the buck converter taught me which current paths need to stay short and what to prioritize in the layout. I followed [a DigiKey tutorial](https://forum.digikey.com/t/controlling-neopixels-with-stm32/20527) on driving NeoPixels with PWM and direct memory access (DMA), though I haven't tested it on hardware.
 
-After this project, I kept learning from Altium Academy's videos and one-minute design reviews, which taught me many practical layout habits.
+After this project, I kept learning from [Altium Academy's](https://www.youtube.com/@AltiumAcademy) videos and one-minute design reviews, which taught me many practical layout habits.
 
 ## Next steps
 

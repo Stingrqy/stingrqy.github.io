@@ -16,7 +16,7 @@ importance: 2
 
 ## Overview
 
-This is the motor controller for the actuator we make at Kinetic Robotics, a quasi-direct-drive (QDD) that peaks at 20 N·m. I was responsible for the whole board, including the schematic, layout, bring-up, and firmware. ST's motor control software development kit (SDK) runs the inner field-oriented control (FOC) loop. I wrote the CAN driver, the UART interface to a computer, and the position, velocity, and torque modes on top of it.
+This is the motor controller for the actuator we make at [Kinetic Robotics](https://kineticrobotic.com/), a quasi-direct-drive (QDD) that peaks at 20 N·m. I was responsible for the whole board, including the schematic, layout, bring-up, and firmware. ST's [motor control software development kit (SDK)](https://www.st.com/en/embedded-software/x-cube-mcsdk.html) runs the inner field-oriented control (FOC) loop. I wrote the CAN driver, the UART interface to a computer, and the position, velocity, and torque modes on top of it.
 
 <div class="gallery compact">
 <figure>
@@ -45,25 +45,25 @@ This is the motor controller for the actuator we make at Kinetic Robotics, a qua
 
 ## Design
 
-We wanted a working board in two weeks, and I didn't know much about inverters or FOC at the time. We chose the STSPIN32G4, which combines the microcontroller and gate driver in one chip and has an SDK that handles the inner FOC loop.
+We wanted a working board in two weeks, and I didn't know much about inverters or FOC at the time. We chose the [STSPIN32G4](https://www.st.com/en/motor-drivers/stspin32g4.html), which combines the microcontroller and gate driver in one chip and has an SDK that handles the inner FOC loop.
 
 The first revision was essentially a dev board. We broke out as many pins as we could to make sure we could get it working, then made the board smaller to fit in the actuator.
 
 We first chose parts for 48 V to match the speed of other actuators. However, the research labs we talked to all use 24 V and care more about torque than speed, so we run it at 24 V.
 
-Each gate has a resistor with a diode across it, so the MOSFETs turn on slowly to limit ringing but still turn off fast. I routed the shunt traces as a pair straight from the pads, since we're measuring very small voltages next to high currents. I also paid attention to the return paths of the MOSFET gates, and placed components to keep the hot loops small.
+Each gate has a resistor with a diode across it, which turns the MOSFETs on slowly to limit ringing but still turns them off fast. I routed the shunt traces as a pair straight from the pads, since we're measuring very small voltages next to high currents. I paid attention to the return paths of the MOSFET gates, and placed components to keep the hot loops small.
 
-There's also a switch for CAN termination, since only the actuators at the ends of the bus need it.
+CAN termination is on a switch, since only the actuators at the ends of the bus need it.
 
 ## Problems
 
-The first revision sparked whenever we plugged in a battery, so we added a soft start on the second. It didn't work because I had connected the gate capacitor to ground, which turned the PMOS on immediately. On the third revision the capacitor goes from the gate to the input, so the PMOS starts off and turns on slowly.
+The first revision sparked whenever we plugged in a battery, and we added a soft start on the second to fix that. It didn't work because I had connected the gate capacitor to ground, which turned the PMOS on immediately. On the third revision the capacitor goes from the gate to the input, which keeps the PMOS off at first and turns it on slowly.
 
-We also tried removing a shunt resistor on the second revision, but the SDK didn't work with less current sensing, so we added it back.
+On the second revision, we tried removing a shunt resistor too. The SDK didn't work with less current sensing, and we added it back.
 
 Testing peak torque on the third revision burned out the soft start's PMOS, since its 160 mΩ resistance was too high for that current. We soldered copper wick across it to finish testing, and switched to a 30 mΩ part for the assembled boards.
 
-The assembled boards kept booting into the bootloader instead of our code. The CAN receive pin is also BOOT0, and CAN idles high, so I had to change an option byte to fix it. My schematic symbol didn't show that, so I now check every symbol against the datasheet.
+The assembled boards kept booting into the bootloader instead of our code. The CAN receive pin is also BOOT0, and CAN idles high. I had to change an option byte to fix it. My schematic symbol didn't show that, and now I check every symbol against the datasheet.
 
 ## Results
 
