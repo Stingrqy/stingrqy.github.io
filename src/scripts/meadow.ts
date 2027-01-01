@@ -4,7 +4,7 @@
   As a hint, one peeks out if nobody has clicked and the holes have been in view a bit.
   All of it is original pixel art, drawn from the grids below.
 */
-import { pickName, ranked, showScores, type Score } from "./leaderboard";
+import { minimize, pickName, ranked, showScores, type Score } from "./leaderboard";
 
 const PX = 3; // size of one pixel of the art
 const STAGES = [0.1, 0.3, 0.5, 1]; // share of the plants showing after each click
@@ -127,7 +127,7 @@ interface Saved {
   stage: number;
   chickens: [kind: Kind, x: number, age?: number, eaten?: number, name?: string][];
   gone?: Score[];
-  closed?: boolean;
+  small?: boolean;
 }
 
 function load(): Saved | null {
@@ -144,7 +144,7 @@ class Meadow {
   plants: Plant[] = [];
   chickens: Chicken[] = [];
   gone: Score[] = []; // the best of the ones that ran off
-  closed = false; // the leaderboard, until the next click on a hole
+  small = false; // the leaderboard, minimized
   scored = 0; // when it was last updated
   peek?: { kind: Kind; right: boolean; since: number };
   width = 0; // of the board. Everything is measured from its left edge
@@ -183,14 +183,14 @@ class Meadow {
     addEventListener("resize", redraw);
   }
 
-  restore({ stage, chickens, gone = [], closed = false }: Saved) {
+  restore({ stage, chickens, gone = [], small = false }: Saved) {
     const now = performance.now();
     this.stage = stage;
     for (const plant of this.plants) {
       if (plant.rank < STAGES[stage - 1]) Object.assign(plant, { grown: 1, starts: now - 5000 });
     }
     this.gone = gone;
-    this.closed = closed;
+    this.small = small;
     this.chickens = chickens.slice(-this.limit).map(([kind, x, age = 0, eaten = 0, name]) => ({
       age, eaten, name: name ?? undefined,
       kind, x: this.clamp(x), left: Math.random() < 0.5, state: "rest",
@@ -205,7 +205,7 @@ class Meadow {
       .filter(({ state }) => state !== "leave")
       .map(({ kind, state, x, to, age, eaten, name }) => [kind, Math.round(state === "hop" ? to : x), Math.round(age), eaten, name]);
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ seed: this.seed, stage: this.stage, chickens, gone: this.gone, closed: this.closed }));
+      sessionStorage.setItem(KEY, JSON.stringify({ seed: this.seed, stage: this.stage, chickens, gone: this.gone, small: this.small }));
     } catch {} // storage can be blocked
   }
 
@@ -231,7 +231,6 @@ class Meadow {
   click(right: boolean) {
     const now = performance.now();
     const hole = right ? this.width - HOLE : HOLE;
-    this.closed = false;
     if (this.stage < STAGES.length) {
       const share = STAGES[this.stage++];
       for (const plant of this.plants) {
@@ -289,8 +288,10 @@ class Meadow {
     // Each new chicken takes the place of the lowest one that ran off
     this.gone = ranked(this.gone).slice(0, this.limit - settled.length);
     const open = panel.classList.contains("open");
-    if (this.closed) return panel.classList.remove("open");
+    minimize(panel, this.small);
     if (!open && settled.length < this.limit) return;
+    // The board moves as the page opens, and would take the leaderboard with it
+    if (!open && panel.parentElement!.getAnimations().length) return;
     if (open && now - this.scored < 250) return;
     this.scored = now;
     showScores(panel, ranked([...settled.map((chicken) => this.score(chicken)), ...this.gone]));
@@ -475,7 +476,12 @@ export function restoreMeadow(scope: ParentNode) {
 addEventListener("pagehide", () => current?.save());
 
 document.addEventListener("click", (event) => {
-  if ((event.target as Element).closest(".leaderboard button") && current) current.closed = true;
+  const panel = (event.target as Element).closest<HTMLElement>(".leaderboard");
+  // Minimized, the whole bar opens it again
+  if (current && panel && (current.small || (event.target as Element).closest("button"))) {
+    current.small = !current.small;
+    minimize(panel, current.small);
+  }
   const hole = (event.target as Element).closest(".meadow-hole");
   if (hole) meadowBy(hole).click(hole.classList.contains("right"));
 });

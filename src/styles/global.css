@@ -2011,6 +2011,26 @@ img {
   stroke-linecap: round;
 }
 
+.leaderboard:not(.small) .plus,
+.leaderboard.small table {
+  display: none;
+}
+
+.leaderboard.small {
+  left: auto;
+  width: auto;
+  padding-block: 6px;
+  cursor: pointer;
+}
+
+.leaderboard.small h2 {
+  margin-bottom: 0;
+}
+
+.leaderboard.small button {
+  top: 0;
+}
+
 .leaderboard table {
   width: 100%;
   border-collapse: collapse;
@@ -2057,8 +2077,7 @@ img {
 @media (max-width: 600px) {
   .leaderboard {
     right: 12px;
-    left: 12px;
-    width: auto;
+    width: calc(100% - 24px);
   }
 }
 

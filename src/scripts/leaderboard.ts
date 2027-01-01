@@ -34,6 +34,12 @@ export const ranked = (scores: Score[]) => [...scores].sort((a, b) => b.eaten - 
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
+export function minimize(panel: HTMLElement, small: boolean) {
+  panel.classList.toggle("small", small);
+  const button = panel.querySelector("button")!;
+  button.setAttribute("aria-expanded", String(!small));
+}
+
 export function showScores(panel: HTMLElement, scores: Score[]) {
   const nav = document.querySelector<HTMLElement>("body > .nav")!;
   panel.style.top = `${nav.offsetHeight}px`;
