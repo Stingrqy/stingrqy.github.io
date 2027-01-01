@@ -12,7 +12,7 @@ const NAMES = [
   "Nugget", "Henrietta", "Pip", "Biscuit", "Waffles", "Clementine", "Dumpling", "Mabel",
   "Pickles", "Noodle", "Marigold", "Peanut", "Butterscotch", "Maple", "Olive", "Eggatha",
   "Hennifer", "Mochi", "Boba", "Tofu", "Kimchi", "Dandelion", "Sir Clucks", "Toast",
-  "Lamarcus", "Chicken", "Tender", "Drumstick", "Ned", "The Chicken", "Feathers", "Atomic Bomb",
+  "Lamarcus", "Chicken", "Tender", "Drumstick", "Ned", "Nat", "Hen", "Egg", "John Hand", "Feathers", "Atomic Bomb",
   "Cluckles", "Layer of Eggs", "Chow Mein", "Teriyaki", "Car", "Men", "Adobo", "Butter",
   "Tinga", "Piccata",
 ];
