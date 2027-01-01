@@ -2,7 +2,7 @@
 title: "Rocket telemetry visualization"
 description: "A Python dashboard that plots and logs our rocket's data live"
 image: "/images/datavis/dashboardFinal.png"
-card: "/images/datavis/dashboardFinal.png"
+card: "/images/datavis/dashboardGraphs.webp"
 photo:
   src: "/images/datavis/dashboardFinal.png"
   alt: "Dashboard with altitude, orientation, and velocity plots, five sensor indicators, and a panel of live values"
