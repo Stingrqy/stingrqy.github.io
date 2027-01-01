@@ -1735,13 +1735,15 @@ img {
   object-position: 50% 25%;
 }
 
-/* Beside the text, and centered on it, once there is room for both */
+/* Beside the text once there is room for both. Its column runs to the edge of
+   the board, so centering it leaves the same gap on either side. */
 @media (min-width: 600px) {
   .about {
+    --edge: 20px; /* the board's side padding */
+    --photo: clamp(180px, 24vw, 280px);
     display: grid;
-    grid-template-columns: minmax(0, 680px) clamp(180px, 27%, 280px);
-    justify-content: space-between;
-    column-gap: clamp(28px, 4vw, 48px);
+    grid-template-columns: minmax(0, 680px) minmax(calc(var(--photo) + 2 * var(--edge)), 1fr);
+    margin-right: calc(-1 * var(--edge));
   }
 
   .about > * {
@@ -1750,9 +1752,16 @@ img {
 
   .portrait {
     grid-area: 1 / 2 / span 4;
-    align-self: center;
+    place-self: center;
+    width: var(--photo);
     aspect-ratio: 1;
     margin: 0;
+  }
+}
+
+@media (min-width: 761px) {
+  .about {
+    --edge: 64px;
   }
 }
 
