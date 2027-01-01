@@ -5,16 +5,18 @@ image: "/images/payload/payload2026.webp"
 photo:
   src: "/images/payload/payload2026.webp"
   alt: "Hands holding a cylindrical rocket payload with circuit boards and a radio on top"
-  caption: "An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration"
+  caption: "An early build of our 2026 payload, March 2026. I wrote the radio software and helped with integration of the whole payload"
 role: "Telemetry software, NUSTARS Rocketry"
-status: "Flew, but cut out mid-flight. We still need to test the full range"
+status: "Flew in 2026 and sent live data for part of the flight. This year's rover radio builds on it"
 tech: ["Embedded C", "Python", "LoRa", "STM32"]
 importance: 5
 ---
 
 ## Overview
 
-This is the wireless link that sends live data from our rocket payload to the ground. I wrote the Raspberry Pi 5 software on the rocket side and the STM32 firmware on the ground side, both using SX1276 LoRa radios. The [telemetry dashboard](/projects/ground-station-data-vis) decodes and plots what arrives.
+This is the wireless link between our 2026 rocket payload and the ground. It sends live data down during the flight, and we also used it to start the payload from the ground.
+
+I wrote the code on both ends: Python on the payload's Raspberry Pi 5, and C on the ground station's STM32. The data then goes to the [telemetry dashboard](/projects/ground-station-data-vis), which I also made.
 
 <ol class="chain">
 <li><strong>Raspberry Pi&nbsp;5</strong><span>Packs 57-&NoBreak;byte frames</span></li>
@@ -24,44 +26,53 @@ This is the wireless link that sends live data from our rocket payload to the gr
 <li><strong>Dashboard</strong><span>Plots and logs 59 bytes</span></li>
 </ol>
 
-<figure>
-<a href="/images/radio/groundTestRssi.svg"><img src="/images/radio/groundTestRssi.svg" alt="Line chart of received signal strength over 200 seconds, between -61 and -76 dBm"></a>
-<figcaption>Signal strength during a ground test on June 16, 2026. The receiver logged 199 of 200 frames, with an SNR between 8.75 and 12.5 dB</figcaption>
-</figure>
-
 ## Specs
 
-| Item | Final ground station |
+| Item | Value |
 |---|---|
 | Radio | SX1276 over SPI |
-| Frequency | 908.25 MHz |
-| Bandwidth | 62.5 kHz |
+| Frequency | 908.25 MHz at competition, 915 MHz in testing |
+| Bandwidth | 62.5 kHz at competition, 125 kHz in earlier testing |
+| Payload antenna | Abracon ARRTN5 patch |
+| Ground antenna | Directional, aimed at the rocket |
 | Coding rate | 4/5 |
 | Sync word | 0x12 |
 | Error checking | Explicit header with CRC |
 | Packet | 57 bytes over LoRa, 59 bytes over UART |
 
-## How it works
+## Design
 
-1. **Command:** the dashboard sends `START` or `TESTS` to the STM32 over UART.
-2. **Handshake:** the STM32 forwards it over LoRa and waits up to 1.5 seconds for a reply. A test prints the RSSI and SNR, so the link can be checked without starting the payload.
-3. **Normal operation:** the STM32 receives each packet, adds the RSSI and SNR, and forwards it to the dashboard.
+We used dev boards for the LoRa radios and the ground station's STM32 instead of making our own.
 
-## Flight results
+The original plan was to write the radio driver from scratch, and we spent a quarter reading through registers. When the hardware came in, we had nothing to test with, so I got an existing library working and showed the team a live link. We went with that, and knowing the registers still helped when I had to change the library.
 
-On one of our test flights, we had a link at the start and end of the flight but lost it in between. We suspect interference: another rocket from the same competition flew at a similar time and was likely using LoRa as well. We haven't confirmed this, and we haven't fully tested the link's range.
+To start the payload, the dashboard sends a command to the STM32, which forwards it over LoRa and waits for a reply. There's also a test command that just sends back the signal strength, so we could check the link without starting anything.
 
-## What went wrong
+## Problems
 
-- **The library didn't work on the Raspberry Pi 5.** It used an older `gpiod` interface, so I rewrote its GPIO handling for the new one.
-- **The Pi couldn't find the radio.** I wrote a scan that reads the version register on each SPI device and looks for the SX1276's `0x12`, which made wiring problems much easier to find.
-- **The radio needed a known starting state.** I added a hardware reset before configuration.
+The library didn't work on the Raspberry Pi 5 since it used an older version of gpiod, so I rewrote how it handles the GPIO pins. The Pi also couldn't find the radio at first, so I wrote a scan that checks each SPI device for the SX1276's version number. That made wiring problems a lot easier to find.
+
+On our third test launch, the Pi got stuck in a while (true) loop trying to disconnect from the school wifi. We were out in a cornfield, so there was no wifi to disconnect from, and the rest of the code never ran. We caught it in a final test on the field and tried a lot of things to change the code without wifi, but couldn't. Now we never fly with a while (true), we look carefully at anything that could block, and we have a plan for debugging outside with no wifi.
+
+We also used a patch antenna on the payload, which is directional. As the rocket rolls, the antenna can end up pointing away from us, and the signal can get up to about 12 dB weaker. We should've looked at that more closely before picking it.
+
+<figure>
+<a href="/images/radio/antennaPattern.svg"><img src="/images/radio/antennaPattern.svg" alt="Polar chart of the patch antenna's gain, about 4 dB in front, -4 dB to the sides, and between -2 and -8 dB behind"></a>
+<figcaption>The payload antenna's radiation pattern, redrawn from <a href="https://abracon.com/datasheets/ARRTN5-915.000MHz.pdf">Abracon's datasheet</a></figcaption>
+</figure>
+
+## Results
+
+We went out for three test launches and one competition:
+
+1. We forgot the payload's parachute, so it couldn't fly.
+2. It flew and we had a link at the start, but lost it partway up. It came back a bit after the main parachute opened, and we still had it after landing. We think another team's radio was interfering with ours, and the patch antenna could've been part of it too.
+3. The rocket flew and the payload deployed, but it didn't do anything since the Pi was stuck in the wifi loop.
+4. At competition, the antenna's coaxial cable broke on the way to the desert, so we soldered it back on site. We got a link in a quick test, but radio transmissions were restricted there, so we couldn't test as much as we wanted. After sitting for a while, the payload never started. A lot of things could've caused it, and dust also got into the ground station and broke it.
 
 ## Next steps
 
-- Test the range properly and tune the spreading factor
-- Detect lost packets and retransmit them
-- Validate packets at the application layer
+This year's [rover](/projects/rover-electronics) has its own telemetry board with a newer LoRa radio, the SX1262, and we're using what we learned here. The biggest lesson was that starting the payload shouldn't depend on one link, so I'd want a backup timer that starts it if no command comes. We're also focusing on fully enclosing all of our electronics, and not treating the environment as lightly as we did before.
 
 ## Code
 

@@ -19,7 +19,7 @@ export async function getStaticPaths() {
     props: {
       project,
       sheet: i + 1,
-      total: projects.length,
+      projects,
       previous: projects[i - 1],
       next: projects[i + 1],
     },
@@ -29,12 +29,12 @@ export async function getStaticPaths() {
 interface Props {
   project: ProjectEntry;
   sheet: number;
-  total: number;
+  projects: ProjectEntry[];
   previous?: ProjectEntry;
   next?: ProjectEntry;
 }
 
-const { project, sheet, total, previous, next } = Astro.props as Props;
+const { project, sheet, projects, previous, next } = Astro.props as Props;
 
 const { title, description, tech, role, status, image, photo, altium } = project.data;
 
@@ -84,21 +84,36 @@ const sections = headings.filter(({ depth }) => depth === 2);
         <Content />
       </article>
 
-      {sections.length > 1 && (
-        <nav class="toc" aria-label="On this page">
-          <p>On this page</p>
-          <ul id="toc-list">
-            {sections.map(({ slug, text }) => (
-              <li><a href={`#${slug}`}>{text}</a></li>
-            ))}
-          </ul>
-          {/* Small screens: a tag with the current section that opens the chip */}
-          <button class="toc-tag" type="button" aria-expanded="false" aria-controls="toc-list">
-            <span class="toc-number">1</span>
-            <span class="toc-name">{sections[0].text}</span>
-          </button>
+      <aside class="side">
+        {sections.length > 1 && (
+          <nav class="toc" aria-label="On this page">
+            <p>On this page</p>
+            <ul id="toc-list">
+              {sections.map(({ slug, text }) => (
+                <li><a href={`#${slug}`}>{text}</a></li>
+              ))}
+            </ul>
+            {/* Small screens: a tag with the current section that opens the chip */}
+            <button class="toc-tag" type="button" aria-expanded="false" aria-controls="toc-list">
+              <span class="toc-number">1</span>
+              <span class="toc-name">{sections[0].text}</span>
+            </button>
+          </nav>
+        )}
+
+        <nav class="jump" aria-label="All projects">
+          <a class="port port-back" href="/projects">Back to projects</a>
+          <details>
+            <summary>All projects</summary>
+            <ul>
+              <li class="jump-back"><a href="/projects">Back to projects</a></li>
+              {projects.map(({ slug, data }) => (
+                <li><a href={`/projects/${slug}`} aria-current={slug === project.slug ? "page" : undefined}>{data.title}</a></li>
+              ))}
+            </ul>
+          </details>
         </nav>
-      )}
+      </aside>
     </div>
 
     <footer class="sheet-end">
@@ -109,7 +124,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
       <dl class="title-block">
         <div><dt>Title</dt><dd>{title}</dd></div>
         <div><dt>Portfolio</dt><dd>Nathan Wu</dd></div>
-        <div><dt>Sheet</dt><dd>{sheet} of {total}</dd></div>
+        <div><dt>Sheet</dt><dd>{sheet} of {projects.length}</dd></div>
       </dl>
     </footer>
   </Sheet>
@@ -160,5 +175,35 @@ const sections = headings.filter(({ depth }) => depth === 2);
       addEventListener("resize", update);
       update();
     }
+
+    // The project menu shows up once the button at the top has scrolled away
+    const jump = document.querySelector<HTMLElement>(".jump")!;
+    const menu = jump.querySelector("details")!;
+    const content = document.querySelector(".project-content")!;
+    const topButton = document.querySelector(".sheet .port-back")!;
+
+    const showJump = () => {
+      const reading = content.getBoundingClientRect().top < innerHeight / 2;
+      jump.classList.toggle("past", topButton.getBoundingClientRect().bottom < 64);
+      jump.classList.toggle("reading", reading);
+    };
+
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")!.focus();
+      }
+    });
+    // In a short window, scroll the column so the whole list shows
+    const side = document.querySelector(".side")!;
+    menu.addEventListener("toggle", () => {
+      side.scrollTop = menu.open ? side.scrollHeight : 0;
+    });
+    addEventListener("scroll", showJump, { passive: true });
+    addEventListener("resize", showJump);
+    showJump();
   </script>
 </Layout>
