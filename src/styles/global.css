@@ -976,6 +976,28 @@ img {
   text-underline-offset: 4px;
 }
 
+/* 404 page */
+.broken-circuit {
+  padding-block: 96px;
+}
+
+.broken-circuit svg {
+  display: block;
+  width: min(400px, 100%);
+  margin-bottom: 32px;
+  fill: var(--bg);
+  stroke: var(--pad);
+  stroke-width: 7;
+}
+
+.broken-circuit path {
+  fill: none;
+}
+
+.broken-circuit p {
+  margin: 16px 0 32px;
+}
+
 /* Schematic sheet (Sheet.astro) */
 .sheet {
   --bg: var(--sheet);
@@ -1166,6 +1188,12 @@ img {
   object-fit: cover;
 }
 
+.parts-image .glass {
+  height: 132px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
 .parts-name strong {
   display: block;
   margin-bottom: 4px;
@@ -1177,7 +1205,7 @@ img {
 }
 
 .parts-name span,
-.parts-tools,
+.parts-skills,
 .parts-status {
   color: var(--muted);
   font-size: 0.9375rem;
@@ -1310,6 +1338,10 @@ img {
 
 .toc a.active::before {
   border-bottom: 3px solid var(--wire);
+}
+
+.toc-tag {
+  display: none;
 }
 
 .project-content > :first-child {
@@ -1772,9 +1804,9 @@ img {
 
 /* Contact, drawn as a three-pin connector */
 .contact-list {
+  --rule: color-mix(in srgb, var(--silk) 40%, transparent);
   margin: 40px 0 72px;
-  border: 1.5px solid var(--part-line);
-  background: var(--part);
+  border-block: 1px solid var(--rule);
 }
 
 .contact-list div {
@@ -1783,7 +1815,7 @@ img {
   grid-template-columns: 24px 120px 1fr;
   align-items: center;
   gap: 24px;
-  padding: 36px 32px;
+  padding: 28px 8px;
   font-size: 1.125rem;
   transition: background-color 150ms var(--ease);
 }
@@ -1812,7 +1844,7 @@ img {
 }
 
 .contact-list div + div {
-  border-top: 1px solid var(--part-line);
+  border-top: 1px solid var(--rule);
 }
 
 .contact-list dt {
@@ -2151,7 +2183,71 @@ img {
   }
 
   .toc {
+    position: fixed;
+    z-index: 6;
+    top: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    font-size: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s, visibility 0.15s;
+  }
+
+  .toc.reading {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .toc p,
+  .toc ul {
     display: none;
+  }
+
+  .toc.open ul {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: block;
+    width: 208px;
+    max-height: calc(100svh - 200px);
+    overflow-y: auto;
+  }
+
+  /* The pins sit inside the chip here, since text runs behind it */
+  .toc a {
+    padding: 10px 16px 10px 52px;
+  }
+
+  .toc a::before {
+    left: 0;
+    width: 36px;
+  }
+
+  .toc-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border: 1.5px solid var(--part-line);
+    background: var(--part);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toc-number {
+    min-width: 20px;
+    border-bottom: 3px solid var(--wire);
+    color: var(--wire);
+    line-height: 1.3;
+    text-align: center;
   }
 }
 
@@ -2234,6 +2330,10 @@ img {
     padding: 0 20px 72px; /* clear of the corner holes */
   }
 
+  .broken-circuit {
+    padding-top: 80px;
+  }
+
   .wire-back {
     margin-left: 32px;
   }
@@ -2282,7 +2382,7 @@ img {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .parts-image img {
+  .parts-image :is(img, .glass) {
     height: 180px;
   }
 
@@ -2308,7 +2408,7 @@ img {
   .contact-list div {
     grid-template-columns: 24px 1fr;
     gap: 4px 16px;
-    padding: 24px 16px;
+    padding: 24px 0;
   }
 
   .contact-list dd {

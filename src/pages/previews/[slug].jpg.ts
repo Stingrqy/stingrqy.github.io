@@ -6,7 +6,7 @@ import { imagePaths } from "../../projectImage";
 export const getStaticPaths = imagePaths;
 
 export const GET: APIRoute = async ({ props }) => {
-  const picture = await sharp(props.preview)
+  const picture = await sharp(props.image)
     .resize(1120, 550, { fit: "inside" })
     .toBuffer();
   const image = await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#ebe8e1" } })

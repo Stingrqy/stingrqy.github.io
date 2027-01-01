@@ -1,6 +1,6 @@
 ---
-title: "STM32H7 Flight Computer"
-description: "Avionics board for a student rocket, flown in November 2026 while logging sensor data at 100 Hz"
+title: "Flight computer"
+description: "STM32H7 avionics board for a student rocket, flown in November 2026 while logging sensor data at 100 Hz"
 image: "/images/flightComputer/firstBoard.webp"
 photo:
   src: "/images/flightComputer/firstBoard.webp"
@@ -14,7 +14,7 @@ importance: 1
 
 ## Overview
 
-This is the flight computer for our rocketry team's competition rocket. We call the first version Ned, for north east down. It reads the sensors, runs our navigation code, and logs everything to an SD card. I own the board, from schematic and layout to bring-up and sensor firmware, and our guidance, navigation, and control (GNC) team owns the navigation and control code.
+This is the flight computer for our rocketry team's competition rocket. We call the first version Ned, for north east down. It reads the sensors, runs our navigation code, and logs to an SD card. I own the board, from schematic and layout to bring-up and sensor firmware, and our guidance, navigation, and control (GNC) team owns the navigation and control code.
 
 The end goal is something as capable as a TeleMega, but modular enough to take hats and other add-ons for future projects.
 
@@ -81,13 +81,13 @@ I also wasn't clear with our GNC lead on what sensors we needed. They thought an
 
 Ned flew in November 2026 and logged data from the IMU, barometer, GNSS, and thermocouples at 100 Hz, plus the navigation outputs. Navigation ran a complementary filter. The Kalman filter, active aero, and redundant sensors haven't flown yet.
 
-Top acceleration was around 15 to 16 g. We had the IMU set to ±16 g, so that was really close to the cap, and we might go to ±32 g in the future.
+Top acceleration was around 15 to 16 g. That's really close to the ±16 g we had the IMU set to, so we might go to ±32 g.
 
 GNSS dropped out and didn't regain lock until much later. We emailed the person who made the TeleMega, and they said they just set theirs to high dynamic mode, so we're doing the same and flying another test.
 
 ## Next steps
 
-We ordered the second version in December 2026. It adds a magnetometer, a BOOT button, DIP switches so we can change settings without reflashing, an onboard LED and buzzer for debugging, and screw terminals for the servos. The pull pin switch is now on the buck's enable pin instead of between the battery and the board, so a lot less current runs through the switch.
+We ordered the second version in December 2026. It adds a magnetometer, a BOOT button, DIP switches so we can change settings without reflashing, an onboard LED and buzzer for debugging, and screw terminals for the servos. The pull pin switch is now on the buck's enable pin, so a lot less current runs through it.
 
 Christian Bunge did the magnetometer, DIP switches, LED, and buzzer, and did a great job. I reviewed the work.
 

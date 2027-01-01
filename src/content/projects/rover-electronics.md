@@ -1,5 +1,5 @@
 ---
-title: "Rover Electronics Stack"
+title: "Rover electronics"
 description: "Five modular boards on CAN FD for a rover that deploys from a rocket after landing"
 image: "/images/rover/boardStack.webp"
 photo:

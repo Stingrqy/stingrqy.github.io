@@ -1,5 +1,5 @@
 ---
-title: "Rocket Telemetry Visualization"
+title: "Rocket telemetry visualization"
 description: "Python-based ground station for live visualization and logging of rocket flight telemetry"
 image: "/images/datavis/dashboardFinal.png"
 photo:
@@ -19,7 +19,7 @@ This is the Python dashboard our team uses to watch the rocket's data live. It d
 <ol class="chain">
 <li><strong>Sensors</strong><span>On the payload</span></li>
 <li><strong>Teensy</strong><span>Reads the sensors</span></li>
-<li><strong>Raspberry Pi 5</strong><span>Sends over LoRa</span></li>
+<li><strong>Raspberry Pi&nbsp;5</strong><span>Sends over LoRa</span></li>
 <li><strong>STM32</strong><span>Receives and forwards</span></li>
 <li><strong>Dashboard</strong><span>Decodes, plots, logs</span></li>
 </ol>

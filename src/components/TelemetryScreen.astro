@@ -1,0 +1,16 @@
+---
+/* The telemetry display. Shows the whole made-up flight at rest; on the home
+   page, board.ts flies it when it's pointed at. */
+import { flight, plot, readout, top } from "../scripts/flight";
+
+const resting = readout(flight[top]);
+---
+
+<svg viewBox="0 0 240 140" aria-hidden="true">
+  <text x="6" y="34" class="big"><tspan data-read="altitude">{resting.altitude}</tspan><tspan dx="5" class="unit">ft</tspan></text>
+  <text x="234" y="20" class="state" data-read="state">{resting.state}</text>
+  <text x="234" y="40" class="speed" data-read="velocity">{resting.velocity}</text>
+  <path d="M6 60H234M6 84H234M6 108H234M6 132H234" class="rule" />
+  <polyline points={plot.join(" ")} class="flown" />
+  <circle cx={plot[top][0]} cy={plot[top][1]} r="5" class="rocket" />
+</svg>

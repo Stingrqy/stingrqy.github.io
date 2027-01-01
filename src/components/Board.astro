@@ -10,8 +10,8 @@
 import { getCollection } from "astro:content";
 import Cable from "./Cable.astro";
 import Resistor from "./Resistor.astro";
+import TelemetryScreen from "./TelemetryScreen.astro";
 import Via from "./Via.astro";
-import { flight, plot, readout, top } from "../scripts/flight";
 
 type Point = [number, number];
 
@@ -185,7 +185,6 @@ const decoupling = [
   ...[140, 280, 330, 380].map((y) => [814, y, 0]),
 ];
 
-const resting = readout(flight[top]);
 
 /* Ground stitching: an even grid of vias, left out wherever one would touch
    a trace, a part, its label, or the space around the chip */
@@ -394,15 +393,7 @@ const phoneStitching = Array.from({ length: 15 * 46 }, (_, i): Point => [25 + (i
 
             {art === "screen" && (
               <span class="glass">
-                {/* Shows the whole flight at rest, and flies it when pointed at (board.ts) */}
-                <svg viewBox="0 0 240 140" aria-hidden="true">
-                  <text x="6" y="34" class="big"><tspan data-read="altitude">{resting.altitude}</tspan><tspan dx="5" class="unit">ft</tspan></text>
-                  <text x="234" y="20" class="state" data-read="state">{resting.state}</text>
-                  <text x="234" y="40" class="speed" data-read="velocity">{resting.velocity}</text>
-                  <path d="M6 60H234M6 84H234M6 108H234M6 132H234" class="rule" />
-                  <polyline points={plot.join(" ")} class="flown" />
-                  <circle cx={plot[top][0]} cy={plot[top][1]} r="5" class="rocket" />
-                </svg>
+                <TelemetryScreen />
               </span>
             )}
 

@@ -1,6 +1,6 @@
 ---
-title: "Maskless Lithography Stepper"
-description: "FPGA modules and microcontroller firmware that stream mask images from a computer to an FPGA, built for a maskless lithography system. Won Best Overall at the annual IEEE design showcase"
+title: "Maskless lithography stepper"
+description: "FPGA modules and microcontroller firmware that stream mask images from a computer to an FPGA, built for a maskless lithography system. Won Best Overall among 10+ teams at the annual IEEE design showcase"
 image: "/images/litho/testMask.webp"
 photo:
   src: "/images/litho/testMask.webp"
@@ -14,11 +14,11 @@ importance: 4
 
 ## Overview
 
-Our team set out to build a lithography machine that prints chip patterns with a digital projector instead of a physical mask. I wrote the software and firmware that move a mask image from a computer to the FPGA that would drive the projector. The project won Best Overall among 10+ teams at the annual IEEE design showcase.
+Our team set out to build a lithography machine that prints chip patterns with a digital projector instead of a physical mask. I wrote the software and firmware that move a mask image from a computer to the FPGA that would drive the projector.
 
 <ol class="chain">
 <li><strong>KLayout mask</strong><span>Sliced into 1280 x 720 tiles</span></li>
-<li><strong>Python</strong><span>Sends 512-byte chunks</span></li>
+<li><strong>Python</strong><span>Sends 512-&NoBreak;byte chunks</span></li>
 <li><strong>Teensy</strong><span>Checks and forwards over SPI</span></li>
 <li><strong>Artix-7 FPGA</strong><span>Receives and buffers</span></li>
 <li><strong>Projector</strong><span>Planned</span></li>

@@ -1,5 +1,7 @@
 ---
 /* One row of the list on the Projects page */
+import TelemetryScreen from "./TelemetryScreen.astro";
+
 interface Props {
   title: string;
   description: string;
@@ -10,15 +12,18 @@ interface Props {
 }
 
 const { title, description, status, tech = [], image, slug } = Astro.props;
-// SVGs are already small and sharp at any size
-const thumb = image?.endsWith(".svg") ? image : `/thumbs/${slug}.webp`;
 ---
 
 <li>
   <a href={`/projects/${slug}`} class="parts-row">
-    <span class="parts-image">{image && <img src={thumb} alt="" loading="lazy" />}</span>
+    <span class="parts-image">
+      {/* The dashboard's own picture is too detailed to read this small */}
+      {slug === "ground-station-data-vis"
+        ? <span class="glass"><TelemetryScreen /></span>
+        : image && <img src={`/thumbs/${slug}.webp`} alt="" loading="lazy" />}
+    </span>
     <span class="parts-name"><strong>{title}</strong><span>{description}</span></span>
-    <span class="parts-tools">{tech.join(", ")}</span>
+    <span class="parts-skills">{tech.join(", ")}</span>
     <span class="parts-status">{status}</span>
   </a>
 </li>

@@ -1,0 +1,16 @@
+---
+import Layout from "../components/Layout.astro";
+---
+
+<Layout title="Page not found | Nathan Wu" description="There's no page at this address.">
+  <div class="daughter broken-circuit">
+    {/* A trace with a break in it */}
+    <svg viewBox="0 0 400 60" aria-hidden="true">
+      <path d="M20 30H150L162 24M238 36L250 30H380" />
+      <circle cx="20" cy="30" r="11" /><circle cx="380" cy="30" r="11" />
+    </svg>
+    <h1>Broken circuit!</h1>
+    <p>There's no page at this address. The link might be old or mistyped.</p>
+    <a class="port port-back" href="/">Back to board</a>
+  </div>
+</Layout>

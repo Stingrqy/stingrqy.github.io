@@ -1,9 +1,9 @@
 ---
-title: "Tree Stump Mailbox"
+title: "Tree stump mailbox"
 description: "Mailbox for the Morton Arboretum's Peter Rabbit Garden that rings a bell when a child drops in a letter"
-image: "/images/mailbox/finishedStump.jpg"
+image: "/images/mailbox/finishedStump.webp"
 photo:
-  src: "/images/mailbox/finishedStump.jpg"
+  src: "/images/mailbox/finishedStump.webp"
   alt: "Finished tree stump mailbox with letter slots at different heights"
   caption: "Finished prototype"
 role: "Designed and built the mailbox, on a team of four"

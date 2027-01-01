@@ -1,6 +1,6 @@
 ---
-title: "BLDC Motor Controller"
-description: "24 V, 20 A peak motor controller for a robot actuator, now on its third revision"
+title: "Motor controller"
+description: "24 V, 20 A peak brushless motor controller for a robot actuator, now on its third revision"
 image: "/images/motorController/rev3.webp"
 photo:
   src: "/images/motorController/rev3.webp"
@@ -14,7 +14,7 @@ importance: 2
 
 ## Overview
 
-This board drives the brushless motor in Kinetic Robotics' quasi-direct-drive actuator, which peaks at 20 N·m. I designed the schematic and layout through three revisions. I also wrote the CAN driver, the UART command interface, and the position, velocity, and torque modes. ST's motor control SDK runs the inner field-oriented control (FOC) loop.
+This is the motor controller for the actuator we make at Kinetic Robotics, a quasi-direct-drive (QDD) that peaks at 20 N·m. I was in charge of the whole board, so the schematic, layout, bring-up, and firmware. ST's motor control SDK runs the inner field-oriented control (FOC) loop. I wrote the CAN driver, the UART interface to a computer, and the position, velocity, and torque modes on top of it.
 
 <div class="gallery compact">
 <figure>
@@ -27,17 +27,6 @@ This board drives the brushless motor in Kinetic Robotics' quasi-direct-drive ac
 </figure>
 </div>
 
-<div class="gallery compact">
-<figure>
-<a href="/images/motorController/inActuator.webp"><img src="/images/motorController/inActuator.webp" alt="CAD view of the board inside the actuator, with four capacitors, a power connector, and a switch"></a>
-<figcaption>The board inside the actuator. The switch turns CAN termination on or off</figcaption>
-</figure>
-<figure>
-<a href="/images/motorController/connectorPinout.webp"><img src="/images/motorController/connectorPinout.webp" alt="Pinout of a 20-pin connector with CAN, SWD, UART, encoder, SPI, and power pins"></a>
-<figcaption>The 20-pin connector carries CAN, SWD, UART, encoder, and SPI signals</figcaption>
-</figure>
-</div>
-
 ## Specs
 
 | Item | Value |
@@ -45,30 +34,47 @@ This board drives the brushless motor in Kinetic Robotics' quasi-direct-drive ac
 | Bus voltage | 24 V nominal |
 | Phase current | 20 A peak |
 | Controller | STSPIN32G4, an STM32G4 with a built-in gate driver |
-| Power MOSFETs | 6 x TPH3R70APL, rated 100 V |
 | Current sensing | 10 mΩ low-side shunts, about ±22.5 A full scale |
 | PWM frequency | 24 kHz |
 | Encoder | AS5047P magnetic encoder, 14-bit |
-| Communication | CAN with switchable termination, and USB |
+| Communication | CAN and USB |
+| Input protection | Soft start and reverse polarity |
 | Board | 4 layers, designed for factory assembly |
 
-## Design choices
+## Design
 
-- **One chip for control and gate drive:** the STSPIN32G4 kept the part count low, and ST's SDK supports it directly. That mattered because we wanted a working board in two weeks.
-- **Slow turn-on, fast turn-off:** each gate has a resistor with a diode across it. This limits ringing and noise while still switching the MOSFET off quickly.
-- **Routing:** I set the trace width and spacing for the CAN and USB differential pairs, and kept high-current paths over a continuous ground plane.
+We wanted a working board in two weeks, and I didn't know much about inverters or FOC at the time. So we picked the STSPIN32G4, which has the microcontroller and gate driver in one chip, and an SDK that handles the inner FOC loop for us.
 
-## What went wrong
+The first revision was basically a dev board. We broke out a ton of pins to make sure we could get it working no matter what, then shrank it to fit in the actuator.
 
-**Revision 1 sparked when a battery was plugged in.** I added a P-channel MOSFET on the input for a soft start, which also protects against reversed power. I simulated the circuit in LTspice first.
+We first picked parts for 48 V to match the speed of other actuators. But the research labs we talked to all use 24 V and care about torque, not speed, so we run it at 24 V.
 
-**That MOSFET burned up on revision 2.** It worked in every other test but failed at peak torque, because its 160 mΩ resistance was too high for the current. We soldered copper wick across it to finish testing. Revision 3 uses a 30 mΩ part. I learned to size input parts for the worst case instead of normal operation.
+Each gate has a resistor with a diode across it, so the MOSFETs turn on slowly to limit ringing but still turn off fast. I routed the shunt traces as a pair straight from the pads, since we're measuring really small voltages next to a lot of current. I also paid attention to the return paths of the MOSFET gates, and placed components to keep the hot loops small.
 
-**The board kept starting in the wrong mode.** It loaded ST's bootloader instead of our firmware. The CAN receive pin is also the chip's BOOT0 pin, and CAN idles high. The schematic symbol I had imported didn't show that. Changing one option byte fixed it, and I now check imported symbols against the datasheet.
+There's also a switch for CAN termination, since only the actuators at the ends of the bus need it.
+
+## Problems
+
+The first revision sparked whenever we plugged in a battery, so we added a soft start on the second. It didn't work because I had the gate capacitor going to ground, which turned the PMOS on right away. On the third revision the capacitor goes from the gate to the input, so the PMOS starts off and turns on slowly.
+
+We also tried getting rid of a shunt resistor on the second revision, but with less current sensing the SDK broke, so we brought it back.
+
+Testing peak torque on the third revision burned up the soft start's PMOS, since its 160 mΩ was way too much at that current. We soldered copper wick across it to finish testing, and switched to a 30 mΩ part for the assembled boards.
+
+The assembled boards kept booting into the bootloader instead of our code. The CAN receive pin is also BOOT0, and CAN idles high, so I had to change an option byte to fix it. My schematic symbol didn't show that, so now I check symbols against the datasheet.
+
+## Results
+
+We've run it under load at 24 V, up to the 20 A peak in short bursts. The new PMOS has held up through the same bursts that burned the old one. The actuator is designed for 7 N·m continuous, and we've measured around 6 so far.
+
+The motor gets a lot hotter than the board does, and the firmware stops the motor if either one overheats.
 
 ## Next steps
 
-- Hold peak torque for longer. So far it has only run in short bursts
-- Environmental testing
-- Measure the real switching edges and shorten the dead time
-- Raise the voltage margin between the input protection and the bus capacitors
+We have test procedures written for vibration, static load, shock, and thermal, plus failure tests like overvoltage, overcurrent, and fault recovery. Next is running them, and sending a few actuators to student groups building humanoid robots to get feedback and data.
+
+On the firmware side, I want to shorten the dead time and add watchdogs and brownout detection. On the board, I want to resize the surge protection for 24 V. We also plan to write our own FOC for the next product, since we're seeing the limits of ST's SDK.
+
+## Code
+
+The code isn't publicly available, but you can find the libraries and pinouts for this controller at [kineticrobotic.com](https://kineticrobotic.com/docs).

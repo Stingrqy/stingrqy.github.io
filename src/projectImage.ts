@@ -5,6 +5,6 @@ export async function imagePaths() {
   const projects = await getCollection("projects", ({ data }) => Boolean(data.image));
   return projects.map(({ slug, data }) => ({
     params: { slug },
-    props: { image: `public${data.image}`, preview: `public${data.preview ?? data.image}` },
+    props: { image: `public${data.image}` },
   }));
 }

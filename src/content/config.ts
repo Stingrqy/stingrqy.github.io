@@ -6,8 +6,6 @@ const projects = defineCollection({
     description: z.string(),
     tech: z.array(z.string()),
     image: z.string().optional(),
-    // Shown when the link is shared, if not `image`
-    preview: z.string().optional(),
     // The main picture, shown at the top of the page
     photo: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
     role: z.string(),

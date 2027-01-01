@@ -51,7 +51,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
   data={projectData(project)}
 >
   <Sheet>
-    <a class="port port-back" href="/">Back to board</a>
+    <a class="port port-back" href="/projects">Back to projects</a>
 
     <div class="project-top">
       <header>
@@ -66,7 +66,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
 
       <dl class="project-facts">
         <div><dt>Role</dt><dd>{role}</dd></div>
-        <div><dt>Tools</dt><dd>{tech.join(", ")}</dd></div>
+        <div><dt>Skills</dt><dd>{tech.join(", ")}</dd></div>
         <div><dt>Status</dt><dd>{status}</dd></div>
       </dl>
     </div>
@@ -87,11 +87,16 @@ const sections = headings.filter(({ depth }) => depth === 2);
       {sections.length > 1 && (
         <nav class="toc" aria-label="On this page">
           <p>On this page</p>
-          <ul>
+          <ul id="toc-list">
             {sections.map(({ slug, text }) => (
               <li><a href={`#${slug}`}>{text}</a></li>
             ))}
           </ul>
+          {/* Small screens: a tag with the current section that opens the chip */}
+          <button class="toc-tag" type="button" aria-expanded="false" aria-controls="toc-list">
+            <span class="toc-number">1</span>
+            <span class="toc-name">{sections[0].text}</span>
+          </button>
         </nav>
       )}
     </div>
@@ -110,19 +115,49 @@ const sections = headings.filter(({ depth }) => depth === 2);
   </Sheet>
 
   <script>
-    // Highlight the current section's pin
-    const pins = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
-    const headings = pins.map((pin) => document.getElementById(pin.hash.slice(1))!);
-    const update = () => {
-      let current = 0;
-      headings.forEach((heading, i) => {
-        if (heading.getBoundingClientRect().top < 160) current = i;
+    // Highlight the current section's pin, and name it on the small-screen tag
+    const toc = document.querySelector<HTMLElement>(".toc");
+    if (toc) {
+      const pins = [...toc.querySelectorAll("a")];
+      const headings = pins.map((pin) => document.getElementById(pin.hash.slice(1))!);
+      const tag = toc.querySelector<HTMLButtonElement>(".toc-tag")!;
+
+      const open = (on: boolean) => {
+        toc.classList.toggle("open", on);
+        tag.setAttribute("aria-expanded", String(on));
+      };
+
+      const update = () => {
+        // A section starts once its heading is in the top 30% of the screen
+        const line = Math.max(160, innerHeight * 0.3);
+        let current = 0;
+        headings.forEach((heading, i) => {
+          if (heading.getBoundingClientRect().top < line) current = i;
+        });
+        if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = headings.length - 1;
+        pins.forEach((pin, i) => pin.classList.toggle("active", i === current));
+        tag.querySelector(".toc-number")!.textContent = String(current + 1);
+        tag.querySelector(".toc-name")!.textContent = pins[current].textContent;
+
+        // The tag waits until the top photo is out of the way
+        const reading = headings[0].getBoundingClientRect().top < innerHeight / 2;
+        toc.classList.toggle("reading", reading);
+        if (!reading) open(false);
+      };
+
+      tag.addEventListener("click", () => open(!toc.classList.contains("open")));
+      pins.forEach((pin) => pin.addEventListener("click", () => open(false)));
+      document.addEventListener("click", (event) => {
+        if (!toc.contains(event.target as Node)) open(false);
       });
-      if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = headings.length - 1;
-      pins.forEach((pin, i) => pin.classList.toggle("active", i === current));
-    };
-    if (pins.length) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && toc.classList.contains("open")) {
+          open(false);
+          tag.focus();
+        }
+      });
       addEventListener("scroll", update, { passive: true });
+      addEventListener("resize", update);
       update();
     }
   </script>

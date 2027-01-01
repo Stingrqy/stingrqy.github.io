@@ -1,8 +1,7 @@
 ---
-title: "LoRa Telemetry Link"
+title: "LoRa telemetry link"
 description: "Radio software for both ends of a 10,000 ft competition rocket's live telemetry, on a Raspberry Pi 5 and an STM32"
-image: "/images/radio/groundTestRssi.svg"
-preview: "/images/payload/payload2026.webp"
+image: "/images/payload/payload2026.webp"
 photo:
   src: "/images/payload/payload2026.webp"
   alt: "Hands holding a cylindrical rocket payload with circuit boards and a radio on top"
@@ -18,7 +17,7 @@ importance: 5
 This is the wireless link that sends live data from our rocket payload to the ground. I wrote the Raspberry Pi 5 software on the rocket side and the STM32 firmware on the ground side, both using SX1276 LoRa radios. The [telemetry dashboard](/projects/ground-station-data-vis) decodes and plots what arrives.
 
 <ol class="chain">
-<li><strong>Raspberry Pi 5</strong><span>Packs 57-byte frames</span></li>
+<li><strong>Raspberry Pi&nbsp;5</strong><span>Packs 57-&NoBreak;byte frames</span></li>
 <li><strong>SX1276</strong><span>Sends over LoRa</span></li>
 <li><strong>SX1276</strong><span>Receives on the ground</span></li>
 <li><strong>STM32 Nucleo</strong><span>Adds RSSI and SNR</span></li>

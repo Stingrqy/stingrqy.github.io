@@ -1,5 +1,5 @@
 ---
-title: "LED Stand"
+title: "LED stand"
 description: "My first custom PCB, an STM32 board designed to drive seven NeoPixel LEDs over PWM, laid out in Altium"
 image: "/images/ledStand/LEDStandPCB.png"
 photo:
@@ -8,7 +8,7 @@ photo:
   caption: "PCB layout, Rev 1.0"
 role: "Personal learning project"
 status: "Layout finished, not assembled yet"
-tech: ["STM32", "Embedded C", "Altium", "PCB Design", "PWM"]
+tech: ["STM32", "Embedded C", "Altium Designer", "PCB Design", "PWM"]
 importance: 7
 ---
 
