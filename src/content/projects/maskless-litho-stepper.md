@@ -11,14 +11,14 @@ photo:
 ownership: "The path from a computer to the FPGA, on a team of six"
 status: "Won Best Overall out of 10+ teams in a two-quarter program run by Northwestern's IEEE student branch"
 skills: ["FPGA design (SystemVerilog)", "embedded C++", "image processing (Python)"]
-importance: 4
+importance: 3
 ---
 
 ## Overview
 
 This was for a technical program run by Northwestern's IEEE student branch. Teams worked on a project for two quarters, then presented it at a showcase. Ours had six people, and we set out to build a lithography machine that prints chip patterns with a projector chip (DLP) instead of a physical mask. I worked on getting the patterns from a computer to the FPGA that would drive the projector.
 
-I wrote the Python scripts that slice up a KLayout mask, clean up the images, and send them to a Teensy. I also wrote the Teensy code that passes them on to the FPGA, and the FPGA's SPI and I2C modules. SPI carries the images, and I2C is for talking to the projector's controller.
+I wrote the Python scripts that slice a KLayout mask into tiles, clean up the images, and send them to a Teensy. I also wrote the Teensy code that passes them on to the FPGA, and the FPGA's SPI and I2C modules. SPI carries the images, and I2C is for communicating with the projector's controller.
 
 My teammates worked on the boards for the projector chip, its power, and the FPGA, along with the stepper motors, the optics, and the FPGA's video output.
 
@@ -30,7 +30,7 @@ My teammates worked on the boards for the projector chip, its power, and the FPG
 <li><strong>Projector</strong><span>Not built</span></li>
 </ol>
 
-## Specs
+## Technical details
 
 | Item | Value |
 |---|---|
@@ -50,21 +50,21 @@ The Teensy can also switch from sending images to sending commands, so we could 
 
 ## Problems
 
-A full image doesn't fit in the Teensy's buffer, so I couldn't just load it and check it at the end. I had to split it into chunks and update the CRC16 as each one came in.
+A full image doesn't fit in the Teensy's buffer, so I couldn't load the whole image and check it at the end. Instead, I split it into chunks and updated the CRC16 as each one arrived.
 
 The projector's commands are all different lengths, and I couldn't use an end byte since the same byte could show up in the data. So the computer sends the length first.
 
-KLayout also kept leaving black squares in the middle of the Siemens star, and nothing I changed in the conversion got rid of them. I ended up writing a separate script that removes them before sending.
+KLayout also left black squares in the middle of the Siemens star, and nothing I changed in the conversion removed them. I wrote a separate script that removes them before sending.
 
 ## Results
 
-We got images going from the computer to the Teensy to the FPGA on real hardware. The whole machine was too big for two quarters and the budget we had, so we never ordered the projector board, and it hasn't printed anything.
+We successfully sent images from the computer to the Teensy to the FPGA on real hardware. The full machine was too large for two quarters and our budget, so we never ordered the projector board, and it hasn't printed anything.
 
 At the showcase, we presented how the whole system fits together, the stepper and optics, the patterns I made in KLayout, and the path the data takes. We won Best Overall out of 10+ teams.
 
 ## Next steps
 
-We got funding to keep working on it, and some of the team stayed to continue. It's now its own club inside IEEE that works on both chip fabrication and design. I'm not involved anymore, since I didn't think I'd have time for it on top of leading electrical at NUSTARS.
+We received funding to keep working on it, and some of the team stayed to continue. It's now its own club inside IEEE that works on both chip fabrication and design. I'm no longer involved, since I didn't think I'd have enough time for it while leading electrical at NUSTARS and working on my startup.
 
 ## Code
 

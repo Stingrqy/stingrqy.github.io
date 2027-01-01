@@ -16,7 +16,7 @@ importance: 2
 
 ## Overview
 
-This is the motor controller for the actuator we make at Kinetic Robotics, a quasi-direct-drive (QDD) that peaks at 20 N·m. I was in charge of the whole board, so the schematic, layout, bring-up, and firmware. ST's motor control SDK runs the inner field-oriented control (FOC) loop. I wrote the CAN driver, the UART interface to a computer, and the position, velocity, and torque modes on top of it.
+This is the motor controller for the actuator we make at Kinetic Robotics, a quasi-direct-drive (QDD) that peaks at 20 N·m. I was responsible for the whole board, including the schematic, layout, bring-up, and firmware. ST's motor control software development kit (SDK) runs the inner field-oriented control (FOC) loop. I wrote the CAN driver, the UART interface to a computer, and the position, velocity, and torque modes on top of it.
 
 <div class="gallery compact">
 <figure>
@@ -29,7 +29,7 @@ This is the motor controller for the actuator we make at Kinetic Robotics, a qua
 </figure>
 </div>
 
-## Specs
+## Technical details
 
 | Item | Value |
 |---|---|
@@ -45,35 +45,35 @@ This is the motor controller for the actuator we make at Kinetic Robotics, a qua
 
 ## Design
 
-We wanted a working board in two weeks, and I didn't know much about inverters or FOC at the time. So we picked the STSPIN32G4, which has the microcontroller and gate driver in one chip, and an SDK that handles the inner FOC loop for us.
+We wanted a working board in two weeks, and I didn't know much about inverters or FOC at the time. We chose the STSPIN32G4, which combines the microcontroller and gate driver in one chip and has an SDK that handles the inner FOC loop.
 
-The first revision was basically a dev board. We broke out a ton of pins to make sure we could get it working no matter what, then shrank it to fit in the actuator.
+The first revision was essentially a dev board. We broke out as many pins as we could to make sure we could get it working, then made the board smaller to fit in the actuator.
 
-We first picked parts for 48 V to match the speed of other actuators. But the research labs we talked to all use 24 V and care about torque, not speed, so we run it at 24 V.
+We first chose parts for 48 V to match the speed of other actuators. However, the research labs we talked to all use 24 V and care more about torque than speed, so we run it at 24 V.
 
-Each gate has a resistor with a diode across it, so the MOSFETs turn on slowly to limit ringing but still turn off fast. I routed the shunt traces as a pair straight from the pads, since we're measuring really small voltages next to a lot of current. I also paid attention to the return paths of the MOSFET gates, and placed components to keep the hot loops small.
+Each gate has a resistor with a diode across it, so the MOSFETs turn on slowly to limit ringing but still turn off fast. I routed the shunt traces as a pair straight from the pads, since we're measuring very small voltages next to high currents. I also paid attention to the return paths of the MOSFET gates, and placed components to keep the hot loops small.
 
 There's also a switch for CAN termination, since only the actuators at the ends of the bus need it.
 
 ## Problems
 
-The first revision sparked whenever we plugged in a battery, so we added a soft start on the second. It didn't work because I had the gate capacitor going to ground, which turned the PMOS on right away. On the third revision the capacitor goes from the gate to the input, so the PMOS starts off and turns on slowly.
+The first revision sparked whenever we plugged in a battery, so we added a soft start on the second. It didn't work because I had connected the gate capacitor to ground, which turned the PMOS on immediately. On the third revision the capacitor goes from the gate to the input, so the PMOS starts off and turns on slowly.
 
-We also tried getting rid of a shunt resistor on the second revision, but with less current sensing the SDK broke, so we brought it back.
+We also tried removing a shunt resistor on the second revision, but the SDK didn't work with less current sensing, so we added it back.
 
-Testing peak torque on the third revision burned up the soft start's PMOS, since its 160 mΩ was way too much at that current. We soldered copper wick across it to finish testing, and switched to a 30 mΩ part for the assembled boards.
+Testing peak torque on the third revision burned out the soft start's PMOS, since its 160 mΩ resistance was too high for that current. We soldered copper wick across it to finish testing, and switched to a 30 mΩ part for the assembled boards.
 
-The assembled boards kept booting into the bootloader instead of our code. The CAN receive pin is also BOOT0, and CAN idles high, so I had to change an option byte to fix it. My schematic symbol didn't show that, so now I check symbols against the datasheet.
+The assembled boards kept booting into the bootloader instead of our code. The CAN receive pin is also BOOT0, and CAN idles high, so I had to change an option byte to fix it. My schematic symbol didn't show that, so I now check every symbol against the datasheet.
 
 ## Results
 
 We've run it under load at 24 V, up to the 20 A peak in short bursts. The new PMOS has held up through the same bursts that burned the old one. The actuator is designed for 7 N·m continuous, and we've measured around 6 so far.
 
-The motor gets a lot hotter than the board does, and the firmware stops the motor if either one overheats.
+The motor gets much hotter than the board, and the firmware stops the motor if either one overheats.
 
 ## Next steps
 
-We have test procedures written for vibration, static load, shock, and thermal, plus failure tests like overvoltage, overcurrent, and fault recovery. Next is running them, and sending a few actuators to student groups building humanoid robots to get feedback and data.
+We have written test procedures for vibration, static load, shock, and thermal testing, along with failure tests like overvoltage, overcurrent, and fault recovery. Next, we'll run them and send a few actuators to student groups building humanoid robots to get feedback and data.
 
 On the firmware side, I want to shorten the dead time and add watchdogs and brownout detection. On the board, I want to resize the surge protection for 24 V. We also plan to write our own FOC for the next product, since we're seeing the limits of ST's SDK.
 

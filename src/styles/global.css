@@ -1484,6 +1484,17 @@ img {
 
 .switcher {
   display: flex;
+  flex: none;
+}
+
+/* A long section name gets cut short before it pushes the bar wider */
+.sections {
+  min-width: 0;
+}
+
+.section-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .picker {
@@ -2878,6 +2889,7 @@ main figure a[href^="/images/"] {
 
 /* Leaves room in the project bar for long section names */
 @media (max-width: 480px) {
+  .sheet-bar { padding-inline: 12px; }
   .picker summary { gap: 8px; padding: 0 10px; }
   .picker summary::after { display: none; }
   .picker summary .all { display: none; }
@@ -2885,8 +2897,10 @@ main figure a[href^="/images/"] {
   .switcher summary > span { display: inline-block; }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 401px) {
   .sheet-bar { padding-inline: 8px; }
+  .sheet-bar .step { width: 56px; }
+  .section-number { min-width: 15px; }
   .picker summary { gap: 6px; padding: 0 7px; }
 }
 

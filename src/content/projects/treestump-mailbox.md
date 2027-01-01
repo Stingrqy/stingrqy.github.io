@@ -8,8 +8,9 @@ photo:
   alt: "Finished tree stump mailbox with letter slots at different heights"
   caption: "Finished prototype"
 ownership: "The whole mailbox, on a team of four"
-status: "Finished the prototype in Fall 2025"
+status: "Finished in Fall 2025, and the Arboretum has the prototype now"
 skills: ["Arduino programming", "circuit prototyping", "mechanical design"]
+importance: 7
 ---
 
 ## Overview
@@ -36,7 +37,7 @@ The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children'
 <figcaption>Wiring and schematic</figcaption>
 </figure>
 
-## Specs
+## Technical details
 
 | Item | Value |
 |---|---|
@@ -48,26 +49,31 @@ The Morton Arboretum in Lisle, IL is adding a Peter Rabbit area to its Children'
 | Bell | Rung by one servo |
 | Power | Two rechargeable 3.7 V batteries |
 
-## How it works
+## Design
 
-1. A child drops a letter into one of several slots, placed at different heights so kids of different sizes can reach.
-2. Two angled panels funnel the letter through the gap.
-3. The letter breaks a sensor beam, and the Arduino sweeps the servo to ring the bell.
-4. The letter lands in a basket that staff can take out through a door in the stump.
+The biggest decision was how to reliably detect a falling letter. I first considered an ultrasonic sensor, or something purely mechanical, like a string that rings a bell when a letter hits it. I had used infrared break-beam sensors in FIRST Robotics (FRC), and they're small and accurate, so I chose those.
 
-## Design choices
+We wanted more than one opening. Kids can choose from several slots at different heights, which is more fun, but it also means letters come in from many directions. Covering the whole inside of the trunk would have taken too many sensors, so I designed a funnel with two angled panels that flattens the letters before they go through the gap.
 
-- **Sensors instead of a mechanical bell:** the parts are inexpensive, the Arboretum's staff can repair simple circuits, and a speaker or lights can be added later.
-- **Sensor spacing:** the smallest envelopes are 5.75 inches wide, so a letter can't fall between two beams.
-- **Stuck letters:** the code looks for a beam changing from unbroken to broken, so a stuck letter rings the bell once instead of continuously.
-- **Weather:** hinged flaps and a small overhang help keep water out of the slots.
-- **Materials:** the prototype is cardboard and carved expanding foam. We recommended painted concrete for the final version, since the Arboretum already uses it in the garden.
+The sensors are at most 5 inches apart, and the short side of the smallest envelope is 5.75 inches, so a letter can't fall between two beams. We also expected that kids might put dirt or other objects inside to ring the bell. Using only a few beams makes it less likely that something small sets it off.
+
+When a beam breaks, the Arduino sweeps a servo that hits the bell. The code only looks for a beam going from unbroken to broken, so a stuck letter rings it once instead of repeatedly. The servo is held in place with zip ties and hot glue so it doesn't move when it hits. The bell is also zip tied, with nothing touching the metal part that rings, so it stays loud.
+
+The letters land in a basket that staff can take out through a door in the stump. The stump itself is cardboard and carved expanding foam.
+
+## Problems
+
+The slots have hinged flaps to help keep water out, and the hinges often fell off because the hot glue wasn't strong enough to hold them.
+
+Additionally, the expanding foam didn't look that similar to a real tree stump. We were following <a href="https://www.youtube.com/watch?v=Y5osyYTR_vs" target="_blank" rel="noopener noreferrer">this tutorial</a>, but my artistic talents weren't up to par, and the stump ended up looking a lot worse than the one in the video.
+
+## Results
+
+The Arboretum's staff really liked it and enjoyed putting letters through the stump. The Arboretum is far from campus, so we weren't able to have kids test it. After the class, they took it back to the Arboretum.
 
 ## Next steps
 
-- Test the slot flaps to make sure fingers can't get caught
-- Test for moisture and water leaks before outdoor use
-- Measure battery life in different weather, and consider solar power
+Before it goes outside, the flaps need to be tested so fingers can't get caught, and the whole thing needs to be tested for water and battery life. We recommended painted concrete for the final version, since the Arboretum already uses it in the garden.
 
 ## Code
 

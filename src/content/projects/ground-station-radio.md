@@ -10,7 +10,7 @@ photo:
 ownership: "The code on both ends, for the payload and the ground station"
 status: "Flew in 2026 and sent live data for part of the flight. This year's rover radio builds on it"
 skills: ["Wireless communication", "embedded C", "Python", "debugging in the field"]
-importance: 5
+importance: 4
 ---
 
 ## Overview
@@ -27,7 +27,7 @@ I wrote the code on both ends: Python on the payload's Raspberry Pi 5, and C on 
 <li><strong>Dashboard</strong><span>Plots and logs 59 bytes</span></li>
 </ol>
 
-## Specs
+## Technical details
 
 | Item | Value |
 |---|---|
@@ -45,17 +45,17 @@ I wrote the code on both ends: Python on the payload's Raspberry Pi 5, and C on 
 
 We used dev boards for the LoRa radios and the ground station's STM32 instead of making our own.
 
-The original plan was to write the radio driver from scratch, and we spent a quarter reading through registers. When the hardware came in, we had nothing to test with, so I got an existing library working and showed the team a live link. We went with that, and knowing the registers still helped when I had to change the library.
+The original plan was to write the radio driver from scratch, and we spent a quarter reading through registers. When the hardware arrived, we had nothing to test with, so I got an existing library working and showed the team a live link. We decided to use it, and knowing the registers still helped when I had to modify the library.
 
-To start the payload, the dashboard sends a command to the STM32, which forwards it over LoRa and waits for a reply. There's also a test command that just sends back the signal strength, so we could check the link without starting anything.
+To start the payload, the dashboard sends a command to the STM32, which forwards it over LoRa and waits for a reply. There's also a test command that only sends back the signal strength, so we could check the link without starting anything.
 
 ## Problems
 
-The library didn't work on the Raspberry Pi 5 since it used an older version of gpiod, so I rewrote how it handles the GPIO pins. The Pi also couldn't find the radio at first, so I wrote a scan that checks each SPI device for the SX1276's version number. That made wiring problems a lot easier to find.
+The library didn't work on the Raspberry Pi 5 since it used an older version of gpiod, so I rewrote how it handles the GPIO pins. The Pi also couldn't find the radio at first, so I wrote a scan that checks each SPI device for the SX1276's version number. That made isolating the problem much easier, since we could determine if it was a library error or an SPI bus error.
 
-On our third test launch, the Pi got stuck in a while (true) loop trying to disconnect from the school wifi. We were out in a cornfield, so there was no wifi to disconnect from, and the rest of the code never ran. We caught it in a final test on the field and tried a lot of things to change the code without wifi, but couldn't. Now we never fly with a while (true), we look carefully at anything that could block, and we have a plan for debugging outside with no wifi.
+On our third test launch, the Pi got stuck in a while (true) loop trying to disconnect from the school wifi. We were launching from a cornfield, so there was no wifi to disconnect from, and the rest of the code never ran. We caught it in a final test on the field and tried several ways to change the code without wifi, but couldn't. Now we never fly with a while (true), we carefully review anything that could block, and we have a plan for debugging outdoors without wifi.
 
-We also used a patch antenna on the payload, which is directional. As the rocket rolls, the antenna can end up pointing away from us, and the signal can get up to about 12 dB weaker. We should've looked at that more closely before picking it.
+We also used a patch antenna on the payload, which is directional. As the rocket rolls, the antenna can end up pointing away from us, and the signal can get up to about 12 dB weaker. We should have looked at that more closely before choosing it.
 
 <figure>
 <a href="/images/radio/antennaPattern.svg"><img src="/images/radio/antennaPattern.svg" alt="Polar chart of the patch antenna's gain, about 4 dB in front, -4 dB to the sides, and between -2 and -8 dB behind"></a>
@@ -64,16 +64,16 @@ We also used a patch antenna on the payload, which is directional. As the rocket
 
 ## Results
 
-We went out for three test launches and one competition:
+We attended three test launches and one competition:
 
 1. We forgot the payload's parachute, so it couldn't fly.
-2. It flew and we had a link at the start, but lost it partway up. It came back a bit after the main parachute opened, and we still had it after landing. We think another team's radio was interfering with ours, and the patch antenna could've been part of it too.
-3. The rocket flew and the payload deployed, but it didn't do anything since the Pi was stuck in the wifi loop.
-4. At competition, the antenna's coaxial cable broke on the way to the desert, so we soldered it back on site. We got a link in a quick test, but radio transmissions were restricted there, so we couldn't test as much as we wanted. After sitting for a while, the payload never started. A lot of things could've caused it, and dust also got into the ground station and broke it.
+2. It flew and we had a link at the start, but lost it partway up. It came back a bit after the main parachute opened, and we still had it after landing. We think another team's radio was interfering with ours, and the patch antenna may have contributed too.
+3. The rocket flew and the payload deployed, but it didn't do anything because the Pi was stuck in the wifi loop.
+4. At competition, the antenna's coaxial cable broke on the way to the desert, so we soldered it back on site. We had a link in a quick test, but radio transmissions were restricted there, so we couldn't test as much as we wanted. After sitting for a while, the payload never started. Several things could have caused it, and dust also got into the ground station and broke it.
 
 ## Next steps
 
-This year's [rover](/projects/rover-electronics) has its own telemetry board with a newer LoRa radio, the SX1262, and we're using what we learned here. The biggest lesson was that starting the payload shouldn't depend on one link, so I'd want a backup timer that starts it if no command comes. We're also focusing on fully enclosing all of our electronics, and not treating the environment as lightly as we did before.
+This year's [rover](/projects/rover-electronics) has its own telemetry board with a newer LoRa radio, the SX1262, and we're applying what we learned here. The biggest lesson was that starting the payload shouldn't depend on one link, so I'd want a backup timer that starts it if no command comes. We're also fully enclosing all of our electronics and taking the environment more seriously than we did before.
 
 ## Code
 

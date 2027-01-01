@@ -11,12 +11,12 @@ photo:
 ownership: "Splitting up the boards, their requirements, design reviews, and final layouts"
 status: "In progress. The layouts are done"
 skills: ["System design", "PCB layout (Altium)", "design review", "leading a team"]
-importance: 3
+importance: 5
 ---
 
 ## Overview
 
-This is our rocketry team's payload for this year, so it's very much in progress. It's a rover that deploys after the rocket lands, and its electronics are five 4-layer boards that talk to each other over CAN FD.
+This is our rocketry team's payload for this year, and it's still in progress. It's a rover that deploys after the rocket lands, and its electronics are five 4-layer boards that communicate over CAN FD.
 
 I split it into the five boards, set the requirements for each one, reviewed the parts and schematics, and finalized the layouts. Team members chose the parts and drew most of the schematics for every board except avionics.
 
@@ -25,7 +25,7 @@ I split it into the five boards, set the requirements for each one, reviewed the
 <figcaption>The motor board. Sophia Bian chose the parts and drew the schematic. I reviewed it and did the layout</figcaption>
 </figure>
 
-## Specs
+## Technical details
 
 | Board | What's on it |
 |---|---|
@@ -37,9 +37,9 @@ I split it into the five boards, set the requirements for each one, reviewed the
 
 ## Design
 
-We went with five boards because we had a lot of new members, and it was the easiest way to split up the work without having 10 people in the same PCB document. It also gave everyone more ownership of their board.
+We chose five boards because we had many new members, and it was the easiest way to split up the work without having 10 people in the same PCB document. It also gave everyone more ownership of their board.
 
-It helps with debugging too, since if one part fails, it doesn't take all the rest with it. We also have to fit in a 4U CubeSat form factor, and separate boards can stack vertically.
+Separate boards also help with debugging, since one part failing doesn't take down the rest. They can be stacked vertically too, which helps us fit in a 4U CubeSat form factor.
 
 ## Next steps
 

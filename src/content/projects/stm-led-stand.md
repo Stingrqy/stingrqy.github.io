@@ -9,14 +9,14 @@ photo:
   alt: "PCB layout with seven LEDs along the top and a USB-C connector at the bottom"
   caption: "PCB layout, Rev 1.0"
 ownership: "My own project, following a tutorial for most of the board"
-status: "Layout is done, but I haven't assembled it yet"
+status: "The layout is done, and I plan to assemble it when I have time"
 skills: ["Schematic design", "PCB layout (Altium)"]
-importance: 7
+importance: 8
 ---
 
 ## Overview
 
-This was my first PCB, an STM32 board designed to light seven NeoPixel LEDs from USB-C power. I followed Phil's Lab's <a href="https://www.youtube.com/watch?v=gFmm91c_mr8&list=PL3aaAq2OJU5HcbClqrOhqBDozF7HmxV-s" target="_blank" rel="noopener noreferrer">Microcontroller-Based Hardware Design With Altium Designer Tutorial Playlist</a> for most of the board, then chose the LEDs and logic shifter myself and did my own routing.
+This was my first PCB. It's an STM32 board designed to light seven NeoPixel LEDs from USB-C power. I followed Phil's Lab's <a href="https://www.youtube.com/watch?v=gFmm91c_mr8&list=PL3aaAq2OJU5HcbClqrOhqBDozF7HmxV-s" target="_blank" rel="noopener noreferrer">Microcontroller-Based Hardware Design With Altium Designer Tutorial Playlist</a> for most of the board, then chose the LEDs and logic shifter myself and did my own routing.
 
 <div class="gallery drawings">
 <figure>
@@ -37,7 +37,7 @@ This was my first PCB, an STM32 board designed to light seven NeoPixel LEDs from
 </figure>
 </div>
 
-## Specs
+## Technical details
 
 | Item | Choice |
 |---|---|
@@ -50,13 +50,14 @@ This was my first PCB, an STM32 board designed to light seven NeoPixel LEDs from
 
 ## What I learned
 
-- Buck converters need careful layout, and the datasheet usually shows the best arrangement
-- How differential pairs work and how to route them
-- Keeping crystal oscillators away from high-speed signals to limit EMI
-- How PWM and Direct Memory Access (DMA) can drive NeoPixels, from following a tutorial. I haven't tested it on hardware yet
-- Hierarchical sheets keep a design easy to follow
+This project taught me how to use Altium, along with via stitching, PCB stackup, and designing a board for manufacturing. I also learned the basics of impedance matching, including how it works and why it's needed.
+
+Laying out the buck converter taught me which current paths need to stay short and what to prioritize in the layout. I also followed a tutorial on driving NeoPixels with PWM and direct memory access (DMA), though I haven't tested it on hardware.
+
+After this project, I kept learning from Altium Academy's videos and one-minute design reviews, which taught me many practical layout habits.
 
 ## Next steps
 
-- Solder and debug the board
-- Document the calculations behind important component values
+I still plan to assemble it, but it's a lower priority than my other projects.
+
+If I did it again, I'd use an Arduino-compatible chip, since NeoPixels already have libraries made for the Arduino IDE. This project doesn't need an STM32. I just wanted to get familiar with using one, and it was a good introduction to STM32CubeIDE, CubeMX, and HAL.
