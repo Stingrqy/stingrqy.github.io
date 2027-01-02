@@ -2,6 +2,8 @@
   Clicking "Dressmaker" on About draws a pair of curtains across the screen, and
   they open on a gallery of the dresses I've made in the game.
 */
+import { makeCurtains } from "./curtains";
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // All cut out at the same height, so they line up on the ledges
@@ -37,47 +39,31 @@ function fill() {
       <ul>${DRESSES.map(([file, width, alt]) => `
         <li><figure><a href="/images/dresses/${file}.webp"><img src="/images/dresses/${file}.webp" width="${width}" height="${HEIGHT}" alt="${alt}" /></a></figure></li>`).join("")}
       </ul>
-    </div>
-    <div class="curtain"></div>
-    <div class="curtain right"></div>
-    <div class="lace"></div>
-    <div class="lace right"></div>`;
+    </div>`;
+  gallery.append(prepare().canvas);
   gallery.querySelector("button")!.addEventListener("click", () => {
     if (!busy) history.back();
   });
 }
 
-/* Draws the curtains across the screen, or all the way off it. Each half stretches from its own side, so its folds spread out, and its lace rides along the edge. */
-async function draw(closed: boolean) {
-  const ends = closed ? [0, 1] : [1, 0];
-  await Promise.all([...gallery.querySelectorAll<HTMLElement>(".curtain, .lace")].map((piece) => {
-    const side = piece.classList.contains("right") ? -1 : 1;
-    const transform = ends.map((open) => piece.classList.contains("lace")
-      // Just out of view when its curtain is fully open
-      ? `translateX(calc(${side * open * 50}vw + ${side * (open ? 0 : -30)}px))`
-      : `scaleX(${open})`);
-    piece.style.transform = transform[1];
-    if (calm.matches) return;
-    return piece.animate({ transform }, { duration: closed ? 800 : 1000, easing: "cubic-bezier(0.6, 0, 0.3, 1)" }).finished;
-  }));
-}
-
-/* The curtains' cloth and the gallery's font, fetched as soon as it looks like they will be needed */
-const cloth = new Image();
-function velvet() {
-  if (!cloth.src) {
-    cloth.src = "/images/dresses/velvet.webp";
+/* The curtains and the gallery's font, fetched as soon as it looks like they will be needed */
+let curtains: ReturnType<typeof makeCurtains> | undefined;
+function prepare() {
+  if (!curtains) {
+    curtains = makeCurtains();
     const font = document.createElement("link");
     font.rel = "stylesheet";
     font.href = "https://fonts.googleapis.com/css2?family=Elsie:wght@400;900&display=swap";
     document.head.append(font);
   }
-  return cloth.decode().catch(() => {});
+  return curtains;
 }
+
+const draw = (closed: boolean) => prepare().move(closed ? 1 : 0, calm.matches ? 0 : closed ? 1300 : 1700);
 
 for (const type of ["pointerover", "pointerdown"]) {
   document.addEventListener(type, (event) => {
-    if ((event.target as Element).closest?.(".game-dressmaker")) velvet();
+    if ((event.target as Element).closest?.(".game-dressmaker")) prepare();
   });
 }
 
@@ -89,7 +75,7 @@ async function open() {
   gallery.showModal();
   // So the browser's back button leaves the gallery instead of About
   history.pushState({ dresses: true }, "");
-  await Promise.race([velvet(), wait(600)]);
+  await Promise.race([prepare().loaded, wait(1000)]);
   await draw(true);
   gallery.classList.add("showing");
   gallery.querySelector(".dress-room")!.scrollTop = 0;
