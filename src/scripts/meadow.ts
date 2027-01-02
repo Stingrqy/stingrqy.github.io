@@ -560,6 +560,82 @@ function flutter(board: HTMLElement) {
   requestAnimationFrame(frame);
 }
 
+/* A small chicken peeks out from behind a word, jumps down, and runs into the nearest bottom hole */
+function escape(word: HTMLElement) {
+  const board = word.closest<HTMLElement>(".daughter")!;
+  if (board.querySelectorAll(".loose-chicken").length >= 10) return;
+  const size = 2;
+  const box = word.getBoundingClientRect();
+  const edge = board.getBoundingClientRect();
+  const ground = board.offsetHeight;
+  const start = box.left + box.width / 2 - edge.left;
+  const line = box.top - edge.top + 3; // top of the word, which hides what's below it
+  const hole = start < board.offsetWidth / 2 ? HOLE : board.offsetWidth - HOLE;
+  const left = hole < start;
+  const edgeOfHole = hole + (left ? 52 : -52);
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "loose-chicken";
+  canvas.ariaHidden = "true";
+  canvas.width = 18;
+  canvas.height = 16;
+  const pen = canvas.getContext("2d")!;
+  board.append(canvas);
+
+  const kind = pickKind();
+  const gravity = 1500; // px/s²
+  const jump = 380; // px/s
+  const look = 1; // seconds
+  const head = line + 7 * size; // where its feet are while only the head shows
+  const fall = (jump + Math.sqrt(jump * jump + 2 * gravity * (ground - head))) / gravity;
+  const run = Math.abs(edgeOfHole - start) / 300;
+  const hop = 430;
+  const over = hop / gravity;
+
+  // Everything below `cut` is hidden
+  const show = (pose: Pose, x: number, feet: number, facingLeft: boolean, cut = Infinity) => {
+    pen.clearRect(0, 0, 18, 16);
+    pen.drawImage(birdSprite(kind, pose), 0, 0);
+    const top = Math.round(feet - 16 * size);
+    canvas.style.transform = `translate(${Math.round(x - 9 * size)}px, ${top}px) scaleX(${facingLeft ? -1 : 1})`;
+    canvas.style.clipPath = `inset(-4px -4px ${Math.max(-4, top + 16 * size - cut)}px)`;
+  };
+
+  let since = 0;
+  const frame = (now: number) => {
+    since ||= now;
+    if (!canvas.isConnected) return canvas.remove();
+    let t = (now - since) / 1000;
+    const flap: Pose = Math.floor(t * 9) % 2 ? "up" : "down";
+    if (t < look) {
+      // Up behind the word, and a look each way
+      const up = Math.min(1, t / 0.2);
+      show("stand", start, head + 16 * size * (1 - up), t > 0.35 && t < 0.7 ? !left : left, line);
+    } else if ((t -= look) < fall) {
+      const feet = head - jump * t + (gravity * t * t) / 2;
+      show(flap, start, feet, left, t < jump / gravity ? line : Infinity);
+    } else if ((t -= fall) < run) {
+      const pose = Math.floor(t / 0.06) % 2 ? "step" : "stand";
+      show(pose, start + (edgeOfHole - start) * (t / run), ground - (pose === "step" ? size : 0), left);
+    } else {
+      t -= run;
+      const feet = ground - hop * t + (gravity * t * t) / 2;
+      if (t > over && feet > ground - 4) return canvas.remove();
+      show(t < over ? "up" : "step", edgeOfHole + (hole - edgeOfHole) * Math.min(1, t / over), feet, left, t > over ? ground - HOLE + 8 : Infinity);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+document.addEventListener("click", (event) => {
+  const word = (event.target as Element).closest<HTMLElement>(".game-stardew");
+  if (!word) return;
+  // Without motion, it grows some grass instead
+  if (calm.matches) meadowBy(word.closest(".daughter")!.querySelector(".meadow-hole")!).click(false);
+  else escape(word);
+});
+
 let timer = 0;
 
 /* Shows the hint, unless someone already found the meadow. Called again when a page is swapped in. */

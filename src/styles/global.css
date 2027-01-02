@@ -3229,6 +3229,11 @@ main figure a[href^="/images/"] {
   -webkit-touch-callout: none;
 }
 
+/* The dresses are cut out */
+.viewer-image[src*="/dresses/"] {
+  background: none;
+}
+
 .viewer.zoomed .viewer-image {
   cursor: grab;
 }
@@ -3458,5 +3463,285 @@ main figure a[href^="/images/"] {
 
   .link-preview-site:empty {
     display: none;
+  }
+}
+
+/* The two games on About. One lets out a chicken (meadow.ts), the other opens the dresses. */
+.game {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.game-stardew { --game: #3d6620; }
+.game-dressmaker { --game: #a82a66; }
+.dark .game-stardew { --game: #9fd06c; }
+.dark .game-dressmaker { --game: #f79ac2; }
+
+.loose-chicken {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 32px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Dress gallery (dressGallery.ts) */
+.dresses {
+  --pillar: clamp(64px, 7vw, 120px);
+  --row: min(62vh, 36vw, 640px);
+  --display: "Elsie", "Bodoni 72", Didot, Georgia, serif;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.dresses::backdrop {
+  background: none;
+}
+
+html:has(.dresses[open]) body {
+  overflow: hidden;
+}
+
+/* A wooden room in both themes, with a turned pillar on each side */
+.dress-wall {
+  position: absolute;
+  inset: 0;
+  background: #5f351b url("/images/dresses/wall.webp") 50% 50% / cover;
+  visibility: hidden;
+
+  .showing & {
+    visibility: visible;
+  }
+}
+
+.pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--pillar);
+  background:
+    url("/images/dresses/pillar-top.webp") 50% 0 / 100% auto no-repeat,
+    url("/images/dresses/pillar-base.webp") 50% 100% / 100% auto no-repeat,
+    url("/images/dresses/pillar.webp") 50% 50% / 100% calc(100% - var(--pillar) * 1.6) no-repeat;
+
+  &.right {
+    right: 0;
+    left: auto;
+  }
+}
+
+.dress-room {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 calc(var(--pillar) + 28px) 64px;
+  color: #fbf0df;
+  visibility: hidden;
+
+  .showing & {
+    visibility: visible;
+  }
+
+  h2,
+  > p,
+  ul {
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  h2,
+  > p {
+    font-family: var(--display);
+    text-align: center;
+  }
+
+  h2 {
+    font-size: 3.5rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.1;
+  }
+
+  > p {
+    margin-block: 8px 32px;
+    color: #ecd3b0;
+    font-size: 1.25rem;
+  }
+
+  /* Dresses of one height, standing on wooden ledges, three and then four */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 40px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: 1 1 auto;
+  }
+
+  li:nth-child(-n + 3) {
+    flex-basis: 30%;
+  }
+
+  figure {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+  }
+
+  /* The ledge, seen a little from above, with its front edge below */
+  figure::after {
+    content: "";
+    position: absolute;
+    inset: auto -1px 0;
+    height: 30px;
+    background:
+      linear-gradient(rgb(60 28 10 / 0.75), rgb(60 28 10 / 0.35) 11px, rgb(255 226 176 / 0.35) 12px, rgb(90 44 18 / 0.3) 14px, rgb(60 28 10 / 0.55) 26px, rgb(20 8 2 / 0.85)),
+      url("/images/dresses/sign.webp") 50% 50% / 420px 200px;
+  }
+
+  figure,
+  a {
+    position: relative;
+  }
+
+  figure {
+    padding-bottom: 23px;
+  }
+
+  a {
+    z-index: 1;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  /* Where the dress meets the ledge */
+  a::before {
+    content: "";
+    position: absolute;
+    inset: auto 2% -5px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(20 8 2 / 0.75), transparent);
+  }
+
+  img {
+    position: relative;
+    display: block;
+    width: auto;
+    height: var(--row);
+  }
+}
+
+.dress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 0;
+  pointer-events: none;
+
+  button {
+    border: 0;
+    background: #4a2811;
+    color: #2e1708;
+    font-family: var(--display);
+    font-size: 1.125rem;
+    font-weight: 400;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  button::before {
+    background: url("/images/dresses/sign.webp") 50% 50% / cover;
+  }
+}
+
+/* Red velvet with dots, from the last dress, with lace down the middle */
+.curtain {
+  position: absolute;
+  inset: 0 50% 0 0;
+  z-index: 2;
+  margin-right: -1px;
+  background: #8e211d url("/images/dresses/velvet.webp") 50% 100% / cover;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+
+  &.right {
+    inset: 0 0 0 50%;
+    margin: 0 0 0 -1px;
+    transform-origin: right;
+  }
+}
+
+.lace {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  z-index: 3;
+  width: 28px;
+  background: url("/images/dresses/lace.svg") 50% 0 / 28px 56px repeat-y;
+  transform: translateX(-30px);
+  pointer-events: none;
+
+  &.right {
+    right: -14px;
+    left: auto;
+    transform: translateX(30px);
+  }
+}
+
+@media (max-width: 760px) {
+  .dresses {
+    --row: min(76vw, 62vh);
+  }
+
+  .pillar {
+    display: none;
+  }
+
+  .dress-room {
+    padding-inline: 8px;
+
+    h2 { font-size: 2.5rem; }
+    ul { row-gap: 32px; }
+
+    li,
+    li:nth-child(-n + 3) { flex-basis: 50%; }
   }
 }

@@ -130,7 +130,7 @@ addEventListener("popstate", () => {
 });
 
 document.addEventListener("click", (event) => {
-  const link = (event.target as Element).closest<HTMLAnchorElement>('main figure a[href^="/images/"]');
+  const link = (event.target as Element).closest<HTMLAnchorElement>(':is(main, .dresses) figure a[href^="/images/"]');
   if (!link || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
