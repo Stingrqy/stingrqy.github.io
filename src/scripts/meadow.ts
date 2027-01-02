@@ -1,6 +1,7 @@
 /*
-  Easter egg on About. Each click on a bottom mounting hole grows more grass and
-  flowers along the edge of the board. Once it's full, chickens come out to eat it.
+  Easter egg on About. Clicking a bottom mounting hole grows grass and flowers
+  along the edge of the board, which keep growing by themselves or faster with more
+  clicks. Once it's full, a chicken looks out, and each click brings one out to eat.
   As a hint, a small one flutters from the top left hole to the bottom left one soon after the page opens.
   All of it is original pixel art, drawn from the grids below.
 */
@@ -117,6 +118,10 @@ interface Chicken {
   name?: string; // given once it has settled
 }
 
+const NEXT_STAGE = 2500; // ms until the grass grows some more by itself
+const PEEK_AFTER = 1500; // ms from the last of the grass to the first chicken looking out
+const HEAD = 37.5; // px from a chicken's back to the middle of its head
+
 const pick = <T>(list: readonly T[], random = Math.random) => list[Math.floor(random() * list.length)];
 const pickKind = (): Kind => (Math.random() < ROBOT_CHANCE ? "robot" : Math.random() < 0.5 ? "cream" : "brown");
 const between = (low: number, high: number) => low + Math.random() * (high - low);
@@ -160,6 +165,9 @@ class Meadow {
   height = 0;
   last = 0;
   running = false;
+  timer = 0;
+  right = false; // the hole that was clicked last
+  peek?: { kind: Kind; right: boolean; since: number; ducked?: number }; // the first chicken, before it comes out
   pen: CanvasRenderingContext2D;
 
   constructor(public canvas: HTMLCanvasElement) {
@@ -205,6 +213,7 @@ class Meadow {
       since: now, until: now + between(200, 1500), from: 0, to: 0,
     }));
     if (this.chickens.length && !calm.matches) this.start();
+    this.wait();
   }
 
   save() {
@@ -236,17 +245,39 @@ class Meadow {
     return this.width < 600 ? 4 : 8;
   }
 
+  /* Without a click, the grass keeps growing, and then the first chicken looks out */
+  wait() {
+    clearTimeout(this.timer);
+    const full = this.stage === STAGES.length;
+    if (full && (this.chickens.length || this.peek)) return;
+    this.timer = window.setTimeout(() => {
+      // Left for another page, which keeps this one to come back to
+      if (!this.canvas.isConnected) return this.wait();
+      if (full) this.peek = { kind: pickKind(), right: this.right, since: performance.now() };
+      else this.grow();
+      this.show();
+      this.wait();
+    }, full ? PEEK_AFTER : NEXT_STAGE);
+  }
+
+  /* Grows the next stage, spreading out from the hole that was clicked */
+  grow() {
+    const now = performance.now();
+    const hole = this.right ? this.width - HOLE : HOLE;
+    const share = STAGES[this.stage++];
+    for (const plant of this.plants) {
+      if (plant.rank < share && plant.starts === Infinity) {
+        plant.starts = now + Math.abs(plant.x - hole) * 0.9 + Math.random() * 200;
+      }
+    }
+  }
+
   click(right: boolean) {
     const now = performance.now();
     const hole = right ? this.width - HOLE : HOLE;
+    this.right = right;
     if (this.stage < STAGES.length) {
-      const share = STAGES[this.stage++];
-      for (const plant of this.plants) {
-        // Spreads out from the hole that was clicked
-        if (plant.rank < share && plant.starts === Infinity) {
-          plant.starts = now + Math.abs(plant.x - hole) * 0.9 + Math.random() * 200;
-        }
-      }
+      this.grow();
     } else {
       // Full: the oldest one runs off the nearest side of the screen
       const staying = this.chickens.filter(({ state }) => state !== "leave");
@@ -258,30 +289,38 @@ class Meadow {
       }
       const running = this.chickens.filter(({ state }) => state === "leave");
       if (running.length > MAX_RUNNING) this.chickens.splice(this.chickens.indexOf(running[0]), 1);
-      const from = hole - BIRD / 2;
+      // The first one may already have its head out of this hole, or ducks back into the other
+      const first = this.peek && !this.peek.ducked ? this.peek : undefined;
+      const out = first?.right === right;
+      if (out) this.peek = undefined;
+      else if (first) first.ducked = now;
+      const from = hole - (out ? (right ? BIRD - HEAD : HEAD) : BIRD / 2);
       const to = this.clamp(right ? from - between(50, 90) : from + between(50, 90));
-      this.chickens.push({ kind: pickKind(), x: from, left: right, state: "hop", since: now, until: now + 800, from, to, age: 0, eaten: 0 });
+      this.chickens.push({ kind: first?.kind ?? pickKind(), x: from, left: right, state: "hop", since: out ? now - 140 : now, until: now + 800, from, to, age: 0, eaten: 0 });
     }
 
-    if (calm.matches) {
-      this.plants.forEach((plant) => { if (plant.starts < Infinity) plant.grown = 1; });
-      this.chickens = this.chickens.filter(({ state }) => state !== "leave");
-      this.chickens.forEach((chicken) => {
-        if (chicken.state === "hop") chicken.x = this.clamp(between(0, this.width));
-        chicken.state = "rest";
-      });
-      this.draw(now);
-    } else {
-      this.start();
-    }
+    this.show();
+    this.wait();
+  }
+
+  /* Starts moving, or without motion, skips to the end of it */
+  show() {
+    if (!calm.matches) return this.start();
+    this.plants.forEach((plant) => { if (plant.starts < Infinity) plant.grown = 1; });
+    if (this.peek?.ducked) this.peek = undefined;
+    this.chickens = this.chickens.filter(({ state }) => state !== "leave");
+    this.chickens.forEach((chicken) => {
+      if (chicken.state === "hop") chicken.x = this.clamp(between(0, this.width));
+      chicken.state = "rest";
+    });
+    this.draw(performance.now());
   }
 
   score({ name, kind, age, eaten }: Chicken): Score {
     return { name: name!, robot: kind === "robot", age, eaten };
   }
 
-  /* Slides in once the board is full and everyone on it has settled, then stays
-     up through new arrivals. Only chickens that settled are on it. */
+  /* Slides in once a chicken has settled. Only chickens that settled are on it. */
   updateScores(now: number, passed: number) {
     const panel = this.canvas.parentElement!.querySelector<HTMLElement>(".leaderboard");
     if (!panel || !panel.closest("body > main")) return;
@@ -297,7 +336,7 @@ class Meadow {
     this.gone = ranked(this.gone).slice(0, this.limit - settled.length);
     const open = panel.classList.contains("open");
     minimize(panel, this.small);
-    if (!open && settled.length < this.limit) return;
+    if (!open && !settled.length) return;
     // The board moves as the page opens, and would take the leaderboard with it
     if (!open && panel.parentElement!.getAnimations().length) return;
     if (open && now - this.scored < 250) return;
@@ -337,7 +376,8 @@ class Meadow {
     this.updateScores(now, passed);
     this.draw(now);
 
-    this.running = growing || this.chickens.length > 0;
+    if (this.peek?.ducked && now - this.peek.ducked > 200) this.peek = undefined;
+    this.running = growing || this.chickens.length > 0 || !!this.peek;
     if (this.running) requestAnimationFrame(this.frame);
   };
 
@@ -389,6 +429,25 @@ class Meadow {
     this.drawPlants(false);
     this.chickens.forEach((chicken) => this.drawChicken(chicken, now));
     this.drawPlants(true);
+    if (this.peek) this.drawPeek(this.peek, now);
+  }
+
+  /* Just a head in the hole, looking each way until someone clicks */
+  drawPeek({ kind, right, since, ducked }: NonNullable<Meadow["peek"]>, now: number) {
+    const hole = right ? this.width - HOLE : HOLE;
+    const middle = this.height - HOLE;
+    const time = calm.matches ? 300 : now - since;
+    const up = ducked ? 1 - Math.min(1, (now - ducked) / 200) : Math.min(1, time / 220);
+    this.pen.save();
+    this.pen.beginPath();
+    this.pen.rect(hole - 40, 0, 80, middle);
+    this.pen.moveTo(hole + 10.5, middle);
+    this.pen.arc(hole, middle, 10.5, 0, Math.PI);
+    this.pen.clip();
+    this.pen.translate(hole, Math.round(middle + 12 - 38 * up));
+    if (Math.floor(time / 1100) % 2 ? !right : right) this.pen.scale(-1, 1);
+    this.pen.drawImage(birdSprite(kind, "stand"), 9, 0, 8, 12, -3.5 * PX, 0, 8 * PX, 12 * PX);
+    this.pen.restore();
   }
 
   drawPlants(front: boolean) {
