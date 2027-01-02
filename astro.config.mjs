@@ -32,7 +32,7 @@ export default defineConfig({
   // Keep styles and scripts inside each page. As separate files their names change
   // with every update, and a page the browser saved earlier would ask for a missing one
   build: { inlineStylesheets: "always" },
-  vite: { build: { assetsInlineLimit: 32768 } },
+  vite: { build: { assetsInlineLimit: 262144 } },
   markdown: {
     rehypePlugins: [lazyImages, newTabLinks],
   },
